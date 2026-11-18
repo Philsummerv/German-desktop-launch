@@ -1,0 +1,114 @@
+{
+  "reading": [
+    {
+      "title": "Neue Regeln im Fitnessstudio",
+      "text": "Liebe Mitglieder,\nab dem 1. März ändern sich bei uns einige Regeln. Weil das Studio am Abend oft sehr voll ist, könnt ihr die Kurse am Abend (ab 18 Uhr) nur noch online über unsere App buchen. Wer einen gebuchten Kurs nicht besuchen kann, muss ihn spätestens zwei Stunden vorher absagen. Sonst wird der Platz für eine Woche gesperrt, und ihr könnt in dieser Zeit keine neuen Abendkurse buchen. Die Kurse am Vormittag bleiben wie bisher: Ihr könnt einfach vorbeikommen, ohne zu buchen. Außerdem gibt es eine gute Nachricht: Die Sauna ist ab März auch sonntags geöffnet. Bei Fragen wendet euch bitte an das Team an der Theke.\nSportliche Grüße\nEuer FitWerk-Team",
+      "question": "Was passiert, wenn man einen Abendkurs bucht, aber nicht kommt und nicht absagt?",
+      "answer_key": "Man kann eine Woche lang keine neuen Abendkurse buchen (wird für eine Woche gesperrt).",
+      "accept_keywords": ["woche", "week", "gesperrt", "sperr", "blocked", "keine", "buchen"]
+    },
+    {
+      "title": "Homeoffice: ja oder nein?",
+      "text": "Seit drei Jahren arbeitet Jana Kowalski, 34, als Grafikdesignerin fast nur von zu Hause. Am Anfang fand sie das großartig: kein Stau, mehr Zeit für Sport und ein ruhigeres Frühstück. Inzwischen sieht sie die Sache kritischer. \"Mir fehlen die kleinen Gespräche in der Küche\", sagt sie. \"Viele gute Ideen entstehen nicht in Meetings, sondern zufällig beim Kaffee.\" Deshalb hat sie mit ihrem Chef vereinbart, ab dem nächsten Monat dienstags und donnerstags ins Büro zu fahren. Die anderen Tage bleibt sie zu Hause, weil sie dort konzentrierter arbeiten kann. Ihr Fazit: Nicht das eine oder das andere ist die Lösung, sondern eine Mischung.",
+      "question": "Warum will Jana wieder teilweise ins Büro gehen?",
+      "answer_key": "Ihr fehlen die spontanen Gespräche mit Kollegen; gute Ideen entstehen oft zufällig, z. B. beim Kaffee.",
+      "accept_keywords": ["gespräch", "kollegen", "ideen", "kaffee", "küche", "conversation", "talk", "ideas", "colleagues"]
+    },
+    {
+      "title": "Zugausfall",
+      "text": "Sehr geehrte Fahrgäste,\nwegen Bauarbeiten zwischen Göttingen und Kassel fallen vom 12. bis 18. Mai alle Regionalzüge auf dieser Strecke aus. Als Ersatz fahren Busse. Bitte beachten Sie, dass die Busse etwa 40 Minuten länger brauchen als die Züge. Fahrräder können in den Bussen leider nicht mitgenommen werden. Wer mit dem Fahrrad reist, kann ohne Aufpreis einen Fernzug (IC) zwischen Göttingen und Kassel nutzen, muss aber vorher einen kostenlosen Fahrradplatz reservieren. Ihre Fahrkarte für den Regionalverkehr gilt in dieser Zeit auch im IC. Wir bitten um Ihr Verständnis.",
+      "question": "Was müssen Reisende mit Fahrrad in dieser Woche tun?",
+      "answer_key": "Sie sollen den IC (Fernzug) nehmen und vorher einen kostenlosen Fahrradplatz reservieren.",
+      "accept_keywords": ["ic", "fernzug", "reservieren", "reserv", "fahrradplatz"]
+    },
+    {
+      "title": "Ein Zimmer in der WG",
+      "text": "Hallo zusammen! Wir sind eine entspannte Dreier-WG in Leipzig-Plagwitz und suchen ab Oktober jemanden für unser freies Zimmer (14 m², 380 € warm). Wir sind Lena (Medizinstudentin), Tobi (arbeitet in einer Bäckerei und steht deshalb sehr früh auf) und Kater Moritz. Wir kochen gern zusammen, meistens sonntags, aber niemand muss mitmachen. Was uns wichtig ist: Unter der Woche sollte es nach 22 Uhr ruhig sein, weil Tobi um vier Uhr aufstehen muss. Partys am Wochenende sind aber kein Problem. Wenn du keine Allergie gegen Katzen hast und Lust hast, uns kennenzulernen, schreib uns eine kurze Nachricht über dich!",
+      "question": "Warum soll es unter der Woche abends ruhig sein?",
+      "answer_key": "Weil Tobi in einer Bäckerei arbeitet und um vier Uhr morgens aufstehen muss.",
+      "accept_keywords": ["tobi", "früh", "vier", "4", "aufstehen", "bäckerei", "early", "bakery"]
+    },
+    {
+      "title": "Weniger Plastik im Supermarkt",
+      "text": "Eine Supermarktkette in Süddeutschland testet seit Januar ein neues Konzept: In zehn Filialen können Kundinnen und Kunden Nudeln, Reis, Nüsse und Müsli in eigene Behälter füllen. Die Behälter werden an der Kasse zuerst leer gewogen, damit man nur für das Produkt bezahlt. Nach drei Monaten ist die Bilanz gemischt. Die Kundschaft findet die Idee zwar gut, aber viele vergessen, ihre Dosen mitzubringen. Der Supermarkt verkauft deshalb jetzt auch günstige Gläser direkt neben den Regalen. Ob das Konzept in allen Filialen kommt, will die Firma im Herbst entscheiden.",
+      "question": "Welches Problem gibt es bei dem neuen Konzept, und wie reagiert der Supermarkt?",
+      "answer_key": "Viele Kunden vergessen ihre Behälter; deshalb verkauft der Supermarkt günstige Gläser neben den Regalen.",
+      "accept_keywords": ["vergessen", "forget", "gläser", "glas", "jars", "behälter", "dosen"]
+    }
+  ],
+  "listening": [
+    {
+      "situation": "Eine Nachricht auf dem Anrufbeantworter",
+      "lines": [
+        {"speaker": "A", "text": "Hallo Sabine, hier ist Markus. Du, wegen Samstag: Das Restaurant hat leider angerufen, die haben um sieben keinen Tisch mehr für uns."},
+        {"speaker": "A", "text": "Ich habe jetzt für halb neun reserviert. Ist das okay für dich? Wenn nicht, können wir auch woanders hingehen."},
+        {"speaker": "A", "text": "Ach ja, und bring bitte das Buch mit, das ich dir im Sommer geliehen habe. Ruf mich einfach zurück. Tschüss!"}
+      ],
+      "question": "Um wie viel Uhr ist der Tisch jetzt reserviert?",
+      "answer_key": "Um halb neun (20:30 Uhr).",
+      "accept_keywords": ["halb neun", "20:30", "8:30", "20.30", "half past eight", "acht uhr dreißig"]
+    },
+    {
+      "situation": "Beim Arzt: an der Anmeldung",
+      "lines": [
+        {"speaker": "A", "text": "Guten Morgen, Praxis Dr. Hoffmann. Was kann ich für Sie tun?"},
+        {"speaker": "B", "text": "Guten Morgen. Ich habe seit drei Tagen starke Halsschmerzen und wollte fragen, ob ich heute noch einen Termin bekommen kann."},
+        {"speaker": "A", "text": "Heute ist es leider sehr voll. Aber wenn Sie um zwölf Uhr vorbeikommen, können Sie in der offenen Sprechstunde warten. Das kann allerdings eine Stunde dauern."},
+        {"speaker": "B", "text": "Das ist kein Problem. Muss ich etwas mitbringen?"},
+        {"speaker": "A", "text": "Nur Ihre Versichertenkarte. Und bitte tragen Sie im Wartezimmer eine Maske."}
+      ],
+      "question": "Was soll der Patient mitbringen, und was soll er im Wartezimmer tun?",
+      "answer_key": "Die Versichertenkarte mitbringen und im Wartezimmer eine Maske tragen.",
+      "accept_keywords": ["karte", "versicherten", "maske", "mask", "insurance card"]
+    },
+    {
+      "situation": "Durchsage am Bahnhof",
+      "lines": [
+        {"speaker": "A", "text": "Achtung an Gleis vier. Der ICE 578 nach Hamburg, planmäßige Abfahrt 14 Uhr 12, fährt heute mit etwa zwanzig Minuten Verspätung."},
+        {"speaker": "A", "text": "Grund dafür ist eine Störung an einem anderen Zug. Außerdem fährt der Zug heute in umgekehrter Wagenreihung. Die erste Klasse hält im Abschnitt E."},
+        {"speaker": "A", "text": "Wir bitten um Entschuldigung."}
+      ],
+      "question": "Warum hat der Zug Verspätung?",
+      "answer_key": "Wegen einer Störung an einem anderen Zug.",
+      "accept_keywords": ["störung", "anderen zug", "another train", "problem", "fault", "defekt"]
+    },
+    {
+      "situation": "Zwei Kollegen planen ein Meeting",
+      "lines": [
+        {"speaker": "A", "text": "Sag mal, Jonas, hast du schon den Raum für das Meeting mit den Kunden gebucht?"},
+        {"speaker": "B", "text": "Noch nicht. Ich wollte erst wissen, wie viele Leute kommen. Letzte Woche waren es vier, jetzt sind es vielleicht sieben."},
+        {"speaker": "A", "text": "Dann ist der kleine Raum zu eng. Nimm lieber den großen im dritten Stock, da gibt es auch einen Beamer."},
+        {"speaker": "B", "text": "Gute Idee. Und Kaffee bestelle ich bei der Kantine. Brauchen wir auch etwas zu essen?"},
+        {"speaker": "A", "text": "Nein, das Meeting ist ja um zehn, das reicht mit Kaffee und Wasser."}
+      ],
+      "question": "Warum sollen sie den großen Raum nehmen?",
+      "answer_key": "Weil jetzt vielleicht sieben Personen kommen und der kleine Raum zu eng ist (und der große einen Beamer hat).",
+      "accept_keywords": ["sieben", "7", "zu eng", "zu klein", "mehr leute", "beamer", "more people", "too small"]
+    },
+    {
+      "situation": "Im Radio: der Wetterbericht",
+      "lines": [
+        {"speaker": "A", "text": "Und jetzt das Wetter für das Wochenende. Am Samstag bleibt es im Norden trocken, aber windig, mit Temperaturen um vierzehn Grad."},
+        {"speaker": "A", "text": "Im Süden gibt es am Vormittag noch Regen, ab dem Nachmittag kommt aber die Sonne heraus. Am Sonntag wird es dann überall sonnig und deutlich wärmer, mit bis zu zweiundzwanzig Grad."},
+        {"speaker": "A", "text": "Wer einen Ausflug plant, sollte also lieber den Sonntag wählen."}
+      ],
+      "question": "Welcher Tag ist besser für einen Ausflug, und warum?",
+      "answer_key": "Der Sonntag, weil es überall sonnig und wärmer ist (bis zu 22 Grad).",
+      "accept_keywords": ["sonntag", "sunday"]
+    }
+  ],
+  "writing": [
+    {"prompt_de": "Sie können morgen nicht zu einem Treffen mit Ihrer Kollegin Frau Weber kommen. Schreiben Sie ihr eine E-Mail.\n• Entschuldigen Sie sich und nennen Sie den Grund.\n• Schlagen Sie einen neuen Termin vor.\n• Fragen Sie, ob Sie etwas vorbereiten sollen.", "hint_en": "Formal email (Sie). Use 'weil' or 'da' for the reason.", "min_words": 50, "max_words": 120},
+    {"prompt_de": "Ein Freund möchte Sie besuchen und fragt, was man in Ihrer Stadt machen kann. Schreiben Sie ihm eine Nachricht.\n• Empfehlen Sie zwei Orte.\n• Erklären Sie, wie er am besten zu Ihnen kommt.\n• Schlagen Sie ein gemeinsames Abendprogramm vor.", "hint_en": "Informal (du). Try a modal verb and a 'wenn' clause.", "min_words": 60, "max_words": 130},
+    {"prompt_de": "In einem Online-Forum wird diskutiert: \"Sollten Supermärkte sonntags geöffnet haben?\" Schreiben Sie Ihre Meinung.\n• Nennen Sie ein Argument dafür.\n• Nennen Sie ein Argument dagegen.\n• Sagen Sie, was Sie persönlich denken, und warum.", "hint_en": "Use connectors like 'einerseits... andererseits', 'meiner Meinung nach', 'deshalb'.", "min_words": 70, "max_words": 150},
+    {"prompt_de": "Sie haben in einem Online-Shop eine Jacke bestellt, aber die falsche Größe bekommen. Schreiben Sie an den Kundenservice.\n• Beschreiben Sie das Problem.\n• Sagen Sie, was Sie jetzt möchten.\n• Fragen Sie nach den Kosten für den Rückversand.", "hint_en": "Formal complaint. Konjunktiv II for politeness: 'Ich hätte gern...', 'Könnten Sie...'.", "min_words": 50, "max_words": 120},
+    {"prompt_de": "Beschreiben Sie Ihre letzte Reise für einen Blog.\n• Wohin sind Sie gefahren und mit wem?\n• Was hat Ihnen besonders gefallen?\n• Was würden Sie beim nächsten Mal anders machen?", "hint_en": "Perfekt for past events, Konjunktiv II ('würde') for the last point.", "min_words": 60, "max_words": 140}
+  ],
+  "speaking": [
+    {"prompt_de": "Erzählen Sie von Ihrem letzten Wochenende. Was haben Sie gemacht, und was war der schönste Moment?", "hint_en": "Use Perfekt (haben/sein + Partizip II).", "min_seconds": 30},
+    {"prompt_de": "Was ist Ihrer Meinung nach besser: in der Stadt oder auf dem Land zu wohnen? Begründen Sie Ihre Meinung.", "hint_en": "Give two reasons with 'weil' (verb at the end!).", "min_seconds": 40},
+    {"prompt_de": "Sie rufen in einem Hotel an. Sie möchten ein Zimmer für drei Nächte reservieren und haben zwei besondere Wünsche. Sprechen Sie, als wären Sie am Telefon.", "hint_en": "Polite requests: 'Ich hätte gern...', 'Wäre es möglich, ...?'", "min_seconds": 30},
+    {"prompt_de": "Beschreiben Sie Ihren typischen Arbeitstag oder Unitag. Was gefällt Ihnen daran, und was würden Sie gern ändern?", "hint_en": "Time expressions + verb in 2nd position: 'Morgens stehe ich ... auf'.", "min_seconds": 40},
+    {"prompt_de": "Welche Pläne haben Sie für das nächste Jahr? Erzählen Sie von mindestens zwei Zielen und wie Sie sie erreichen wollen.", "hint_en": "Futur I ('werden') or present tense with time words, and 'um ... zu'.", "min_seconds": 40}
+  ]
+}

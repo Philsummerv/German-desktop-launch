@@ -1,0 +1,11 @@
+# Local environment
+.venv/
+__pycache__/
+*.pyc
+
+# Per-machine data: Whisper model (~500 MB), audio cache, progress DB, logs,
+# and config.json (contains the emergency-passphrase hash)
+data/
+
+# Test output
+*.png
