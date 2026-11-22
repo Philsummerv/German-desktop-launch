@@ -46,12 +46,18 @@ def shot(name):
 
 
 pump(0.5)
-for i, cat in enumerate(["reading", "listening", "writing", "speaking"]):
+for i, cat in enumerate(ui.CATEGORIES):
     app.cat_index = i
     app.render_chips()
     app.render_task(cat, bank.pick(cat), "bank")
-    pump(3 if cat == "listening" else 0.3)
+    pump(3 if cat in ("listening", "speaking") else 0.3)
     shot(f"{i + 1}_{cat}")
+
+q = bank.pick("grammar")
+answers = [it.answer for it in q.items]
+answers[1] = "Ich bleibe zu Hause weil ich habe Fieber"
+app.show_result("grammar", q, "bank", "", app.source.grade("grammar", q, "", answers=answers))
+shot("0_grammar_result")
 
 task = bank.pick("writing")
 app.show_result("writing", task, "bank", "Ich habe gestern...", Grade(
@@ -60,12 +66,12 @@ app.show_result("writing", task, "bank", "Ich habe gestern...", Grade(
     "Verbs of motion (fahren, gehen) take 'sein' in the Perfekt.",
     corrected_de="Ich bin gestern nach Berlin gefahren, weil ich meine Freundin besuchen wollte.",
     mistakes=["Perfekt mit sein", "Verbposition im Nebensatz"]))
-shot("5_feedback_fail")
+shot("7_feedback_fail")
 app.passed = {c: True for c in app.passed}
-app.cat_index = 4
+app.cat_index = len(ui.CATEGORIES)
 app.next_task()
-shot("6_finish")
+shot("8_finish")
 app.show_emergency()
-shot("7_emergency")
+shot("9_emergency")
 print("callback errors:", errors or "none")
 app.root.destroy()

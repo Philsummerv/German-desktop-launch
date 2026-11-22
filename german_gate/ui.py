@@ -1,4 +1,4 @@
-"""Fullscreen tkinter gate: reading -> listening -> writing -> speaking, each must be passed."""
+"""Fullscreen tkinter gate: vocabulary -> grammar -> reading -> listening -> writing -> speaking, each must be passed."""
 from __future__ import annotations
 
 import logging
@@ -9,11 +9,12 @@ import re
 import threading
 import time
 import tkinter as tk
+import zlib
 from concurrent.futures import Future, ThreadPoolExecutor
 
-from . import audio, bank, progress
+from . import audio, bank, progress, quiz
 from .config import check_passphrase
-from .models import CATEGORIES, Category, Grade
+from .models import CATEGORIES, QUIZ_CATEGORIES, Category, Grade
 
 log = logging.getLogger(__name__)
 
@@ -27,8 +28,11 @@ GOOD = "#4fbf85"
 BAD = "#e06060"
 FONT = "Segoe UI"
 
-LABELS = {"reading": "Lesen", "listening": "Hören", "writing": "Schreiben", "speaking": "Sprechen"}
-ICONS = {"reading": "📖", "listening": "🎧", "writing": "✍", "speaking": "🎤"}
+LABELS = {
+    "vocabulary": "Wortschatz", "grammar": "Grammatik", "reading": "Lesen",
+    "listening": "Hören", "writing": "Schreiben", "speaking": "Sprechen",
+}
+ICONS = {"vocabulary": "🔤", "grammar": "🧩", "reading": "📖", "listening": "🎧", "writing": "✍", "speaking": "🎤"}
 
 
 def word_count(s: str) -> int:
@@ -55,15 +59,44 @@ class TaskSource:
 
     def _generate(self, cat: Category):
         try:
-            return self.tutor.generate(cat, progress.weak_points(), progress.recent_topics()), "claude"
+            res = self.tutor.generate(cat, progress.weak_points(), progress.recent_topics()), "claude"
         except Exception:
             log.exception("Generation failed for %s; using bank", cat)
-            return self._bank(cat)
+            res = self._bank(cat)
+        self.warm_audio(cat, *res)
+        return res
 
     def _bank(self, cat: Category):
         task = bank.pick(cat, self.used_bank)
         self.used_bank.add(bank.task_key(task))
         return task, "bank"
+
+    def voices_for(self, task, source: str) -> list[str]:
+        """Bank audio was pre-rendered with the default voice order; Claude tasks get a voice picked from the
+        task itself, so the background warm-up renders exactly the clip the screen will play."""
+        voices = list(self.voices)
+        if source != "bank":
+            k = zlib.crc32(bank.task_key(task).encode()) % len(voices)
+            voices = voices[k:] + voices[:k]
+        return voices
+
+    @staticmethod
+    def spoken_texts(cat: Category, task) -> list[str]:
+        if cat == "listening":
+            return [s.de for s in task.sentences]
+        if cat == "speaking" and task.heard_de:
+            return [task.heard_de]
+        return []
+
+    def warm_audio(self, cat: Category, task, source: str):
+        """TTS takes several seconds per sentence, so render it to the disk cache before the screen needs it."""
+        voices = self.voices_for(task, source)
+        for text in self.spoken_texts(cat, task):
+            try:
+                audio.synthesize_lines([("A", text)], voices, shuffle=False)
+            except Exception:
+                log.warning("Audio warm-up failed for %s", cat, exc_info=True)
+                return
 
     def get(self, cat: Category):
         """Blocking - call from a worker thread."""
@@ -72,7 +105,11 @@ class TaskSource:
             return fut.result()
         return self._generate(cat) if self.online else self._bank(cat)
 
-    def grade(self, cat: Category, task, answer: str, extra: str = "", seconds: float = 0.0) -> Grade:
+    def grade(
+        self, cat: Category, task, answer: str, extra: str = "", seconds: float = 0.0, answers: list[str] | None = None
+    ) -> Grade:
+        if cat in QUIZ_CATEGORIES:
+            return self.grade_quiz(cat, task, answers or [])
         if self.online:
             try:
                 return self.tutor.grade(cat, task.model_dump_json(), answer, extra)
@@ -80,7 +117,24 @@ class TaskSource:
                 log.exception("Claude grading failed; using offline grader")
         if cat == "speaking":
             return bank.grade_speaking(task, answer, seconds)
+        if cat == "listening":
+            return bank.grade_translation(task, answers or [])
         return bank.grade(cat, task, answer)
+
+    def grade_quiz(self, cat: Category, task, answers: list[str]) -> Grade:
+        checks = quiz.local_check(task, answers)
+        notes: dict[int, str] = {}
+        unsure = [(i, task.items[i], answers[i]) for i, c in enumerate(checks) if c is None]
+        if unsure and self.online:
+            try:
+                for v in self.tutor.judge_quiz(cat, unsure).verdicts:
+                    if 0 <= v.index < len(checks) and checks[v.index] is None:
+                        checks[v.index] = v.correct
+                        if v.note and not v.correct:
+                            notes[v.index] = v.note
+            except Exception:
+                log.exception("Quiz judging failed; counting unmatched answers as wrong")
+        return quiz.build_grade(task, answers, [bool(c) for c in checks], notes)
 
 
 class GateApp:
@@ -325,12 +379,15 @@ class GateApp:
         self.current = (cat, task, source)
         getattr(self, f"render_{cat}")(task)
 
-    def submit(self, cat: Category, task, source: str, answer: str, extra: str = "", seconds: float = 0.0):
+    def submit(
+        self, cat: Category, task, source: str, answer: str, extra: str = "", seconds: float = 0.0,
+        answers: list[str] | None = None,
+    ):
         self.clear()
         self.h2(f"{ICONS[cat]} {LABELS[cat]}")
         self.p("Wird bewertet …", fg=MUTED)
 
-        self.bg(lambda: self.source.grade(cat, task, answer, extra, seconds), lambda g: self.show_result(cat, task, source, answer, g))
+        self.bg(lambda: self.source.grade(cat, task, answer, extra, seconds, answers), lambda g: self.show_result(cat, task, source, answer, g))
 
     def show_result(self, cat: Category, task, source: str, answer: str, g: Grade):
         topic = bank.task_key(task)
@@ -346,12 +403,14 @@ class GateApp:
         if g.corrected_de.strip():
             self.p("Korrigierte Version:", fg=MUTED, size=11, pady=(6, 2))
             self.textbox(min(8, 2 + len(g.corrected_de) // 90), readonly_text=g.corrected_de)
-        if cat in ("reading", "listening"):
+        if cat == "reading":
             self.p("Musterlösung: " + task.answer_key, fg=MUTED, size=11)
         if cat == "listening":
-            script = "\n".join(f"{l.speaker}: {l.text}" for l in task.lines)
-            self.p("Transkript:", fg=MUTED, size=11, pady=(6, 2))
-            self.textbox(min(9, 2 + len(script) // 90), readonly_text=script)
+            script = "\n".join(f"{i + 1}. {s.de}\n    → {s.en}" for i, s in enumerate(task.sentences))
+            self.p("Die Sätze:", fg=MUTED, size=11, pady=(6, 2))
+            self.textbox(min(10, 2 + len(script) // 80), readonly_text=script)
+        if cat == "speaking" and task.heard_de:
+            self.p("Du hast gehört: " + task.heard_de, fg=MUTED, size=11)
         if g.mistakes:
             self.p("Üben: " + " · ".join(g.mistakes), fg=ACCENT, size=11)
         if g.passed:
@@ -364,7 +423,7 @@ class GateApp:
         self.clear()
         s = progress.stats()
         self.h2("Super gemacht! 🎉", fg=GOOD)
-        self.p(f"Alle vier Bereiche bestanden. Serie: {s['streak']} Tag(e) · {s['passed']} von {s['total']} Aufgaben insgesamt bestanden.")
+        self.p(f"Alle {len(CATEGORIES)} Bereiche bestanden. Serie: {s['streak']} Tag(e) · {s['passed']} von {s['total']} Aufgaben insgesamt bestanden.")
         self.p("Bis zum nächsten Mal!", fg=MUTED)
         self.button("Zum Desktop", lambda: self.quit(completed=True))
 
@@ -390,26 +449,28 @@ class GateApp:
             return
         self.submit(cat, task, self.current[2], text)
 
-    def render_listening(self, task):
-        self._header("listening", task.situation, "Hör zu und beantworte die Frage. Du kannst den Text mehrmals hören.")
-        voices = list(self.source.voices)
-        random.shuffle(voices)
-        lines = [(l.speaker, l.text) for l in task.lines]
-        if self.current[2] == "bank":
-            voices = self.source.voices  # bank audio was pre-rendered with the default voice order
+    def _voices(self) -> list[str]:
+        return self.source.voices_for(self.current[1], self.current[2])
+
+    def _player(self, parent, text: str, voices: list[str], label: str, on_err):
+        """▶ / 🐢 buttons that speak `text`. Normal speed is loaded right away, slow on first use."""
+        lines = [("A", text)]
         clips: dict[bool, object] = {}
         plays = {"n": 0}
-        r = self.row()
-        play_btn = self.button("▶ Abspielen", lambda: play(False), parent=r, side="left")
-        slow_btn = self.button("🐢 Langsamer", lambda: play(True), parent=r, primary=False, side="left")
-        info = tk.Label(r, text="Audio wird geladen …", font=(FONT, 11), fg=MUTED, bg=CARD)
-        info.pack(side="left", padx=8)
+        play_btn = self.button(label, lambda: play(False), parent=parent, side="left")
+        slow_btn = self.button("🐢", lambda: play(True), parent=parent, primary=False, side="left")
+        info = tk.Label(parent, text="lädt …", font=(FONT, 10), fg=MUTED, bg=CARD)
+        info.pack(side="left", padx=(0, 8))
         play_btn.configure(state="disabled")
         slow_btn.configure(state="disabled")
 
+        def err(e):
+            info.configure(text="Audio-Fehler", fg=BAD)
+            on_err(e)
+
         def play(slow: bool):
             if slow not in clips:
-                info.configure(text="Lade langsame Version …")
+                info.configure(text="lädt …")
                 slow_btn.configure(state="disabled")
 
                 def loaded(a):
@@ -417,29 +478,116 @@ class GateApp:
                     slow_btn.configure(state="normal")
                     play(True)
 
-                self.bg(lambda: audio.synthesize_lines(lines, voices, slow=True, shuffle=False), loaded, self._audio_err(info))
+                self.bg(lambda: audio.synthesize_lines(lines, voices, slow=True, shuffle=False), loaded, err)
                 return
             plays["n"] += 1
-            info.configure(text=f"{plays['n']}× gehört")
+            info.configure(text=f"{plays['n']}×")
             audio.play(clips[slow])
 
         def ready(a):
             clips[False] = a
             play_btn.configure(state="normal")
             slow_btn.configure(state="normal")
-            info.configure(text="Bereit")
+            info.configure(text="")
 
-        self.bg(lambda: audio.synthesize_lines(lines, voices, shuffle=False), ready, self._audio_err(info))
-        self.p(task.question, fg=ACCENT, size=13, pady=(10, 8))
-        ans = self.textbox(3)
-        self.button("Antwort abschicken", lambda: self._submit_text("listening", task, ans, min_words=1))
+        self.bg(lambda: audio.synthesize_lines(lines, voices, shuffle=False), ready, err)
 
-    def _audio_err(self, info):
-        def on_err(e):
-            info.configure(text=f"Audio-Fehler: {e}", fg=BAD)
-            # Without audio this task can't be done - swap in a different listening task.
-            self.button("Andere Aufgabe", self.next_task)
-        return on_err
+    def render_listening(self, task):
+        self._header(
+            "listening", task.situation,
+            "Hör dir jeden Satz an und übersetze ihn ins Englische. Du kannst jeden Satz mehrmals hören.",
+        )
+        voices = self._voices()
+        failed = {"shown": False}
+
+        def audio_failed(_e):
+            # Without audio this task can't be done - offer a different one (once).
+            if not failed["shown"]:
+                failed["shown"] = True
+                self.button("Andere Aufgabe", self.next_task)
+
+        entries: list[tk.Entry] = []
+        for i, sent in enumerate(task.sentences):
+            r = self.row()
+            self._player(r, sent.de, voices, f"▶ Satz {i + 1}", audio_failed)
+            e = self.entry(r, width=58)
+            e.pack(side="left", fill="x", expand=True, padx=(4, 0))
+            entries.append(e)
+        for a, b in zip(entries, entries[1:]):
+            a.bind("<Return>", lambda _e, nxt=b: nxt.focus_set())
+
+        def send(_=None):
+            answers = [e.get().strip() for e in entries]
+            missing = [e for e, a in zip(entries, answers) if not a]
+            for e in entries:
+                e.configure(highlightbackground=BAD if e in missing else "#2c3542")
+            if missing:
+                return
+            text = "\n".join(f"{i + 1}) {a}" for i, a in enumerate(answers))
+            self.submit("listening", task, self.current[2], text, answers=answers)
+
+        entries[-1].bind("<Return>", send)
+        self.button("Übersetzung abschicken", send)
+
+    def entry(self, parent, width=40):
+        return tk.Entry(
+            parent, font=(FONT, 12), width=width, bg=FIELD, fg=TEXT, insertbackground=TEXT, relief="flat",
+            highlightthickness=1, highlightbackground="#2c3542", highlightcolor=ACCENT,
+        )
+
+    def render_vocabulary(self, task):
+        self._render_quiz("vocabulary", task, "Wortschatz-Quiz: " + task.title)
+
+    def render_grammar(self, task):
+        self._render_quiz("grammar", task, "Grammatik-Quiz: " + task.title)
+
+    def _render_quiz(self, cat, task, title):
+        self._header(cat, title, f"Mindestens {quiz.PASS_AT} von {len(task.items)} richtig zum Bestehen.")
+        getters = []
+        marks = []
+        first_entry = None
+        for i, item in enumerate(task.items):
+            box = tk.Frame(self.body, bg=CARD)
+            box.pack(fill="x", pady=(8, 2))
+            self.p(f"{i + 1}. {item.instruction}", fg=MUTED, size=10, parent=box, pady=(0, 0))
+            self.p(item.prompt, size=13, parent=box, pady=(0, 4))
+            if item.kind == "choice" and item.options:
+                var = tk.StringVar(value="")
+                opts = list(item.options)
+                random.shuffle(opts)
+                r = tk.Frame(box, bg=CARD, highlightthickness=1, highlightbackground=CARD)
+                r.pack(fill="x")
+                for o in opts:
+                    tk.Radiobutton(
+                        r, text=o, value=o, variable=var, font=(FONT, 12), fg=TEXT, bg=CARD, selectcolor=FIELD,
+                        activebackground=CARD, activeforeground=ACCENT, highlightthickness=0, cursor="hand2",
+                    ).pack(side="left", padx=(0, 14))
+                getters.append(var.get)
+                marks.append(r)
+            else:
+                e = self.entry(box, width=50)
+                e.pack(anchor="w")
+                first_entry = first_entry or e
+                getters.append(e.get)
+                marks.append(e)
+
+        def send():
+            answers = [g().strip() for g in getters]
+            ok = True
+            for a, m in zip(answers, marks):
+                if isinstance(m, tk.Entry):
+                    m.configure(highlightbackground=BAD if not a else "#2c3542")
+                else:
+                    m.configure(highlightbackground=BAD if not a else CARD)
+                ok = ok and bool(a)
+            if not ok:
+                return
+            text = "\n".join(f"{i + 1}) {a}" for i, a in enumerate(answers))
+            self.submit(cat, task, self.current[2], text, answers=answers)
+
+        if first_entry:
+            first_entry.focus_set()
+        self.button("Antworten abschicken", send)
 
     def render_writing(self, task):
         self._header("writing", task.hint_en)
@@ -460,8 +608,20 @@ class GateApp:
         update()
 
     def render_speaking(self, task):
-        self._header("speaking", task.hint_en, f"Sprich mindestens {task.min_seconds} Sekunden.")
+        self._header("speaking", task.hint_en, f"Antworte laut auf Deutsch, mindestens {task.min_seconds} Sekunden.")
         self.p(task.prompt_de, size=13)
+        if task.heard_de:
+            r = self.row()
+            shown = {"lbl": None}
+
+            def reveal(_e=None):
+                if shown["lbl"] is None:
+                    shown["lbl"] = self.p("„" + task.heard_de + "“", fg=ACCENT, size=12, parent=heard_box)
+
+            self._player(r, task.heard_de, self._voices(), "▶ Anhören", reveal)  # no audio -> just show the text
+            self.button("Text zeigen", reveal, parent=r, primary=False, side="left")
+            heard_box = tk.Frame(self.body, bg=CARD)
+            heard_box.pack(fill="x")
         if not audio.has_microphone():
             self.p("Kein Mikrofon gefunden.", fg=BAD)
             self.button("Sprechen heute überspringen", lambda: self._skip_speaking("no microphone"))

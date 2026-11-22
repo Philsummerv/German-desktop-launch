@@ -45,11 +45,41 @@ def german_ratio(text: str) -> float:
     return sum(w in GERMAN_WORDS for w in words) / len(words)
 
 
+EN_STOP = set(
+    "a an the to of in on at for and or but is are was were be been it i you he she we they me my your his her "
+    "our their this that there here with from by as do does did not no so if then than will would can could "
+    "have has had just very".split()
+)
+
+
+def _content_words(s: str) -> set[str]:
+    return {w.rstrip("s") for w in re.findall(r"[a-z']+", s.lower()) if w not in EN_STOP and len(w) > 1}
+
+
+def grade_translation(task, answers: list[str]) -> Grade:
+    """Offline: overlap of content words with the reference translation."""
+    ok_count, lines = 0, []
+    for i, (s, ans) in enumerate(zip(task.sentences, answers)):
+        ref = _content_words(s.en)
+        overlap = len(ref & _content_words(ans)) / max(1, len(ref))
+        ok = overlap >= 0.5
+        ok_count += ok
+        lines.append(f"{'✓' if ok else '✗'} {i + 1}. {s.de}\n     → {s.en}")
+    passed = ok_count >= 2
+    return Grade(
+        passed=passed,
+        score=round(100 * ok_count / len(task.sentences)),
+        feedback="Offline check (word overlap with a reference translation, so it's rough).\n\n" + "\n".join(lines),
+        corrected_de="",
+        mistakes=[],
+    )
+
+
 def grade(category: Category, task, answer: str) -> Grade:
     text = answer.strip()
     low = text.lower()
     words = re.findall(r"\w+", text)
-    if category in ("reading", "listening"):
+    if category == "reading":
         hits = [k for k in task.accept_keywords if k in low]
         ok = bool(hits) and len(words) >= 2
         return Grade(

@@ -21,3 +21,14 @@ for cat in CATEGORIES:
 t0 = time.time()
 g = tutor.grade("writing", tasks["writing"].model_dump_json(), "Hallo, ich habe gestern nach Berlin gefahren mit mein Freund. Es war sehr schön und wir haben viel gesehen.")
 print(f"\n[grade] {time.time() - t0:.1f}s\n{g.model_dump_json(indent=1)}")
+
+from german_gate import bank, models  # noqa: E402
+
+q = models.QuizTask.model_validate(bank.load_bank()["grammar"][2])
+checks = [
+    (1, q.items[1], "Ich muss den Kunden heute noch anrufen"),  # valid alternative -> should be correct
+    (0, q.items[0], "Obwohl es regnet, wir gehen spazieren"),  # wrong verb position -> should be wrong
+]
+t0 = time.time()
+v = tutor.judge_quiz("grammar", checks)
+print(f"\n[judge] {time.time() - t0:.1f}s\n{v.model_dump_json(indent=1)}")

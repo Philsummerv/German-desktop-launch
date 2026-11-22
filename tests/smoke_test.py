@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from anthropic.resources.beta.messages.messages import to_json_output_format  # noqa: E402
 
-from german_gate import bank, models, scheduler  # noqa: E402
+from german_gate import bank, models, quiz, scheduler  # noqa: E402
 
 for name, m in {**models.TASK_MODELS, "grade": models.Grade}.items():
     to_json_output_format(m)
@@ -34,6 +34,34 @@ assert not bank.grade("writing", w, "Dear Ms Weber, I cannot come tomorrow becau
 sp = models.SpeakingTask.model_validate(bank_data["speaking"][0])
 assert bank.grade_speaking(sp, good, 45).passed
 assert not bank.grade_speaking(sp, "ja", 3).passed
+assert all(s["heard_de"] for s in bank_data["speaking"])
+
+for cat in models.QUIZ_CATEGORIES:
+    for item in bank_data[cat]:
+        q = models.QuizTask.model_validate(item)
+        assert len(q.items) == 5, q.title
+        for it in q.items:
+            if it.kind == "choice":
+                assert it.answer in it.options and len(set(it.options)) == len(it.options), (q.title, it.prompt)
+        perfect = [it.answer for it in q.items]
+        assert quiz.local_check(q, perfect) == [True] * 5, q.title
+        assert quiz.build_grade(q, perfect, [True] * 5, {}).passed
+gq = models.QuizTask.model_validate(bank_data["grammar"][0])
+answers = [it.answer for it in gq.items]
+answers[0] = "morgen muss ich zum arzt gehen."  # case + full stop don't matter
+answers[2] = "-en"
+assert quiz.local_check(gq, answers)[0] is True and quiz.local_check(gq, answers)[2] is True
+answers[1] = "Ich bleibe zu Hause weil ich habe Fieber"  # wrong order -> needs a judge, counts wrong offline
+assert quiz.local_check(gq, answers)[1] is None
+answers[3] = "älterer"
+answers[4] = "dem"
+res = quiz.build_grade(gq, answers, [True, False, True, False, False], {})
+assert not res.passed and res.score == 40 and "Wechselpräposition" in res.mistakes
+
+lt = models.ListeningTask.model_validate(bank_data["listening"][0])
+assert len(lt.sentences) == 3
+assert bank.grade_translation(lt, [s.en for s in lt.sentences]).passed
+assert not bank.grade_translation(lt, ["I like dogs", "Hello", "Where is the station"]).passed
 print("offline grading ok")
 
 xml = scheduler._xml("wake")
@@ -50,7 +78,7 @@ if "--audio" in sys.argv:
     cfg = load_config()
     item = bank_data["listening"][0]
     t0 = time.time()
-    a = audio.synthesize_lines([(l["speaker"], l["text"]) for l in item["lines"]], cfg["voices"], shuffle=False)
+    a = audio.synthesize_lines([("A", s["de"]) for s in item["sentences"]], cfg["voices"], shuffle=False)
     print(f"tts ok: {len(a) / audio.TTS_RATE:.1f}s audio in {time.time() - t0:.1f}s")
     # resample 24k -> 16k for whisper
     import numpy as np

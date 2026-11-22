@@ -63,11 +63,14 @@ def step_bank_audio(cfg):
     print("\n4) Pre-rendering audio for the offline question bank …")
     from german_gate import audio, bank
 
-    for item in bank.load_bank()["listening"]:
-        lines = [(l["speaker"], l["text"]) for l in item["lines"]]
-        for slow in (False, True):
-            audio.synthesize_lines(lines, cfg["voices"], slow=slow, shuffle=False)
-        print("   ✓", item["situation"])
+    data = bank.load_bank()
+    jobs = [(item["situation"], [s["de"] for s in item["sentences"]]) for item in data["listening"]]
+    jobs += [(item["heard_de"][:40] + " …", [item["heard_de"]]) for item in data["speaking"] if item.get("heard_de")]
+    for name, texts in jobs:
+        for text in texts:
+            for slow in (False, True):
+                audio.synthesize_lines([("A", text)], cfg["voices"], slow=slow, shuffle=False)
+        print("   ✓", name)
 
 
 def step_taskmgr():
