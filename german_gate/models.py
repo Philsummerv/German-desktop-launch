@@ -67,7 +67,11 @@ class ExamItem(BaseModel):
         "their English meaning, like 'Wecker = alarm clock · gewöhnt = got used to · Termin = appointment'; then "
         "' — Tipp: ' and one English sentence pointing at the solution: the meaning the gap needs, the rule that "
         "decides it (e.g. 'after weil the verb goes to the end', 'mit always takes the dative'), or which options "
-        "can be ruled out and why. It must NOT state the answer itself or name the correct option.",
+        "can be ruled out and why. For 'choice' items whose options are single German words or short phrases "
+        "(vocabulary/grammar gaps; not English options, full-sentence options or reading questions), end with "
+        "' — Optionen: ' and English translations of exactly 2 WRONG options, like 'Optionen: trotzdem = "
+        "nevertheless · deshalb = therefore'. It must NOT state the answer itself or name or translate the "
+        "correct option.",
     )
 
 

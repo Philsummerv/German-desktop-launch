@@ -19,7 +19,7 @@
    "answer": "schon",
    "accept": [],
    "explanation_en": "„schon“ expresses that something happened earlier or faster than expected.",
-   "hint": "fertig = finished · schnell = fast, quick · Wie, ... = What, ... (surprised) — Tipp: The speaker is surprised that the action is already complete earlier than expected, so look for the adverb meaning 'already'."
+   "hint": "Wie = what/how come · fertig = finished · schnell = fast · Tipp: The speaker is surprised that the action is already completed earlier than expected, so choose the word that expresses 'already'. — Optionen: kaum = hardly · nie = never"
   },
   {
    "kind": "choice",
@@ -38,7 +38,7 @@
    "answer": "noch nicht",
    "accept": [],
    "explanation_en": "„noch nicht“ means 'not yet' – it is expected to happen later.",
-   "hint": "da = here/there (present) · hier = here · in zehn Minuten = in ten minutes — Tipp: She has not arrived yet but will; pick the option that means 'not yet', not 'no longer' or 'also not'."
+   "hint": "da = here/there (present) · hier = here · kommt in zehn Minuten = arrives in ten minutes · Tipp: She has not arrived yet, but the arrival is expected later; the option must mean 'not yet', not 'no longer' or 'also not'. — Optionen: nicht mehr = no longer · auch nicht = also not"
   },
   {
    "kind": "choice",
@@ -57,7 +57,7 @@
    "answer": "erst",
    "accept": [],
    "explanation_en": "„erst“ stresses that it is earlier or less than expected: 'only seven o'clock'.",
-   "hint": "Uhr = o'clock · beeilen = to hurry · müssen nicht = don't have to — Tipp: The speaker is saying the time is earlier than one might think, so you need the word meaning 'only' in a time context."
+   "hint": "sich beeilen = to hurry · müssen = have to · Uhr = o'clock · Tipp: Seven o'clock is earlier than the speaker feared, so use the word meaning 'only' with time, which signals that it is early. — Optionen: sogar = even · oft = often"
   },
   {
    "kind": "choice",
@@ -76,7 +76,7 @@
    "answer": "wieder",
    "accept": [],
    "explanation_en": "„wieder“ means 'again' – it is a repetition of yesterday.",
-   "hint": "Gestern = yesterday · regnen = to rain · heute = today — Tipp: The same thing happens again after yesterday, so choose the adverb meaning 'again'."
+   "hint": "gestern = yesterday · es hat geregnet = it rained · heute = today · Tipp: The rain happened before and now happens again, so you need the word for repetition. — Optionen: endlich = finally · fast = almost"
   },
   {
    "kind": "choice",
@@ -95,7 +95,7 @@
    "answer": "doch",
    "accept": [],
    "explanation_en": "„doch“ in a statement softly reminds the listener of something they already know.",
-   "hint": "Komm = come on · Hunger = hunger · oder? = right? — Tipp: A modal particle is needed here that expects agreement, like 'surely you are hungry, aren't you', so rule out the time adverbs."
+   "hint": "Komm = come on · Hunger = hunger · oder? = right? · Tipp: This is a modal particle that makes the sentence a reminder or mild assumption ('you are hungry, after all'); words of time or frequency do not fit. — Optionen: bald = soon · nie = never"
   },
   {
    "kind": "choice",
@@ -114,7 +114,7 @@
    "answer": "trotzdem",
    "accept": [],
    "explanation_en": "„trotzdem“ means 'nevertheless' and is followed by the verb (trotzdem gehen wir).",
-   "hint": "stark = heavily · spazieren gehen = to go for a walk · obwohl = although — Tipp: The walk happens despite the rain, and you need a word that stands alone and is followed by the verb directly (no verb-final), so rule out the conjunctions."
+   "hint": "stark = heavily · spazieren gehen = to go for a walk · Tipp: Going for a walk despite the rain needs a contrast adverb meaning 'nevertheless'; it is followed directly by the verb (inversion). — Optionen: deshalb = therefore · sonst = otherwise"
   },
   {
    "kind": "choice",
@@ -133,7 +133,7 @@
    "answer": "sonst",
    "accept": [],
    "explanation_en": "„sonst“ means 'otherwise' and introduces the bad result if you don't do something.",
-   "hint": "Jacke = jacket · anziehen = to put on · krank werden = to get sick — Tipp: You need a word meaning 'otherwise' that states the bad consequence if the command is not followed."
+   "hint": "Zieh ... an = put on · Jacke = jacket · krank = ill · Tipp: The second part names the bad consequence if you don't follow the command, so you need the word meaning 'otherwise'. — Optionen: trotzdem = nevertheless · deshalb = therefore"
   },
   {
    "kind": "choice",
@@ -152,7 +152,7 @@
    "answer": "endlich",
    "accept": [],
    "explanation_en": "„endlich“ means 'finally' after a long wait.",
-   "hint": "gewartet = waited · Stunden = hours · Zug = train — Tipp: After a long wait the train finally arrives, so look for the word expressing relief that something long-awaited has happened."
+   "hint": "gewartet = waited · Stunden = hours · Zug = train · Tipp: After a long wait, the train arrives at last; choose the word that expresses relief that something has finally happened. — Optionen: sogar = even · nie = never"
   },
   {
    "kind": "choice",
@@ -171,7 +171,7 @@
    "answer": "erhole",
    "accept": [],
    "explanation_en": "„sich erholen“ means 'to recover / to relax and get your energy back'.",
-   "hint": "Sofa = couch · sich legen = to lie down · zwei Stunden = two hours — Tipp: You need a reflexive verb meaning 'to relax/rest up', and the other verbs have different meanings such as 'look forward to' or 'hurry'."
+   "hint": "lege mich aufs Sofa = lie down on the sofa · Nach der Arbeit = after work · zwei Stunden = two hours · Tipp: You need a reflexive verb meaning 'to relax/recuperate', which matches lying on the sofa after work. — Optionen: kümmere = take care · beeile = hurry"
   },
   {
    "kind": "choice",
@@ -190,7 +190,7 @@
    "answer": "auf",
    "accept": [],
    "explanation_en": "„sich freuen auf“ + Akkusativ is used for something in the future; „sich freuen über“ is for something already there.",
-   "hint": "Meer = sea · Urlaub = vacation · sich freuen = to be happy/look forward — Tipp: Sich freuen has two prepositions, one for the future (looking forward to) and one for the present or past (being happy about); this sentence is about next week."
+   "hint": "nächste Woche = next week · Meer = sea · Urlaub = vacation · Tipp: sich freuen has two prepositions: one for looking forward to a future event (+ accusative) and one for being happy about something present; here it is future. — Optionen: über = about (present) · mit = with"
   },
   {
    "kind": "choice",
@@ -209,7 +209,7 @@
    "answer": "um",
    "accept": [],
    "explanation_en": "The verb is „sich kümmern um“ + Akkusativ ('to take care of').",
-   "hint": "Katze = cat · sich kümmern = to take care · Urlaub = vacation — Tipp: The verb sich kümmern is always paired with one fixed preposition meaning 'about/for', and it takes the accusative."
+   "hint": "sich kümmern = to take care · Katze = cat · wenn ihr im Urlaub seid = when you are on vacation · Tipp: The verb sich kümmern always takes one fixed preposition, the one used for 'look after' (+ accusative). — Optionen: auf = on · mit = with"
   },
   {
    "kind": "choice",
@@ -228,7 +228,7 @@
    "answer": "an",
    "accept": [],
    "explanation_en": "The verb is „sich gewöhnen an“ + Akkusativ ('to get used to').",
-   "hint": "Umzug = move (house) · musste = had to · sich gewöhnen = to get used to — Tipp: Sich gewöhnen always takes one fixed preposition followed by the accusative."
+   "hint": "Umzug = move (house) · musste = had to · gewöhnen = to get used · Tipp: sich gewöhnen takes a fixed preposition that is followed by the accusative: 'to get used to something'. — Optionen: in = in · bei = at"
   },
   {
    "kind": "choice",
@@ -247,7 +247,7 @@
    "answer": "auf",
    "accept": [],
    "explanation_en": "The verb is „warten auf“ + Akkusativ ('to wait for').",
-   "hint": "warten = to wait · seit = for/since · Bus = bus — Tipp: The verb warten needs a fixed preposition to link to what you are waiting for, and it takes the accusative."
+   "hint": "warten = to wait · seit zehn Minuten = for ten minutes · Bus = bus · Tipp: The verb warten takes a fixed preposition, used for 'wait for' plus accusative; für does not work here. — Optionen: für = for · nach = after"
   },
   {
    "kind": "choice",
@@ -363,7 +363,7 @@
    "answer": "aufstehen",
    "accept": [],
    "explanation_en": "After „dass“ the verbs go to the end; the modal comes last and the separable verb stays together as an infinitive.",
-   "hint": "weiß = know · morgen früh = tomorrow morning · musst = have to (du) · dass-Satz = clause with 'dass' — Tipp: After a modal verb like 'musst' the main verb must be a bare infinitive written as one word, and in a dass-clause the conjugated modal goes last; so rule out finite forms, participles and split-up forms."
+   "hint": "früh = early · morgen = tomorrow · musst = have to (du form) — Tipp: after a modal verb like müssen, the main verb goes to the end in its plain infinitive form, and a separable verb stays in one piece. — Optionen: aufgestanden = got up (past participle) · stehen auf = stand up (separated form)"
   },
   {
    "kind": "choice",
@@ -382,7 +382,7 @@
    "answer": "rufe",
    "accept": [],
    "explanation_en": "After a subordinate clause the main verb comes first in the next clause (rufe ich ... an).",
-   "hint": "Wenn = if/when · Zeit = time · anrufen = to call (phone) · an = separable prefix — Tipp: in the main clause after the wenn-clause the verb comes first, conjugated for ich, and the prefix 'an' is split off to the end, so look for a bare ich-form of the stem."
+   "hint": "Wenn = if/when · Zeit = time · anrufen = to call (by phone) — Tipp: in a wenn-clause the verb is at the end, so the main clause starts with the verb right after the comma; the separable prefix goes to the end of the sentence and the verb must match ich. — Optionen: angerufen = called (past participle) · ruft = calls (er/sie form)"
   },
   {
    "kind": "choice",
@@ -401,7 +401,7 @@
    "answer": "esse",
    "accept": [],
    "explanation_en": "After „deshalb“ the verb stays in second position, right before the subject 'ich' – and it must be conjugated for 'ich'.",
-   "hint": "Hunger = hunger · deshalb = therefore · jetzt = now · etwas = something — Tipp: deshalb is an adverb that does not change verb position, so you need the present tense form of essen for ich, and the irregular vowel change only applies to du and er/sie."
+   "hint": "Hunger = hunger · deshalb = therefore · jetzt = now · etwas = something — Tipp: deshalb is an adverb that takes position 1, so the verb comes straight after it; the subject is ich and the tense is present, so choose the ich form of essen. — Optionen: isst = eats (er/sie form) · aß = ate (simple past)"
   },
   {
    "kind": "choice",
@@ -420,7 +420,7 @@
    "answer": "sind",
    "accept": [],
    "explanation_en": "Verbs of movement or change of place like „kommen“ form the Perfekt with „sein“.",
-   "hint": "gestern = yesterday · zu spät = too late · nach Hause = home(wards) · gekommen = come (past participle) — Tipp: the perfect of verbs of movement or change of place like kommen uses sein, and the subject is wir, so pick the plural form."
+   "hint": "gestern = yesterday · zu spät = too late · nach Hause = home(wards) · gekommen = come (past participle) — Tipp: kommen is a verb of movement, so it forms the perfect tense with the auxiliary for motion verbs, and the subject wir needs the plural form. — Optionen: wurden = were/became (passive or past) · hat = has (singular)"
   },
   {
    "kind": "choice",
@@ -439,7 +439,7 @@
    "answer": "neuen",
    "accept": [],
    "explanation_en": "After „einen“ (masculine Akkusativ) the adjective ends in -en.",
-   "hint": "Mantel = coat · gekauft = bought · neu = new — Tipp: Mantel is masculine, and as the direct object (accusative) after the indefinite article einen the adjective needs the matching masculine accusative ending."
+   "hint": "gekauft = bought · Mantel = coat · neu = new — Tipp: Mantel is masculine, and here it is the direct object (accusative) after the indefinite article einen, so the adjective needs the matching masculine accusative ending. — Optionen: neuer = new (masculine nominative ending) · neuem = new (dative ending)"
   },
   {
    "kind": "choice",
@@ -458,7 +458,7 @@
    "answer": "kleinen",
    "accept": [],
    "explanation_en": "After „in einer“ (feminine Dativ) the adjective ends in -en.",
-   "hint": "wohne = live · Wohnung = apartment · Balkon = balcony · einer = a (feminine, dative) — Tipp: after in with a location (wo?) you need the dative, and with the feminine article einer the adjective takes the weak-looking ending -en."
+   "hint": "wohne = live · Wohnung = apartment · Balkon = balcony — Tipp: after in with a place where you are (dative), the feminine noun with einer takes the adjective ending -en (mixed declension, dative). — Optionen: kleine = small (nominative/accusative feminine ending) · kleiner = smaller/small (dative feminine ending is not this)"
   },
   {
    "kind": "choice",
@@ -477,7 +477,7 @@
    "answer": "dem",
    "accept": [],
    "explanation_en": "„liegen“ answers 'where?', so the two-way preposition „auf“ takes the Dativ: auf dem Tisch.",
-   "hint": "liegt = lies/is lying · Buch = book · Tisch = table · auf = on — Tipp: liegen shows a location (wo?), so auf takes the dative, and Tisch is masculine, so choose the masculine dative article."
+   "hint": "Buch = book · liegt = lies · Tisch = table — Tipp: liegen shows location (no movement), so auf takes the dative, and Tisch is masculine, so choose the masculine dative article. — Optionen: den = the (masculine accusative) · des = of the (genitive)"
   },
   {
    "kind": "choice",
@@ -496,7 +496,7 @@
    "answer": "uns",
    "accept": [],
    "explanation_en": "With „wir“ the reflexive pronoun is „uns“.",
-   "hint": "treffen = to meet · morgen = tomorrow · vor dem Kino = in front of the cinema · Uhr = o'clock — Tipp: the subject is wir and the verb is reflexive-like (we meet each other), so you need the first person plural accusative pronoun."
+   "hint": "treffen = to meet · morgen = tomorrow · vor dem Kino = in front of the cinema — Tipp: treffen is used reflexively here with a reciprocal meaning, and the subject wir needs the matching reflexive pronoun (accusative). — Optionen: euch = yourselves (ihr form) · sich = themselves/himself (er/sie/sie form)"
   },
   {
    "kind": "choice",
@@ -515,7 +515,7 @@
    "answer": "schneller",
    "accept": [],
    "explanation_en": "The comparative is formed with -er and used with „als“.",
-   "hint": "Zug = train · Bus = bus · schnell = fast · als = than — Tipp: a comparison with als needs the comparative form of the adjective, which is formed by adding -er, not the superlative or 'mehr'."
+   "hint": "Zug = train · Bus = bus · als = than — Tipp: a comparison with als needs the comparative form of the adjective, which usually adds -er to the base form. — Optionen: schnellste = fastest (superlative with ending) · am schnellsten = the fastest (superlative)"
   },
   {
    "kind": "type",

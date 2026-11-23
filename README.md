@@ -20,7 +20,8 @@ German exam (B1–B2).
 - Multiple choice has **6 options**. The vocabulary section uses common everyday words, mostly in full sentences.
 - **No umlaut typing:** any answer that would need ä, ö or ü is multiple choice. Where you do type German (written
   replies, the reading short answer), `ae`/`oe`/`ue` or a plain `a`/`o`/`u` count as correct spelling, and `ss` works for `ß`.
-- **Hints (💡)** gloss 3-4 words and add a *Tipp* that points at the rule or meaning behind the answer (−1.5 % each).
+- **Hints (💡)** gloss 3-4 words and add a *Tipp* that points at the rule or meaning behind the answer; on multiple
+  choice with German word options they also translate 2 of the wrong options (−1.5 % each).
 - **Mistakes** are explained at the end: what went wrong in your answer, and why the correct answer is right.
 - **Difficulty** goes up one notch each time you finish a theme (see `level_ladder` in SETTINGS.md).
 - Multiple-choice answers and exact matches are checked locally. Everything else (other typed answers,
