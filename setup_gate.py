@@ -61,16 +61,12 @@ def step_whisper(cfg):
 
 def step_bank_audio(cfg):
     print("\n4) Pre-rendering audio for the offline question bank …")
-    from german_gate import audio, bank
+    from german_gate import audio, bank, exams
 
-    data = bank.load_bank()
-    jobs = [(item["situation"], [s["de"] for s in item["sentences"]]) for item in data["listening"]]
-    jobs += [(item["heard_de"][:40] + " …", [item["heard_de"]]) for item in data["speaking"] if item.get("heard_de")]
-    for name, texts in jobs:
-        for text in texts:
-            for slow in (False, True):
-                audio.synthesize_lines([("A", text)], cfg["voices"], slow=slow, shuffle=False)
-        print("   ✓", name)
+    for text in bank.spoken_texts():
+        for slow in (False, True):
+            audio.synthesize_lines([("A", text)], exams.voices_for(text, cfg["voices"]), slow=slow, shuffle=False)
+        print("   ✓", text[:50])
 
 
 def step_taskmgr():

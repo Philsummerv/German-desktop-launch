@@ -9,3 +9,6 @@ data/
 
 # Test output
 *.png
+
+# Personal note with the emergency passphrase - never commit
+emergencypassphrase.txt

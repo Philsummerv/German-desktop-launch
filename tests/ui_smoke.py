@@ -1,31 +1,33 @@
-"""Render every screen in --dev mode with bank tasks and save screenshots. Needs: pip install pillow"""
+"""Render every screen in --dev mode with a bank exam and save screenshots: python tests/ui_smoke.py [outdir]"""
 import sys
+import tempfile
 import time
+from concurrent.futures import Future
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from PIL import ImageGrab  # noqa: E402
 
-from german_gate import bank, lockdown, ui  # noqa: E402
-
-lockdown.set_dpi_aware()
+from german_gate import bank, lockdown, progress, ui  # noqa: E402
 from german_gate.config import load_config  # noqa: E402
-from german_gate.models import Grade  # noqa: E402
+from german_gate.models import CATEGORIES  # noqa: E402
+
+tmp = Path(tempfile.mkdtemp())
+progress.DB_PATH = tmp / "progress.db"  # keep test runs out of the real progress DB
+progress.LAST_EXAM_PATH = tmp / "last_exam.json"
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 errors = []
-
-ui.progress.record = lambda *a, **k: None  # keep test runs out of the real progress DB
+lockdown.set_dpi_aware()
 cfg = load_config()
 app = ui.GateApp(cfg, dev=True)
 app.root.report_callback_exception = lambda *a: errors.append(a)
-app.source = ui.TaskSource(None, cfg["voices"])
 
 
 class FakeTranscriber:
     def transcribe(self, a):
-        return "Am Wochenende bin ich mit Freunden wandern gegangen", 0.8
+        return "Nein, ich bin noch nicht fertig", 0.8
 
 
 app.transcriber = FakeTranscriber()
@@ -45,33 +47,55 @@ def shot(name):
     ImageGrab.grab(bbox=(x, y, x + w, y + h), all_screens=True).save(OUT / f"{name}.png")
 
 
+def run_attempt(exam, n_wrong, hints=None):
+    """Walk through all six sections, then answer: all correct except the first n_wrong choice items."""
+    app.use_exam(exam)
+    app.hints_used = set(hints or ())
+    for k, cat in enumerate(CATEGORIES):
+        pump(3 if cat in ("listening", "speaking") else 0.5)
+        assert cat in app.sections, cat
+        if exam.attempt == 1:
+            shot(f"{k + 1}_{cat}")
+        app.sec_index += 1
+        app.show_section()
+    wrong = [i for i, _, it in exam.items() if it.kind == "choice"][:n_wrong]
+    for i, cat, it in exam.items():
+        ans = "falsch" if i in wrong else it.answer
+        if cat == "speaking":
+            f = Future()
+            f.set_result(ans)
+            app.speech[i] = f
+        else:
+            app.answers[i] = ans
+    app.submit_exam()
+    pump(2)
+
+
+exam = bank.sample_exam(cfg["themes"][0], 1)
+run_attempt(exam, n_wrong=5)
+shot("7_result_fail_retry")
+assert "Versuch 2" in " ".join(w.cget("text") for w in app.body.winfo_children() if isinstance(w, ui.tk.Button))
+
+e4 = bank.sample_exam(cfg["themes"][0], 4, exam)
+run_attempt(e4, n_wrong=5)
+shot("8_result_fail_last")
+
+e_ok = bank.sample_exam(cfg["themes"][0], 2, exam)
+app.use_exam(e_ok)
 pump(0.5)
-for i, cat in enumerate(ui.CATEGORIES):
-    app.cat_index = i
-    app.render_chips()
-    app.render_task(cat, bank.pick(cat), "bank")
-    pump(3 if cat in ("listening", "speaking") else 0.3)
-    shot(f"{i + 1}_{cat}")
+hint_btns = [w for box in app.body.winfo_children() for row in box.winfo_children() if isinstance(row, ui.tk.Frame)
+             for w in row.winfo_children() if isinstance(w, ui.tk.Button) and "Hinweis" in w.cget("text")]
+assert hint_btns, "no hint buttons"
+hint_btns[0].invoke()
+pump(0.3)
+shot("1b_vocabulary_hint")
+assert app.hints_used == {0}
+used = set(app.hints_used)
+run_attempt(e_ok, n_wrong=2, hints=used)
+assert any("Hinweis" in w.cget("text") for w in app.body.winfo_children() if isinstance(w, ui.tk.Label)), "penalty line missing"
+shot("9_result_pass")
 
-q = bank.pick("grammar")
-answers = [it.answer for it in q.items]
-answers[1] = "Ich bleibe zu Hause weil ich habe Fieber"
-app.show_result("grammar", q, "bank", "", app.source.grade("grammar", q, "", answers=answers))
-shot("0_grammar_result")
-
-task = bank.pick("writing")
-app.show_result("writing", task, "bank", "Ich habe gestern...", Grade(
-    passed=False, score=48,
-    feedback="Gute Idee, aber: 'Ich habe gestern nach Berlin gefahren' → 'Ich bin gestern nach Berlin gefahren'. "
-    "Verbs of motion (fahren, gehen) take 'sein' in the Perfekt.",
-    corrected_de="Ich bin gestern nach Berlin gefahren, weil ich meine Freundin besuchen wollte.",
-    mistakes=["Perfekt mit sein", "Verbposition im Nebensatz"]))
-shot("7_feedback_fail")
-app.passed = {c: True for c in app.passed}
-app.cat_index = len(ui.CATEGORIES)
-app.next_task()
-shot("8_finish")
 app.show_emergency()
-shot("9_emergency")
+shot("10_emergency")
 print("callback errors:", errors or "none")
 app.root.destroy()

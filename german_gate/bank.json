@@ -1,945 +1,1518 @@
 {
-  "vocabulary": [
+ "version": 2,
+ "theme": "Alltag",
+ "vocabulary": [
+  {
+   "kind": "choice",
+   "concept": "schon",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Wie, du bist ___ fertig? Das ging aber schnell!",
+   "heard_de": "",
+   "options": [
+    "schon",
+    "noch",
+    "erst",
+    "kaum",
+    "nie",
+    "bald"
+   ],
+   "answer": "schon",
+   "accept": [],
+   "explanation_en": "„schon“ expresses that something happened earlier or faster than expected.",
+   "hint": "fertig = finished · schnell = fast, quick · Wie, ... = What, ... (surprised) — Tipp: The speaker is surprised that the action is already complete earlier than expected, so look for the adverb meaning 'already'."
+  },
+  {
+   "kind": "choice",
+   "concept": "noch nicht",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Ist Lisa schon da? – Nein, sie ist ___ hier, aber sie kommt in zehn Minuten.",
+   "heard_de": "",
+   "options": [
+    "nicht mehr",
+    "noch nicht",
+    "auch nicht",
+    "nie mehr",
+    "kaum",
+    "nicht bald"
+   ],
+   "answer": "noch nicht",
+   "accept": [],
+   "explanation_en": "„noch nicht“ means 'not yet' – it is expected to happen later.",
+   "hint": "da = here/there (present) · hier = here · in zehn Minuten = in ten minutes — Tipp: She has not arrived yet but will; pick the option that means 'not yet', not 'no longer' or 'also not'."
+  },
+  {
+   "kind": "choice",
+   "concept": "erst",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Es ist ___ sieben Uhr, wir müssen uns nicht beeilen.",
+   "heard_de": "",
+   "options": [
+    "schon",
+    "sogar",
+    "erst",
+    "eben",
+    "fast",
+    "oft"
+   ],
+   "answer": "erst",
+   "accept": [],
+   "explanation_en": "„erst“ stresses that it is earlier or less than expected: 'only seven o'clock'.",
+   "hint": "Uhr = o'clock · beeilen = to hurry · müssen nicht = don't have to — Tipp: The speaker is saying the time is earlier than one might think, so you need the word meaning 'only' in a time context."
+  },
+  {
+   "kind": "choice",
+   "concept": "wieder",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Gestern hat es geregnet, und heute regnet es ___.",
+   "heard_de": "",
+   "options": [
+    "bald",
+    "endlich",
+    "eigentlich",
+    "wieder",
+    "fast",
+    "sogar"
+   ],
+   "answer": "wieder",
+   "accept": [],
+   "explanation_en": "„wieder“ means 'again' – it is a repetition of yesterday.",
+   "hint": "Gestern = yesterday · regnen = to rain · heute = today — Tipp: The same thing happens again after yesterday, so choose the adverb meaning 'again'."
+  },
+  {
+   "kind": "choice",
+   "concept": "doch",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Komm, wir gehen essen! Du hast ___ Hunger, oder?",
+   "heard_de": "",
+   "options": [
+    "mal",
+    "eben",
+    "bald",
+    "kaum",
+    "doch",
+    "nie"
+   ],
+   "answer": "doch",
+   "accept": [],
+   "explanation_en": "„doch“ in a statement softly reminds the listener of something they already know.",
+   "hint": "Komm = come on · Hunger = hunger · oder? = right? — Tipp: A modal particle is needed here that expects agreement, like 'surely you are hungry, aren't you', so rule out the time adverbs."
+  },
+  {
+   "kind": "choice",
+   "concept": "trotzdem",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Es regnet stark, ___ gehen wir spazieren.",
+   "heard_de": "",
+   "options": [
+    "deshalb",
+    "sonst",
+    "damit",
+    "weil",
+    "obwohl",
+    "trotzdem"
+   ],
+   "answer": "trotzdem",
+   "accept": [],
+   "explanation_en": "„trotzdem“ means 'nevertheless' and is followed by the verb (trotzdem gehen wir).",
+   "hint": "stark = heavily · spazieren gehen = to go for a walk · obwohl = although — Tipp: The walk happens despite the rain, and you need a word that stands alone and is followed by the verb directly (no verb-final), so rule out the conjunctions."
+  },
+  {
+   "kind": "choice",
+   "concept": "sonst",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Zieh eine Jacke an, ___ wirst du krank.",
+   "heard_de": "",
+   "options": [
+    "sonst",
+    "trotzdem",
+    "deshalb",
+    "damit",
+    "obwohl",
+    "wenn"
+   ],
+   "answer": "sonst",
+   "accept": [],
+   "explanation_en": "„sonst“ means 'otherwise' and introduces the bad result if you don't do something.",
+   "hint": "Jacke = jacket · anziehen = to put on · krank werden = to get sick — Tipp: You need a word meaning 'otherwise' that states the bad consequence if the command is not followed."
+  },
+  {
+   "kind": "choice",
+   "concept": "endlich",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Wir haben zwei Stunden gewartet, jetzt kommt der Zug ___.",
+   "heard_de": "",
+   "options": [
+    "fast",
+    "endlich",
+    "sogar",
+    "trotzdem",
+    "sonst",
+    "nie"
+   ],
+   "answer": "endlich",
+   "accept": [],
+   "explanation_en": "„endlich“ means 'finally' after a long wait.",
+   "hint": "gewartet = waited · Stunden = hours · Zug = train — Tipp: After a long wait the train finally arrives, so look for the word expressing relief that something long-awaited has happened."
+  },
+  {
+   "kind": "choice",
+   "concept": "sich erholen",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Nach der Arbeit lege ich mich aufs Sofa und ___ mich zwei Stunden.",
+   "heard_de": "",
+   "options": [
+    "freue",
+    "kümmere",
+    "erhole",
+    "gewöhne",
+    "verabrede",
+    "beeile"
+   ],
+   "answer": "erhole",
+   "accept": [],
+   "explanation_en": "„sich erholen“ means 'to recover / to relax and get your energy back'.",
+   "hint": "Sofa = couch · sich legen = to lie down · zwei Stunden = two hours — Tipp: You need a reflexive verb meaning 'to relax/rest up', and the other verbs have different meanings such as 'look forward to' or 'hurry'."
+  },
+  {
+   "kind": "choice",
+   "concept": "sich freuen auf",
+   "instruction": "Pick the preposition that fits the gap",
+   "prompt": "Nächste Woche fahren wir ans Meer. Ich freue mich so ___ den Urlaub!",
+   "heard_de": "",
+   "options": [
+    "über",
+    "an",
+    "um",
+    "auf",
+    "für",
+    "mit"
+   ],
+   "answer": "auf",
+   "accept": [],
+   "explanation_en": "„sich freuen auf“ + Akkusativ is used for something in the future; „sich freuen über“ is for something already there.",
+   "hint": "Meer = sea · Urlaub = vacation · sich freuen = to be happy/look forward — Tipp: Sich freuen has two prepositions, one for the future (looking forward to) and one for the present or past (being happy about); this sentence is about next week."
+  },
+  {
+   "kind": "choice",
+   "concept": "sich kümmern um",
+   "instruction": "Pick the preposition that fits the gap",
+   "prompt": "Wer kümmert sich ___ die Katze, wenn ihr im Urlaub seid?",
+   "heard_de": "",
+   "options": [
+    "auf",
+    "an",
+    "für",
+    "über",
+    "um",
+    "mit"
+   ],
+   "answer": "um",
+   "accept": [],
+   "explanation_en": "The verb is „sich kümmern um“ + Akkusativ ('to take care of').",
+   "hint": "Katze = cat · sich kümmern = to take care · Urlaub = vacation — Tipp: The verb sich kümmern is always paired with one fixed preposition meaning 'about/for', and it takes the accusative."
+  },
+  {
+   "kind": "choice",
+   "concept": "sich gewöhnen an",
+   "instruction": "Pick the preposition that fits the gap",
+   "prompt": "Nach dem Umzug musste ich mich erst ___ die neue Stadt gewöhnen.",
+   "heard_de": "",
+   "options": [
+    "auf",
+    "in",
+    "um",
+    "bei",
+    "mit",
+    "an"
+   ],
+   "answer": "an",
+   "accept": [],
+   "explanation_en": "The verb is „sich gewöhnen an“ + Akkusativ ('to get used to').",
+   "hint": "Umzug = move (house) · musste = had to · sich gewöhnen = to get used to — Tipp: Sich gewöhnen always takes one fixed preposition followed by the accusative."
+  },
+  {
+   "kind": "choice",
+   "concept": "warten auf",
+   "instruction": "Pick the preposition that fits the gap",
+   "prompt": "Ich warte seit zehn Minuten ___ den Bus.",
+   "heard_de": "",
+   "options": [
+    "auf",
+    "für",
+    "an",
+    "nach",
+    "über",
+    "zu"
+   ],
+   "answer": "auf",
+   "accept": [],
+   "explanation_en": "The verb is „warten auf“ + Akkusativ ('to wait for').",
+   "hint": "warten = to wait · seit = for/since · Bus = bus — Tipp: The verb warten needs a fixed preposition to link to what you are waiting for, and it takes the accusative."
+  },
+  {
+   "kind": "choice",
+   "concept": "sich verabreden",
+   "instruction": "What does this sentence mean?",
+   "prompt": "Ich habe mich mit Tom für Samstag verabredet.",
+   "heard_de": "",
+   "options": [
+    "I forgot about Tom on Saturday.",
+    "I arranged to meet Tom on Saturday.",
+    "I apologized to Tom on Saturday.",
+    "I got angry at Tom on Saturday.",
+    "I booked a table for Tom on Saturday.",
+    "I ran into Tom on Saturday."
+   ],
+   "answer": "I arranged to meet Tom on Saturday.",
+   "accept": [],
+   "explanation_en": "„sich verabreden“ means 'to arrange to meet someone'.",
+   "hint": "sich verabreden = to arrange to meet · für Samstag = for Saturday · mit = with — Tipp: The verb means making a plan to meet someone, so rule out options about forgetting, apologizing, anger or booking a table."
+  },
+  {
+   "kind": "choice",
+   "concept": "erst",
+   "instruction": "What does this sentence mean?",
+   "prompt": "Ich bin gerade erst angekommen.",
+   "heard_de": "",
+   "options": [
+    "I arrived a long time ago.",
+    "I am just about to leave.",
+    "I have only just arrived.",
+    "I almost didn't arrive.",
+    "I will arrive soon.",
+    "I never arrive on time."
+   ],
+   "answer": "I have only just arrived.",
+   "accept": [],
+   "explanation_en": "„gerade erst“ stresses that something happened only a moment ago.",
+   "hint": "gerade = just · erst = only/just · angekommen = arrived — Tipp: 'gerade erst' stresses that the arrival happened a very short time ago, so rule out options about long ago, future or never."
+  },
+  {
+   "kind": "type",
+   "concept": "sogar",
+   "instruction": "Fill the gap (English: 'even')",
+   "prompt": "Es ist so kalt, dass es im April ___ schneit.",
+   "heard_de": "",
+   "options": [],
+   "answer": "sogar",
+   "accept": [],
+   "explanation_en": "„sogar“ means 'even' and stresses something surprising.",
+   "hint": "kalt = cold · schneit = snows · April = April — Tipp: Snow in April is surprising, so you need the adverb meaning 'even', which adds an unexpected extreme (starts with s)."
+  },
+  {
+   "kind": "type",
+   "concept": "eigentlich",
+   "instruction": "Fill the gap (English: 'actually / really')",
+   "prompt": "Ich muss ___ nicht arbeiten, aber ich mache es gern.",
+   "heard_de": "",
+   "options": [],
+   "answer": "eigentlich",
+   "accept": [],
+   "explanation_en": "„eigentlich“ softens a statement: 'actually / strictly speaking'.",
+   "hint": "arbeiten = to work · gern = gladly · muss nicht = don't have to — Tipp: You need the adverb meaning 'actually/strictly speaking' that introduces a contrast with the following clause (starts with e)."
+  },
+  {
+   "kind": "type",
+   "concept": "gerade",
+   "instruction": "Fill the gap (English: 'right now')",
+   "prompt": "Warte kurz, ich telefoniere ___.",
+   "heard_de": "",
+   "options": [],
+   "answer": "gerade",
+   "accept": [
+    "eben"
+   ],
+   "explanation_en": "„gerade“ means 'right now / just now'.",
+   "hint": "Warte kurz = wait a moment · telefonieren = to be on the phone · ich telefoniere = I am phoning — Tipp: You need the adverb meaning 'right now / at this moment' to show the action is going on at the moment (starts with g)."
+  }
+ ],
+ "grammar": [
+  {
+   "kind": "choice",
+   "concept": "Verb am Ende nach weil",
+   "instruction": "Pick the correct sentence",
+   "prompt": "Which sentence has the correct word order?",
+   "heard_de": "",
+   "options": [
+    "Ich bleibe heute zu Hause, weil ich bin krank.",
+    "Ich bleibe heute zu Hause, weil bin ich krank.",
+    "Ich bleibe heute zu Hause, weil krank ich bin.",
+    "Ich bleibe heute zu Hause, weil ich krank bin.",
+    "Ich bleibe heute zu Hause, weil ich krank sein.",
+    "Ich bleibe heute zu Hause, weil ich krank bist."
+   ],
+   "answer": "Ich bleibe heute zu Hause, weil ich krank bin.",
+   "accept": [],
+   "explanation_en": "After „weil“ the conjugated verb goes to the end of the clause.",
+   "hint": "bleibe = stay · zu Hause = at home · krank = sick · weil = because — Tipp: weil starts a subordinate clause, so the conjugated verb goes to the very end of the clause, after the subject and the adjective."
+  },
+  {
+   "kind": "choice",
+   "concept": "Verb am Ende nach dass",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Ich weiß, dass du morgen früh ___ musst.",
+   "heard_de": "",
+   "options": [
+    "aufsteht",
+    "aufgestanden",
+    "auf stehen",
+    "stehen auf",
+    "aufstehen",
+    "aufstehe"
+   ],
+   "answer": "aufstehen",
+   "accept": [],
+   "explanation_en": "After „dass“ the verbs go to the end; the modal comes last and the separable verb stays together as an infinitive.",
+   "hint": "weiß = know · morgen früh = tomorrow morning · musst = have to (du) · dass-Satz = clause with 'dass' — Tipp: After a modal verb like 'musst' the main verb must be a bare infinitive written as one word, and in a dass-clause the conjugated modal goes last; so rule out finite forms, participles and split-up forms."
+  },
+  {
+   "kind": "choice",
+   "concept": "Verbposition nach Nebensatz",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Wenn ich Zeit habe, ___ ich dich an.",
+   "heard_de": "",
+   "options": [
+    "anrufe",
+    "angerufen",
+    "anrufen",
+    "ruft",
+    "rufen",
+    "rufe"
+   ],
+   "answer": "rufe",
+   "accept": [],
+   "explanation_en": "After a subordinate clause the main verb comes first in the next clause (rufe ich ... an).",
+   "hint": "Wenn = if/when · Zeit = time · anrufen = to call (phone) · an = separable prefix — Tipp: in the main clause after the wenn-clause the verb comes first, conjugated for ich, and the prefix 'an' is split off to the end, so look for a bare ich-form of the stem."
+  },
+  {
+   "kind": "choice",
+   "concept": "Verb nach deshalb",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Ich habe Hunger, deshalb ___ ich jetzt etwas.",
+   "heard_de": "",
+   "options": [
+    "esse",
+    "essen",
+    "isst",
+    "gegessen",
+    "essest",
+    "aß"
+   ],
+   "answer": "esse",
+   "accept": [],
+   "explanation_en": "After „deshalb“ the verb stays in second position, right before the subject 'ich' – and it must be conjugated for 'ich'.",
+   "hint": "Hunger = hunger · deshalb = therefore · jetzt = now · etwas = something — Tipp: deshalb is an adverb that does not change verb position, so you need the present tense form of essen for ich, and the irregular vowel change only applies to du and er/sie."
+  },
+  {
+   "kind": "choice",
+   "concept": "Perfekt mit sein",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Wir ___ gestern zu spät nach Hause gekommen.",
+   "heard_de": "",
+   "options": [
+    "haben",
+    "sind",
+    "wurden",
+    "werden",
+    "hat",
+    "ist"
+   ],
+   "answer": "sind",
+   "accept": [],
+   "explanation_en": "Verbs of movement or change of place like „kommen“ form the Perfekt with „sein“.",
+   "hint": "gestern = yesterday · zu spät = too late · nach Hause = home(wards) · gekommen = come (past participle) — Tipp: the perfect of verbs of movement or change of place like kommen uses sein, and the subject is wir, so pick the plural form."
+  },
+  {
+   "kind": "choice",
+   "concept": "Adjektivendung Akkusativ",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Ich habe gestern einen ___ Mantel gekauft.",
+   "heard_de": "",
+   "options": [
+    "neue",
+    "neuer",
+    "neuen",
+    "neues",
+    "neuem",
+    "neu"
+   ],
+   "answer": "neuen",
+   "accept": [],
+   "explanation_en": "After „einen“ (masculine Akkusativ) the adjective ends in -en.",
+   "hint": "Mantel = coat · gekauft = bought · neu = new — Tipp: Mantel is masculine, and as the direct object (accusative) after the indefinite article einen the adjective needs the matching masculine accusative ending."
+  },
+  {
+   "kind": "choice",
+   "concept": "Adjektivendung Dativ",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Ich wohne in einer ___ Wohnung mit einem Balkon.",
+   "heard_de": "",
+   "options": [
+    "kleine",
+    "kleiner",
+    "kleines",
+    "kleinen",
+    "kleinem",
+    "klein"
+   ],
+   "answer": "kleinen",
+   "accept": [],
+   "explanation_en": "After „in einer“ (feminine Dativ) the adjective ends in -en.",
+   "hint": "wohne = live · Wohnung = apartment · Balkon = balcony · einer = a (feminine, dative) — Tipp: after in with a location (wo?) you need the dative, and with the feminine article einer the adjective takes the weak-looking ending -en."
+  },
+  {
+   "kind": "choice",
+   "concept": "Wechselpräposition",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Das Buch liegt auf ___ Tisch.",
+   "heard_de": "",
+   "options": [
+    "den",
+    "der",
+    "das",
+    "die",
+    "dem",
+    "des"
+   ],
+   "answer": "dem",
+   "accept": [],
+   "explanation_en": "„liegen“ answers 'where?', so the two-way preposition „auf“ takes the Dativ: auf dem Tisch.",
+   "hint": "liegt = lies/is lying · Buch = book · Tisch = table · auf = on — Tipp: liegen shows a location (wo?), so auf takes the dative, and Tisch is masculine, so choose the masculine dative article."
+  },
+  {
+   "kind": "choice",
+   "concept": "Reflexivpronomen",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Wir treffen ___ morgen um acht Uhr vor dem Kino.",
+   "heard_de": "",
+   "options": [
+    "mich",
+    "dich",
+    "sich",
+    "euch",
+    "mir",
+    "uns"
+   ],
+   "answer": "uns",
+   "accept": [],
+   "explanation_en": "With „wir“ the reflexive pronoun is „uns“.",
+   "hint": "treffen = to meet · morgen = tomorrow · vor dem Kino = in front of the cinema · Uhr = o'clock — Tipp: the subject is wir and the verb is reflexive-like (we meet each other), so you need the first person plural accusative pronoun."
+  },
+  {
+   "kind": "choice",
+   "concept": "Komparativ",
+   "instruction": "Pick the word that fits the gap",
+   "prompt": "Der Zug ist ___ als der Bus.",
+   "heard_de": "",
+   "options": [
+    "schneller",
+    "schnell",
+    "schnellste",
+    "am schnellsten",
+    "schnellen",
+    "mehr schnell"
+   ],
+   "answer": "schneller",
+   "accept": [],
+   "explanation_en": "The comparative is formed with -er and used with „als“.",
+   "hint": "Zug = train · Bus = bus · schnell = fast · als = than — Tipp: a comparison with als needs the comparative form of the adjective, which is formed by adding -er, not the superlative or 'mehr'."
+  },
+  {
+   "kind": "type",
+   "concept": "Verb an Position 2",
+   "instruction": "Put the words in the correct order",
+   "prompt": "morgen / ich / zum Arzt / gehe",
+   "heard_de": "",
+   "options": [],
+   "answer": "Morgen gehe ich zum Arzt.",
+   "accept": [
+    "Ich gehe morgen zum Arzt.",
+    "Zum Arzt gehe ich morgen."
+   ],
+   "explanation_en": "In a main clause the conjugated verb is always in second position, whatever comes first.",
+   "hint": "morgen = tomorrow · Arzt = doctor · zum = to the · gehe = go — Tipp: start with the time word morgen, then the verb must be in second position, followed by the subject ich, then the rest; remember the capital letter and full stop."
+  },
+  {
+   "kind": "type",
+   "concept": "Verb am Ende nach dass",
+   "instruction": "Put the words in the correct order",
+   "prompt": "ich glaube / dass / er / schon / zu Hause / ist",
+   "heard_de": "",
+   "options": [],
+   "answer": "Ich glaube, dass er schon zu Hause ist.",
+   "accept": [
+    "Dass er schon zu Hause ist, glaube ich."
+   ],
+   "explanation_en": "After „dass“ the conjugated verb goes to the end.",
+   "hint": "glaube = believe/think · dass = that · schon = already · zu Hause = at home — Tipp: put a comma before dass, and since dass starts a subordinate clause the conjugated verb ist goes to the very end."
+  },
+  {
+   "kind": "type",
+   "concept": "Perfekt mit sein",
+   "instruction": "Fill the gap with the correct participle of „aufstehen“",
+   "prompt": "Gestern bin ich um sechs Uhr ___.",
+   "heard_de": "",
+   "options": [],
+   "answer": "aufgestanden",
+   "accept": [],
+   "explanation_en": "„aufstehen“ is a movement/change verb: Perfekt with „sein“ (bin aufgestanden).",
+   "hint": "gestern = yesterday · um sechs Uhr = at six o'clock · bin = am/have (auxiliary of movement/change of state) — Tipp: The sentence is in the perfect tense with 'bin', so the gap needs the past participle of a separable verb meaning 'to get up', with ge- placed between the prefix and the stem, written as one word."
+  },
+  {
+   "kind": "type",
+   "concept": "Perfekt mit haben",
+   "instruction": "Put the sentence into the Perfekt",
+   "prompt": "Ich kaufe ein Brot.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Ich habe ein Brot gekauft.",
+   "accept": [],
+   "explanation_en": "Most verbs with an accusative object form the Perfekt with „haben“ + participle at the end.",
+   "hint": "kaufe = buy · Brot = bread · gekauft = bought — Tipp: rewrite the sentence in the perfect tense, using the correct form of haben as the second element and the past participle at the end."
+  },
+  {
+   "kind": "type",
+   "concept": "Wechselpräposition",
+   "instruction": "Fill the gap with the article (die Wand)",
+   "prompt": "Ich hänge das Bild an ___ Wand.",
+   "heard_de": "",
+   "options": [],
+   "answer": "die",
+   "accept": [],
+   "explanation_en": "„hängen“ (to hang something up) answers 'where to?', so „an“ takes the Akkusativ.",
+   "hint": "hänge = hang (something up) · Bild = picture · Wand = wall · an = on/at — Tipp: hängen here describes moving something to a place (wohin?), so an takes the accusative, and Wand is feminine."
+  },
+  {
+   "kind": "type",
+   "concept": "Adjektivendung Akkusativ",
+   "instruction": "Type the adjective with its correct ending",
+   "prompt": "Ich trage heute eine rot___ Jacke. (rot)",
+   "heard_de": "",
+   "options": [],
+   "answer": "rote",
+   "accept": [
+    "e"
+   ],
+   "explanation_en": "After „eine“ (feminine Akkusativ) the adjective ends in -e.",
+   "hint": "trage = wear · heute = today · Jacke = jacket · rot = red — Tipp: after the indefinite article eine with a feminine noun in the accusative, the adjective needs a single ending letter that matches the feminine form."
+  },
+  {
+   "kind": "type",
+   "concept": "trennbare Verben",
+   "instruction": "Put the words in the correct order",
+   "prompt": "um sieben Uhr / stehe / ich / auf",
+   "heard_de": "",
+   "options": [],
+   "answer": "Um sieben Uhr stehe ich auf.",
+   "accept": [
+    "Ich stehe um sieben Uhr auf."
+   ],
+   "explanation_en": "The prefix of a separable verb goes to the end of a main clause.",
+   "hint": "um sieben Uhr = at seven o'clock · stehe auf = get up (aufstehen) · ich = I — Tipp: begin with the time phrase, then the conjugated verb in second position, then the subject, and the separable prefix auf goes to the end."
+  },
+  {
+   "kind": "type",
+   "concept": "Verb am Ende nach obwohl",
+   "instruction": "Put the words in the correct order",
+   "prompt": "wir gehen spazieren / obwohl / es / regnet",
+   "heard_de": "",
+   "options": [],
+   "answer": "Wir gehen spazieren, obwohl es regnet.",
+   "accept": [
+    "Obwohl es regnet, gehen wir spazieren."
+   ],
+   "explanation_en": "After „obwohl“ the conjugated verb goes to the end of the clause.",
+   "hint": "spazieren = to go for a walk · obwohl = although · regnet = rains · es = it — Tipp: join the two parts with a comma, and since obwohl begins a subordinate clause, the verb regnet must go to the end."
+  }
+ ],
+ "reading": [
+  {
+   "title": "Eine Nachricht von Lena",
+   "text": "Hallo Tom,\n\nwie geht es dir? Ich wollte mich schon lange melden, aber in den letzten Wochen hatte ich wirklich viel zu tun. Seit Anfang des Monats arbeite ich in einem neuen Büro, und ich muss mich noch an den langen Weg gewöhnen. Früher bin ich zehn Minuten mit dem Fahrrad gefahren, jetzt brauche ich eine Stunde mit Bus und Bahn. Eigentlich finde ich die Arbeit toll, aber abends bin ich oft so müde, dass ich sofort einschlafe.\n\nAm Wochenende möchte ich mich endlich mal erholen. Am Samstag will ich lange schlafen und dann mit meiner Schwester frühstücken. Am Nachmittag gehen wir vielleicht in den Park, wenn das Wetter schön ist. Falls es regnet, bleiben wir zu Hause und kochen zusammen.\n\nHast du am Sonntag Zeit? Meine Eltern kommen zum Kaffee, und ich würde mich freuen, wenn du auch kommst. Du kennst sie ja schon, sie fragen immer nach dir. Bring gern deine Gitarre mit! Mein Vater hat nämlich ein neues Lied gelernt und will es dir unbedingt zeigen. Schreib mir doch kurz, ob du kommen kannst.\n\nLiebe Grüße\nLena",
+   "items": [
     {
-      "title": "Wohnungssuche",
-      "items": [
-        {
-          "kind": "choice",
-          "skill": "Bedeutung",
-          "instruction": "What does this mean?",
-          "prompt": "die Kaution",
-          "options": [
-            "the rent",
-            "the deposit",
-            "the landlord",
-            "the lease"
-          ],
-          "answer": "the deposit",
-          "accept": [],
-          "explanation_en": "Die Kaution is the security deposit you pay when you move in."
-        },
-        {
-          "kind": "choice",
-          "skill": "Bedeutung",
-          "instruction": "What does this mean?",
-          "prompt": "kündigen",
-          "options": [
-            "to announce",
-            "to move in",
-            "to give notice / cancel",
-            "to rent out"
-          ],
-          "answer": "to give notice / cancel",
-          "accept": [],
-          "explanation_en": "kündigen = end a contract (flat, job, subscription)."
-        },
-        {
-          "kind": "choice",
-          "skill": "Wortwahl",
-          "instruction": "Choose the word that fits the gap.",
-          "prompt": "Die Wohnung ist hell, aber die ___ ist mit 1.200 Euro sehr hoch.",
-          "options": [
-            "Lage",
-            "Miete",
-            "Nachbarschaft",
-            "Einrichtung"
-          ],
-          "answer": "Miete",
-          "accept": [],
-          "explanation_en": "Die Miete is the rent - the thing that costs 1,200 euros."
-        },
-        {
-          "kind": "type",
-          "skill": "Artikel",
-          "instruction": "Type the German word (with article for nouns).",
-          "prompt": "the landlord (male)",
-          "options": [],
-          "answer": "der Vermieter",
-          "accept": [],
-          "explanation_en": "der Vermieter / die Vermieterin; der Mieter is the tenant."
-        },
-        {
-          "kind": "type",
-          "skill": "Artikel",
-          "instruction": "Type the German word (with article for nouns).",
-          "prompt": "the additional costs / utilities",
-          "options": [],
-          "answer": "die Nebenkosten",
-          "accept": [],
-          "explanation_en": "Nebenkosten is plural only: die Nebenkosten."
-        }
-      ]
+     "kind": "choice",
+     "concept": "Leseverstehen Nachricht",
+     "instruction": "Choose the best answer",
+     "prompt": "Warum hat Lena sich so lange nicht gemeldet?",
+     "heard_de": "",
+     "options": [
+      "Sie war im Urlaub.",
+      "Sie hatte in letzter Zeit viel zu tun.",
+      "Sie war krank.",
+      "Sie hat ihr Handy verloren.",
+      "Sie hat Toms Adresse nicht gehabt.",
+      "Sie war böse auf Tom."
+     ],
+     "answer": "Sie hatte in letzter Zeit viel zu tun.",
+     "accept": [],
+     "explanation_en": "Lena says she had a lot to do in the last weeks.",
+     "hint": "sich melden = to get in touch · in letzter Zeit = lately · viel zu tun haben = to be busy · verloren = lost — Tipp: Look for the reason that describes being occupied with many tasks, not a trip, illness, or an argument."
     },
     {
-      "title": "Im Büro",
-      "items": [
-        {
-          "kind": "choice",
-          "skill": "Bedeutung",
-          "instruction": "What does this mean?",
-          "prompt": "die Besprechung",
-          "options": [
-            "the description",
-            "the meeting",
-            "the agreement",
-            "the conversation partner"
-          ],
-          "answer": "the meeting",
-          "accept": [],
-          "explanation_en": "eine Besprechung = a (work) meeting; besprechen = to discuss."
-        },
-        {
-          "kind": "choice",
-          "skill": "Bedeutung",
-          "instruction": "What does this mean?",
-          "prompt": "verschieben",
-          "options": [
-            "to send",
-            "to deliver",
-            "to postpone",
-            "to exchange shifts"
-          ],
-          "answer": "to postpone",
-          "accept": [],
-          "explanation_en": "einen Termin verschieben = to postpone/move an appointment."
-        },
-        {
-          "kind": "choice",
-          "skill": "Wortwahl",
-          "instruction": "Choose the word that fits the gap.",
-          "prompt": "Ich muss den Bericht bis Freitag ___.",
-          "options": [
-            "aufgeben",
-            "abgeben",
-            "ausgeben",
-            "angeben"
-          ],
-          "answer": "abgeben",
-          "accept": [],
-          "explanation_en": "abgeben = hand in; aufgeben = give up, ausgeben = spend, angeben = state / show off."
-        },
-        {
-          "kind": "type",
-          "skill": "Artikel",
-          "instruction": "Type the German word (with article for nouns).",
-          "prompt": "the deadline",
-          "options": [],
-          "answer": "die Frist",
-          "accept": [
-            "die Deadline",
-            "der Abgabetermin"
-          ],
-          "explanation_en": "die Frist; in offices 'die Deadline' is common too."
-        },
-        {
-          "kind": "type",
-          "skill": "Artikel",
-          "instruction": "Type the German word (with article for nouns).",
-          "prompt": "the colleague (female)",
-          "options": [],
-          "answer": "die Kollegin",
-          "accept": [],
-          "explanation_en": "der Kollege / die Kollegin."
-        }
-      ]
+     "kind": "choice",
+     "concept": "sich gewöhnen an",
+     "instruction": "Choose the best answer",
+     "prompt": "Was ist an Lenas neuem Job schwierig für sie?",
+     "heard_de": "",
+     "options": [
+      "Die Kollegen sind unfreundlich.",
+      "Die Arbeit ist langweilig.",
+      "Der Weg zur Arbeit ist lang.",
+      "Das Büro ist zu laut.",
+      "Sie verdient zu wenig.",
+      "Sie muss am Wochenende arbeiten."
+     ],
+     "answer": "Der Weg zur Arbeit ist lang.",
+     "accept": [],
+     "explanation_en": "She has to get used to the long commute of an hour.",
+     "hint": "schwierig = difficult · Kollegen = colleagues · Weg = way/commute · verdienen = to earn — Tipp: The difficulty concerns getting to work, not the people, the tasks, the noise, or the pay."
     },
     {
-      "title": "Mit der Bahn unterwegs",
-      "items": [
-        {
-          "kind": "choice",
-          "skill": "Bedeutung",
-          "instruction": "What does this mean?",
-          "prompt": "die Verspätung",
-          "options": [
-            "the connection",
-            "the departure",
-            "the reservation",
-            "the delay"
-          ],
-          "answer": "the delay",
-          "accept": [],
-          "explanation_en": "Der Zug hat 20 Minuten Verspätung = the train is 20 minutes late."
-        },
-        {
-          "kind": "choice",
-          "skill": "Bedeutung",
-          "instruction": "What does this mean?",
-          "prompt": "umsteigen",
-          "options": [
-            "to change (trains)",
-            "to get off",
-            "to turn around",
-            "to climb up"
-          ],
-          "answer": "to change (trains)",
-          "accept": [],
-          "explanation_en": "umsteigen = change trains/buses; aussteigen = get off, einsteigen = get on."
-        },
-        {
-          "kind": "choice",
-          "skill": "Wortwahl",
-          "instruction": "Choose the word that fits the gap.",
-          "prompt": "Wegen einer Störung fällt der Zug heute leider ___.",
-          "options": [
-            "ab",
-            "weg",
-            "aus",
-            "um"
-          ],
-          "answer": "aus",
-          "accept": [],
-          "explanation_en": "ausfallen = to be cancelled: Der Zug fällt aus."
-        },
-        {
-          "kind": "type",
-          "skill": "Artikel",
-          "instruction": "Type the German word (with article for nouns).",
-          "prompt": "the platform / track",
-          "options": [],
-          "answer": "das Gleis",
-          "accept": [
-            "der Bahnsteig"
-          ],
-          "explanation_en": "das Gleis (track number); der Bahnsteig is the platform itself."
-        },
-        {
-          "kind": "type",
-          "skill": "Artikel",
-          "instruction": "Type the German word (with article for nouns).",
-          "prompt": "the (train) ticket",
-          "options": [],
-          "answer": "die Fahrkarte",
-          "accept": [
-            "das Ticket",
-            "der Fahrschein"
-          ],
-          "explanation_en": "die Fahrkarte, der Fahrschein or das Ticket."
-        }
-      ]
+     "kind": "choice",
+     "concept": "sich erholen",
+     "instruction": "Choose the best answer",
+     "prompt": "Was will Lena am Samstag machen?",
+     "heard_de": "",
+     "options": [
+      "Früh aufstehen und joggen gehen.",
+      "Mit Tom Gitarre spielen.",
+      "Ihre Eltern besuchen.",
+      "Lange schlafen und mit ihrer Schwester frühstücken.",
+      "Im Büro arbeiten.",
+      "Mit Tom in den Park gehen."
+     ],
+     "answer": "Lange schlafen und mit ihrer Schwester frühstücken.",
+     "accept": [],
+     "explanation_en": "She wants to relax on Saturday: sleep in and have breakfast with her sister.",
+     "hint": "aufstehen = to get up · joggen = to jog · besuchen = to visit · frühstücken = to have breakfast — Tipp: Lena wants a relaxed start to the weekend, so rule out options with early rising, work or activities with Tom, and look for the one combining a restful morning with a meal."
     },
     {
-      "title": "Beim Arzt",
-      "items": [
-        {
-          "kind": "choice",
-          "skill": "Bedeutung",
-          "instruction": "What does this mean?",
-          "prompt": "die Krankmeldung",
-          "options": [
-            "the illness",
-            "the sick note",
-            "the health insurance",
-            "the hospital"
-          ],
-          "answer": "the sick note",
-          "accept": [],
-          "explanation_en": "die Krankmeldung = the note that tells your employer you're off sick."
-        },
-        {
-          "kind": "choice",
-          "skill": "Bedeutung",
-          "instruction": "What does this mean?",
-          "prompt": "sich erholen",
-          "options": [
-            "to recall",
-            "to catch a cold",
-            "to recover",
-            "to explain oneself"
-          ],
-          "answer": "to recover",
-          "accept": [],
-          "explanation_en": "Ich muss mich erholen = I need to recover / rest."
-        },
-        {
-          "kind": "choice",
-          "skill": "Wortwahl",
-          "instruction": "Choose the word that fits the gap.",
-          "prompt": "Ich habe seit gestern ___ und kann kaum schlucken.",
-          "options": [
-            "Bauchschmerzen",
-            "Halsschmerzen",
-            "Rückenschmerzen",
-            "Kopfschmerzen"
-          ],
-          "answer": "Halsschmerzen",
-          "accept": [],
-          "explanation_en": "schlucken = to swallow, so it has to be the throat: Halsschmerzen."
-        },
-        {
-          "kind": "type",
-          "skill": "Artikel",
-          "instruction": "Type the German word (with article for nouns).",
-          "prompt": "the health insurance (company)",
-          "options": [],
-          "answer": "die Krankenkasse",
-          "accept": [
-            "die Krankenversicherung"
-          ],
-          "explanation_en": "die Krankenkasse (the company) / die Krankenversicherung (the insurance)."
-        },
-        {
-          "kind": "type",
-          "skill": "Artikel",
-          "instruction": "Type the German word (with article for nouns).",
-          "prompt": "the appointment",
-          "options": [],
-          "answer": "der Termin",
-          "accept": [],
-          "explanation_en": "der Termin - einen Termin machen/vereinbaren."
-        }
-      ]
+     "kind": "choice",
+     "concept": "wenn",
+     "instruction": "Choose the best answer",
+     "prompt": "Was passiert, wenn es am Samstag regnet?",
+     "heard_de": "",
+     "options": [
+      "Sie gehen ins Kino.",
+      "Sie fahren zu den Eltern.",
+      "Sie gehen trotzdem in den Park.",
+      "Sie gehen einkaufen.",
+      "Lena und ihre Schwester bleiben zu Hause und kochen.",
+      "Sie laden Tom zum Essen ein."
+     ],
+     "answer": "Lena und ihre Schwester bleiben zu Hause und kochen.",
+     "accept": [],
+     "explanation_en": "The text says that if it rains they stay home and cook together.",
+     "hint": "regnen = to rain · trotzdem = nevertheless · einladen = to invite · bleiben = to stay — Tipp: The rainy-day plan is indoors and involves Lena and her sister doing something together at home, so rule out outings and going out."
     },
     {
-      "title": "Einkaufen & Geld",
-      "items": [
-        {
-          "kind": "choice",
-          "skill": "Bedeutung",
-          "instruction": "What does this mean?",
-          "prompt": "das Angebot",
-          "options": [
-            "the request",
-            "the offer / special deal",
-            "the receipt",
-            "the purchase"
-          ],
-          "answer": "the offer / special deal",
-          "accept": [],
-          "explanation_en": "im Angebot = on special offer."
-        },
-        {
-          "kind": "choice",
-          "skill": "Bedeutung",
-          "instruction": "What does this mean?",
-          "prompt": "umtauschen",
-          "options": [
-            "to wrap",
-            "to pay in cash",
-            "to exchange (an item)",
-            "to count again"
-          ],
-          "answer": "to exchange (an item)",
-          "accept": [],
-          "explanation_en": "Kann ich das umtauschen? = Can I exchange this?"
-        },
-        {
-          "kind": "choice",
-          "skill": "Wortwahl",
-          "instruction": "Choose the word that fits the gap.",
-          "prompt": "Kann ich hier mit ___ zahlen, oder nur bar?",
-          "options": [
-            "Kasse",
-            "Quittung",
-            "Karte",
-            "Rabatt"
-          ],
-          "answer": "Karte",
-          "accept": [],
-          "explanation_en": "mit Karte zahlen = pay by card; bar zahlen = pay cash."
-        },
-        {
-          "kind": "type",
-          "skill": "Artikel",
-          "instruction": "Type the German word (with article for nouns).",
-          "prompt": "the receipt",
-          "options": [],
-          "answer": "der Kassenbon",
-          "accept": [
-            "die Quittung",
-            "der Bon",
-            "der Beleg",
-            "der Kassenzettel"
-          ],
-          "explanation_en": "der Kassenbon / die Quittung / der Beleg all work."
-        },
-        {
-          "kind": "type",
-          "skill": "Artikel",
-          "instruction": "Type the German word (with article for nouns).",
-          "prompt": "the discount",
-          "options": [],
-          "answer": "der Rabatt",
-          "accept": [
-            "die Ermäßigung",
-            "der Preisnachlass"
-          ],
-          "explanation_en": "der Rabatt; die Ermäßigung is common for tickets."
-        }
-      ]
+     "kind": "choice",
+     "concept": "Leseverstehen Nachricht",
+     "instruction": "Choose the best answer",
+     "prompt": "Warum soll Tom seine Gitarre mitbringen?",
+     "heard_de": "",
+     "options": [
+      "Lena will ein neues Instrument kaufen.",
+      "Tom soll im Büro spielen.",
+      "Lena hat keine Gitarre.",
+      "Lenas Schwester hat Geburtstag.",
+      "Die Eltern wollen Gitarre lernen.",
+      "Lenas Vater möchte ihm ein neues Lied zeigen."
+     ],
+     "answer": "Lenas Vater möchte ihm ein neues Lied zeigen.",
+     "accept": [],
+     "explanation_en": "Lena's father has learned a new song and wants to show it to Tom.",
+     "hint": "mitbringen = to bring along · Instrument = instrument · Geburtstag = birthday · zeigen = to show — Tipp: The reason is about a family member wanting to show Tom something musical, not about buying or learning an instrument."
+    },
+    {
+     "kind": "type",
+     "concept": "Leseverstehen Nachricht",
+     "instruction": "Answer briefly in German or English: What does Lena want to know from Tom?",
+     "prompt": "Was möchte Lena von Tom wissen?",
+     "heard_de": "",
+     "options": [],
+     "answer": "Whether Tom can come on Sunday (to coffee with her parents).",
+     "accept": [
+      "Ob Tom am Sonntag kommen kann.",
+      "ob er am Sonntag zum Kaffee kommen kann"
+     ],
+     "explanation_en": "She asks if Tom has time on Sunday and can come when her parents visit.",
+     "hint": "wissen = to know · möchte = would like · von Tom = from Tom (what she asks him) · kommen = to come — Tipp: Lena is asking Tom a yes/no question about an invitation, so your answer should say whether he is able to join on a certain day; write it in English."
     }
-  ],
-  "grammar": [
+   ]
+  },
+  {
+   "title": "Ein Zettel im Treppenhaus",
+   "text": "Liebe Nachbarinnen und Nachbarn,\n\nleider müssen wir Sie darüber informieren, dass am nächsten Dienstag das Wasser im ganzen Haus abgestellt wird. Die Handwerker kommen schon um sieben Uhr und arbeiten wahrscheinlich bis zum frühen Nachmittag. Duschen und Kochen ist in dieser Zeit nicht möglich. Bitte füllen Sie am Montagabend ein paar Flaschen mit Wasser, damit Sie am Dienstag etwas zum Trinken haben. Wenn Sie vormittags nicht zu Hause sind, geben Sie bitte einem Nachbarn Ihren Schlüssel, denn die Handwerker müssen auch in die Keller gehen.\n\nAußerdem möchten wir daran erinnern, dass die Fahrräder nicht im Treppenhaus stehen dürfen. Der Hof hinter dem Haus ist doch groß genug, dort gibt es noch viel Platz. Auch die Mülltonnen sind seit letzter Woche an einem neuen Platz, nämlich neben der Garage.\n\nWir bedanken uns schon jetzt für Ihr Verständnis. Wenn Sie Fragen haben, können Sie gern bei Frau Keller im Erdgeschoss klingeln. Sie kümmert sich um alles und ist fast immer zu Hause.\n\nIhre Hausverwaltung",
+   "items": [
     {
-      "title": "Wortstellung & Adjektive: Alltag",
-      "items": [
-        {
-          "kind": "type",
-          "skill": "Wortstellung",
-          "instruction": "Put the words in the right order. Start with 'Morgen'.",
-          "prompt": "morgen / ich / zum Arzt / muss / gehen",
-          "options": [],
-          "answer": "Morgen muss ich zum Arzt gehen",
-          "accept": [],
-          "explanation_en": "Verb in position 2 (muss), so the subject comes after it; the infinitive goes to the end."
-        },
-        {
-          "kind": "type",
-          "skill": "Verb am Ende",
-          "instruction": "Put the words in the right order. Complete the sentence.",
-          "prompt": "Ich bleibe zu Hause, weil … : ich / Fieber / habe",
-          "options": [],
-          "answer": "Ich bleibe zu Hause, weil ich Fieber habe",
-          "accept": [
-            "weil ich Fieber habe",
-            "ich Fieber habe"
-          ],
-          "explanation_en": "After weil the conjugated verb goes to the end."
-        },
-        {
-          "kind": "type",
-          "skill": "Adjektivendung Dativ",
-          "instruction": "Type only the missing adjective ending.",
-          "prompt": "Ich wohne in einem klein___ Dorf.",
-          "options": [],
-          "answer": "en",
-          "accept": [],
-          "explanation_en": "in + Dativ, einem (neuter): after einem the ending is always -en."
-        },
-        {
-          "kind": "choice",
-          "skill": "Adjektivendung Genitiv",
-          "instruction": "Choose the correct adjective form.",
-          "prompt": "Das ist der Mantel meines ___ Bruders.",
-          "options": [
-            "älterer",
-            "älteren",
-            "ältere",
-            "älteres"
-          ],
-          "answer": "älteren",
-          "accept": [],
-          "explanation_en": "Genitive after meines: the adjective takes -en."
-        },
-        {
-          "kind": "choice",
-          "skill": "Wechselpräposition",
-          "instruction": "Choose the correct option.",
-          "prompt": "Ich stelle die Vase auf ___ Tisch.",
-          "options": [
-            "dem",
-            "der",
-            "den",
-            "des"
-          ],
-          "answer": "den",
-          "accept": [],
-          "explanation_en": "stellen = movement to a place (wohin?), so auf + Akkusativ: den Tisch."
-        }
-      ]
+     "kind": "choice",
+     "concept": "Leseverstehen Hinweis",
+     "instruction": "Choose the best answer",
+     "prompt": "Was passiert am nächsten Dienstag?",
+     "heard_de": "",
+     "options": [
+      "Im ganzen Haus gibt es kein Wasser.",
+      "Der Strom fällt aus.",
+      "Die Heizung wird repariert.",
+      "Der Aufzug funktioniert nicht.",
+      "Das Internet ist gestört.",
+      "Der Müll wird nicht abgeholt."
+     ],
+     "answer": "Im ganzen Haus gibt es kein Wasser.",
+     "accept": [],
+     "explanation_en": "The water is turned off in the whole building on Tuesday.",
+     "hint": "passiert = happens · Dienstag = Tuesday · Wasser = water · kein = no, not any — Tipp: Listen or read for what is shut off in the whole building on that day; the other options name different utilities or services that are not mentioned for Tuesday."
     },
     {
-      "title": "Perfekt, Nebensätze & Adjektive",
-      "items": [
-        {
-          "kind": "type",
-          "skill": "Wortstellung",
-          "instruction": "Put the words in the right order. Start with 'Gestern'.",
-          "prompt": "gestern / wir / ins Kino / sind / gegangen",
-          "options": [],
-          "answer": "Gestern sind wir ins Kino gegangen",
-          "accept": [],
-          "explanation_en": "Time first, then the verb (sind) in position 2, subject, and the participle at the end."
-        },
-        {
-          "kind": "type",
-          "skill": "Verb am Ende",
-          "instruction": "Put the words in the right order. Complete the sentence.",
-          "prompt": "Ich weiß nicht, ob … : der Zug / pünktlich / kommt",
-          "options": [],
-          "answer": "Ich weiß nicht, ob der Zug pünktlich kommt",
-          "accept": [
-            "ob der Zug pünktlich kommt",
-            "der Zug pünktlich kommt"
-          ],
-          "explanation_en": "ob starts a subordinate clause: verb last."
-        },
-        {
-          "kind": "type",
-          "skill": "Adjektivendung ohne Artikel",
-          "instruction": "Type only the missing adjective ending.",
-          "prompt": "Wir trinken heiß___ Tee mit Honig.",
-          "options": [],
-          "answer": "en",
-          "accept": [],
-          "explanation_en": "No article, masculine accusative (den Tee) → the adjective shows it: heißen."
-        },
-        {
-          "kind": "choice",
-          "skill": "Adjektivendung Akkusativ",
-          "instruction": "Choose the correct adjective form.",
-          "prompt": "Sie trägt heute ein ___ Kleid.",
-          "options": [
-            "roter",
-            "rote",
-            "roten",
-            "rotes"
-          ],
-          "answer": "rotes",
-          "accept": [],
-          "explanation_en": "das Kleid, accusative after ein: the adjective takes -es (ein rotes Kleid)."
-        },
-        {
-          "kind": "choice",
-          "skill": "Relativpronomen",
-          "instruction": "Choose the correct option.",
-          "prompt": "Das ist die Kollegin, ___ ich gestern geholfen habe.",
-          "options": [
-            "die",
-            "der",
-            "den",
-            "dem"
-          ],
-          "answer": "der",
-          "accept": [],
-          "explanation_en": "helfen takes the dative; feminine dative relative pronoun = der."
-        }
-      ]
+     "kind": "choice",
+     "concept": "damit",
+     "instruction": "Choose the best answer",
+     "prompt": "Warum sollen die Bewohner am Montagabend Flaschen mit Wasser füllen?",
+     "heard_de": "",
+     "options": [
+      "Damit sie am Montag duschen können.",
+      "Damit sie am Dienstag etwas zu trinken haben.",
+      "Damit die Handwerker Wasser haben.",
+      "Damit sie die Blumen gießen können.",
+      "Damit sie am Dienstag kochen können.",
+      "Damit sie das Treppenhaus putzen können."
+     ],
+     "answer": "Damit sie am Dienstag etwas zu trinken haben.",
+     "accept": [],
+     "explanation_en": "The notice says: fill bottles so that you have something to drink on Tuesday.",
+     "hint": "Flaschen füllen = to fill bottles · damit = so that · gießen = to water (plants) · Treppenhaus = stairwell — Tipp: Think about what you need to have at hand when the taps are dry the next day, and rule out the options about cleaning or plants, which are not the main purpose."
     },
     {
-      "title": "Bei der Arbeit",
-      "items": [
-        {
-          "kind": "type",
-          "skill": "Verb am Ende",
-          "instruction": "Put the words in the right order. Start with 'Obwohl'.",
-          "prompt": "obwohl / es / regnet / gehen / wir / spazieren",
-          "options": [],
-          "answer": "Obwohl es regnet, gehen wir spazieren",
-          "accept": [
-            "Wir gehen spazieren, obwohl es regnet"
-          ],
-          "explanation_en": "The obwohl-clause has the verb last, and counts as position 1, so the main verb (gehen) comes right after the comma."
-        },
-        {
-          "kind": "type",
-          "skill": "Wortstellung",
-          "instruction": "Put the words in the right order. Start with 'Ich'.",
-          "prompt": "heute / ich / anrufen / den Kunden / muss / noch",
-          "options": [],
-          "answer": "Ich muss heute noch den Kunden anrufen",
-          "accept": [
-            "Ich muss den Kunden heute noch anrufen",
-            "Ich muss noch heute den Kunden anrufen"
-          ],
-          "explanation_en": "Modal verb in position 2, separable verb as infinitive at the very end (anrufen)."
-        },
-        {
-          "kind": "type",
-          "skill": "Adjektivendung Nominativ",
-          "instruction": "Type only the missing adjective ending.",
-          "prompt": "Der neu___ Chef ist sehr freundlich.",
-          "options": [],
-          "answer": "e",
-          "accept": [],
-          "explanation_en": "der + masculine nominative: the article already shows the case, so the adjective takes -e."
-        },
-        {
-          "kind": "choice",
-          "skill": "Adjektivendung Akkusativ",
-          "instruction": "Choose the correct adjective form.",
-          "prompt": "Wir suchen einen ___ Mitarbeiter.",
-          "options": [
-            "erfahrener",
-            "erfahrenen",
-            "erfahrene",
-            "erfahrenem"
-          ],
-          "answer": "erfahrenen",
-          "accept": [],
-          "explanation_en": "einen (masculine accusative) → -en."
-        },
-        {
-          "kind": "choice",
-          "skill": "Konjunktiv II",
-          "instruction": "Choose the correct option.",
-          "prompt": "Wenn ich mehr Zeit ___, würde ich öfter Sport machen.",
-          "options": [
-            "habe",
-            "hatte",
-            "hätte",
-            "hätten"
-          ],
-          "answer": "hätte",
-          "accept": [],
-          "explanation_en": "Unreal condition → Konjunktiv II: wenn ich ... hätte."
-        }
-      ]
+     "kind": "choice",
+     "concept": "Leseverstehen Hinweis",
+     "instruction": "Choose the best answer",
+     "prompt": "Warum sollen Bewohner, die nicht zu Hause sind, einem Nachbarn den Schlüssel geben?",
+     "heard_de": "",
+     "options": [
+      "Frau Keller will die Wohnungen putzen.",
+      "Ein Nachbar soll die Fahrräder holen.",
+      "Die Handwerker müssen auch in die Keller.",
+      "Die Mülltonnen müssen verschoben werden.",
+      "Der Nachbar soll Wasser bringen.",
+      "Die Hausverwaltung will Fotos machen."
+     ],
+     "answer": "Die Handwerker müssen auch in die Keller.",
+     "accept": [],
+     "explanation_en": "The workers also have to go into the cellars.",
+     "hint": "Bewohner = residents · Schlüssel = key · Handwerker = tradesmen/workers · Keller = cellar — Tipp: The reason is about who needs to get into rooms while residents are away, so look for the option about the workers' access rather than cleaning or photos."
     },
     {
-      "title": "Unterwegs",
-      "items": [
-        {
-          "kind": "type",
-          "skill": "Verb am Ende",
-          "instruction": "Put the words in the right order. Complete the question.",
-          "prompt": "Kannst du mir sagen, wann … : der Bus / abfährt",
-          "options": [],
-          "answer": "Kannst du mir sagen, wann der Bus abfährt",
-          "accept": [
-            "wann der Bus abfährt",
-            "der Bus abfährt"
-          ],
-          "explanation_en": "Indirect question: verb last, and the separable verb stays together (abfährt)."
-        },
-        {
-          "kind": "type",
-          "skill": "Wortstellung",
-          "instruction": "Put the words in the right order. Start with 'Am Wochenende'.",
-          "prompt": "am Wochenende / nach Hamburg / fahren / wir / wollen",
-          "options": [],
-          "answer": "Am Wochenende wollen wir nach Hamburg fahren",
-          "accept": [],
-          "explanation_en": "Time phrase first, modal verb second, subject third, infinitive last."
-        },
-        {
-          "kind": "type",
-          "skill": "Adjektivendung Nominativ",
-          "instruction": "Type only the missing adjective ending.",
-          "prompt": "Das ist ein sehr gut___ Restaurant.",
-          "options": [],
-          "answer": "es",
-          "accept": [],
-          "explanation_en": "ein + neuter nominative doesn't show the gender, so the adjective does: gutes."
-        },
-        {
-          "kind": "choice",
-          "skill": "Adjektivendung Plural",
-          "instruction": "Choose the correct adjective form.",
-          "prompt": "Mit den ___ Koffern ist das Reisen anstrengend.",
-          "options": [
-            "schwere",
-            "schweres",
-            "schwerer",
-            "schweren"
-          ],
-          "answer": "schweren",
-          "accept": [],
-          "explanation_en": "Dative plural after den: -en."
-        },
-        {
-          "kind": "choice",
-          "skill": "Präpositionen",
-          "instruction": "Choose the correct option.",
-          "prompt": "Wir fahren im Sommer ___ Schweiz.",
-          "options": [
-            "nach",
-            "in die",
-            "zu der",
-            "in der"
-          ],
-          "answer": "in die",
-          "accept": [],
-          "explanation_en": "Countries with an article (die Schweiz, die Türkei) use in + Akkusativ, not nach."
-        }
-      ]
+     "kind": "choice",
+     "concept": "Leseverstehen Hinweis",
+     "instruction": "Choose the best answer",
+     "prompt": "Wo sollen die Fahrräder stehen?",
+     "heard_de": "",
+     "options": [
+      "Im Treppenhaus.",
+      "In der Garage.",
+      "Im Keller.",
+      "Im Hof hinter dem Haus.",
+      "Vor der Haustür.",
+      "Neben den Mülltonnen."
+     ],
+     "answer": "Im Hof hinter dem Haus.",
+     "accept": [],
+     "explanation_en": "Bikes are not allowed in the stairwell; the yard behind the house has enough space.",
+     "hint": "Fahrräder = bicycles · Hof = courtyard · hinter = behind · Treppenhaus = stairwell — Tipp: Look for the outdoor place behind the building that is named in the announcement; options like Treppenhaus and Keller are places that need to be kept clear for the workers."
     },
     {
-      "title": "Wohnen",
-      "items": [
-        {
-          "kind": "type",
-          "skill": "Verb am Ende",
-          "instruction": "Put the words in the right order. Complete the sentence.",
-          "prompt": "Ich hoffe, dass … : bald / eine Wohnung / ich / finde",
-          "options": [],
-          "answer": "Ich hoffe, dass ich bald eine Wohnung finde",
-          "accept": [
-            "dass ich bald eine Wohnung finde",
-            "ich bald eine Wohnung finde"
-          ],
-          "explanation_en": "dass-clause: subject right after dass, verb last."
-        },
-        {
-          "kind": "type",
-          "skill": "Wortstellung",
-          "instruction": "Put the words in the right order. Start with 'Letzte Woche'.",
-          "prompt": "letzte Woche / umgezogen / meine Schwester / ist",
-          "options": [],
-          "answer": "Letzte Woche ist meine Schwester umgezogen",
-          "accept": [],
-          "explanation_en": "Time first, auxiliary (ist) second, participle at the end. umziehen takes sein."
-        },
-        {
-          "kind": "type",
-          "skill": "Adjektivendung Akkusativ",
-          "instruction": "Type only the missing adjective ending.",
-          "prompt": "Ich habe einen günstig___ Schrank gekauft.",
-          "options": [],
-          "answer": "en",
-          "accept": [],
-          "explanation_en": "einen (masculine accusative) → -en."
-        },
-        {
-          "kind": "choice",
-          "skill": "Adjektivendung Akkusativ",
-          "instruction": "Choose the correct adjective form.",
-          "prompt": "Die Wohnung hat eine ___ Küche.",
-          "options": [
-            "modernen",
-            "moderne",
-            "moderner",
-            "modernes"
-          ],
-          "answer": "moderne",
-          "accept": [],
-          "explanation_en": "eine + feminine accusative → -e."
-        },
-        {
-          "kind": "choice",
-          "skill": "Passiv",
-          "instruction": "Choose the correct option.",
-          "prompt": "Die Wohnung ___ letztes Jahr renoviert.",
-          "options": [
-            "wird",
-            "ist",
-            "wurde",
-            "hat"
-          ],
-          "answer": "wurde",
-          "accept": [],
-          "explanation_en": "Past passive: wurde + Partizip II."
-        }
-      ]
+     "kind": "choice",
+     "concept": "Leseverstehen Hinweis",
+     "instruction": "Choose the best answer",
+     "prompt": "Was stimmt über Frau Keller?",
+     "heard_de": "",
+     "options": [
+      "Sie arbeitet für die Handwerker.",
+      "Sie wohnt im obersten Stock.",
+      "Sie ist nächste Woche verreist.",
+      "Sie verkauft Wasser im Haus.",
+      "Man kann bei ihr klingeln, sie ist fast immer zu Hause.",
+      "Sie hat die Fahrräder in den Hof gestellt."
+     ],
+     "answer": "Man kann bei ihr klingeln, sie ist fast immer zu Hause.",
+     "accept": [],
+     "explanation_en": "Frau Keller lives on the ground floor, takes care of everything and is almost always home.",
+     "hint": "verreist = away on a trip · oberster Stock = top floor · klingeln = to ring the doorbell · fast immer = almost always — Tipp: Choose the statement that tells you how to reach her and that she is usually home; the others make claims about her job, travel, or selling water that make no sense in context."
+    },
+    {
+     "kind": "type",
+     "concept": "Leseverstehen Hinweis",
+     "instruction": "Answer briefly in German or English: Where are the bins now?",
+     "prompt": "Wo stehen die Mülltonnen jetzt?",
+     "heard_de": "",
+     "options": [],
+     "answer": "Next to the garage.",
+     "accept": [
+      "Neben der Garage.",
+      "neben der garage",
+      "garage"
+     ],
+     "explanation_en": "The text says the bins have been next to the garage since last week.",
+     "hint": "Mülltonnen = rubbish bins · jetzt = now · neben = next to · Garage = garage — Tipp: Type the German place phrase for where the bins are now, using the preposition neben, which takes the dative, and remember you can write ae/oe/ue-free words and ss for ß."
     }
-  ],
-  "reading": [
+   ]
+  },
+  {
+   "title": "Mein Alltag in Hamburg",
+   "text": "Seit einem Jahr wohne ich jetzt in Hamburg, und ich habe mich noch immer nicht ganz an das Wetter gewöhnt. Gestern zum Beispiel war der Morgen sonnig, mittags hat es plötzlich geregnet, und abends hat sogar ein bisschen die Sonne geschienen. Deshalb nehme ich immer eine Jacke und einen Regenschirm mit.\n\nMein Tag sieht meistens so aus: Ich stehe um halb sieben auf, trinke einen Kaffee und fahre mit dem Rad zur Arbeit. Nach der Arbeit gehe ich oft einkaufen, weil unser Kühlschrank meistens leer ist. Zwei- oder dreimal pro Woche verabrede ich mich mit Freunden, entweder zum Kochen oder zum Spazierengehen am Hafen. Das mache ich besonders gern, obwohl es dort manchmal sehr windig ist.\n\nAm Anfang hatte ich ein bisschen Heimweh, denn meine Familie wohnt noch in München. Aber inzwischen habe ich nette Leute kennengelernt und fühle mich hier zu Hause. Im Dezember fahre ich trotzdem zu Weihnachten nach Bayern, und ich freue mich schon sehr darauf. Ich habe meine Nichte seit dem Sommer nicht mehr gesehen. Sie ist erst zwei Jahre alt und wird bestimmt schon wieder gewachsen sein!",
+   "items": [
     {
-      "title": "Neue Regeln im Fitnessstudio",
-      "text": "Liebe Mitglieder,\nab dem 1. März ändern sich bei uns einige Regeln. Weil das Studio am Abend oft sehr voll ist, könnt ihr die Kurse am Abend (ab 18 Uhr) nur noch online über unsere App buchen. Wer einen gebuchten Kurs nicht besuchen kann, muss ihn spätestens zwei Stunden vorher absagen. Sonst wird der Platz für eine Woche gesperrt, und ihr könnt in dieser Zeit keine neuen Abendkurse buchen. Die Kurse am Vormittag bleiben wie bisher: Ihr könnt einfach vorbeikommen, ohne zu buchen. Außerdem gibt es eine gute Nachricht: Die Sauna ist ab März auch sonntags geöffnet. Bei Fragen wendet euch bitte an das Team an der Theke.\nSportliche Grüße\nEuer FitWerk-Team",
-      "question": "Was passiert, wenn man einen Abendkurs bucht, aber nicht kommt und nicht absagt?",
-      "answer_key": "Man kann eine Woche lang keine neuen Abendkurse buchen (wird für eine Woche gesperrt).",
-      "accept_keywords": [
-        "woche",
-        "week",
-        "gesperrt",
-        "sperr",
-        "blocked",
-        "keine",
-        "buchen"
-      ]
+     "kind": "choice",
+     "concept": "sich gewöhnen an",
+     "instruction": "Choose the best answer",
+     "prompt": "Woran hat sich der Autor noch nicht ganz gewöhnt?",
+     "heard_de": "",
+     "options": [
+      "An die Arbeit im Büro.",
+      "An das frühe Aufstehen.",
+      "An seine Nachbarn.",
+      "An das Essen im Norden.",
+      "An den Weg zum Hafen.",
+      "An das Wetter in Hamburg."
+     ],
+     "answer": "An das Wetter in Hamburg.",
+     "accept": [],
+     "explanation_en": "He says he still hasn't completely gotten used to the weather.",
+     "hint": "gewöhnt = got used to · Autor = author · Büro = office · Hafen = harbour — Tipp: The question asks what he has NOT yet fully got used to, so look for something he complains about as unfamiliar; it is a natural thing that changes a lot in the north, not a place or a person."
     },
     {
-      "title": "Homeoffice: ja oder nein?",
-      "text": "Seit drei Jahren arbeitet Jana Kowalski, 34, als Grafikdesignerin fast nur von zu Hause. Am Anfang fand sie das großartig: kein Stau, mehr Zeit für Sport und ein ruhigeres Frühstück. Inzwischen sieht sie die Sache kritischer. \"Mir fehlen die kleinen Gespräche in der Küche\", sagt sie. \"Viele gute Ideen entstehen nicht in Meetings, sondern zufällig beim Kaffee.\" Deshalb hat sie mit ihrem Chef vereinbart, ab dem nächsten Monat dienstags und donnerstags ins Büro zu fahren. Die anderen Tage bleibt sie zu Hause, weil sie dort konzentrierter arbeiten kann. Ihr Fazit: Nicht das eine oder das andere ist die Lösung, sondern eine Mischung.",
-      "question": "Warum will Jana wieder teilweise ins Büro gehen?",
-      "answer_key": "Ihr fehlen die spontanen Gespräche mit Kollegen; gute Ideen entstehen oft zufällig, z. B. beim Kaffee.",
-      "accept_keywords": [
-        "gespräch",
-        "kollegen",
-        "ideen",
-        "kaffee",
-        "küche",
-        "conversation",
-        "talk",
-        "ideas",
-        "colleagues"
-      ]
+     "kind": "choice",
+     "concept": "Leseverstehen Blog",
+     "instruction": "Choose the best answer",
+     "prompt": "Wie war das Wetter gestern?",
+     "heard_de": "",
+     "options": [
+      "Erst sonnig, dann Regen, am Abend wieder etwas Sonne.",
+      "Den ganzen Tag sonnig.",
+      "Den ganzen Tag Regen.",
+      "Erst Regen, dann Schnee.",
+      "Erst windig, dann sehr heiß.",
+      "Neblig am Morgen, dann Sonne bis in die Nacht."
+     ],
+     "answer": "Erst sonnig, dann Regen, am Abend wieder etwas Sonne.",
+     "accept": [],
+     "explanation_en": "The weather changed several times during the day.",
+     "hint": "gestern = yesterday · Regen = rain · neblig = foggy · windig = windy — Tipp: The correct option describes a sequence of three phases, so rule out the options with only one weather type or with snow, heat or fog."
     },
     {
-      "title": "Zugausfall",
-      "text": "Sehr geehrte Fahrgäste,\nwegen Bauarbeiten zwischen Göttingen und Kassel fallen vom 12. bis 18. Mai alle Regionalzüge auf dieser Strecke aus. Als Ersatz fahren Busse. Bitte beachten Sie, dass die Busse etwa 40 Minuten länger brauchen als die Züge. Fahrräder können in den Bussen leider nicht mitgenommen werden. Wer mit dem Fahrrad reist, kann ohne Aufpreis einen Fernzug (IC) zwischen Göttingen und Kassel nutzen, muss aber vorher einen kostenlosen Fahrradplatz reservieren. Ihre Fahrkarte für den Regionalverkehr gilt in dieser Zeit auch im IC. Wir bitten um Ihr Verständnis.",
-      "question": "Was müssen Reisende mit Fahrrad in dieser Woche tun?",
-      "answer_key": "Sie sollen den IC (Fernzug) nehmen und vorher einen kostenlosen Fahrradplatz reservieren.",
-      "accept_keywords": [
-        "ic",
-        "fernzug",
-        "reservieren",
-        "reserv",
-        "fahrradplatz"
-      ]
+     "kind": "choice",
+     "concept": "weil",
+     "instruction": "Choose the best answer",
+     "prompt": "Warum geht er nach der Arbeit oft einkaufen?",
+     "heard_de": "",
+     "options": [
+      "Er kocht jeden Abend für Gäste.",
+      "Der Kühlschrank ist meistens leer.",
+      "Er hat keine Zeit am Wochenende.",
+      "Er mag Supermärkte.",
+      "Seine Familie kommt zu Besuch.",
+      "Er isst nie zu Hause."
+     ],
+     "answer": "Der Kühlschrank ist meistens leer.",
+     "accept": [],
+     "explanation_en": "He says: because our fridge is usually empty.",
+     "hint": "einkaufen = to go shopping · Kühlschrank = fridge · Gäste = guests · meistens = mostly — Tipp: Think of a practical household reason that makes a quick trip to the shop necessary after work, not a hobby or a social event."
     },
     {
-      "title": "Ein Zimmer in der WG",
-      "text": "Hallo zusammen! Wir sind eine entspannte Dreier-WG in Leipzig-Plagwitz und suchen ab Oktober jemanden für unser freies Zimmer (14 m², 380 € warm). Wir sind Lena (Medizinstudentin), Tobi (arbeitet in einer Bäckerei und steht deshalb sehr früh auf) und Kater Moritz. Wir kochen gern zusammen, meistens sonntags, aber niemand muss mitmachen. Was uns wichtig ist: Unter der Woche sollte es nach 22 Uhr ruhig sein, weil Tobi um vier Uhr aufstehen muss. Partys am Wochenende sind aber kein Problem. Wenn du keine Allergie gegen Katzen hast und Lust hast, uns kennenzulernen, schreib uns eine kurze Nachricht über dich!",
-      "question": "Warum soll es unter der Woche abends ruhig sein?",
-      "answer_key": "Weil Tobi in einer Bäckerei arbeitet und um vier Uhr morgens aufstehen muss.",
-      "accept_keywords": [
-        "tobi",
-        "früh",
-        "vier",
-        "4",
-        "aufstehen",
-        "bäckerei",
-        "early",
-        "bakery"
-      ]
+     "kind": "choice",
+     "concept": "sich verabreden",
+     "instruction": "Choose the best answer",
+     "prompt": "Was macht er manchmal mit seinen Freunden?",
+     "heard_de": "",
+     "options": [
+      "Er fährt mit ihnen nach München.",
+      "Er spielt mit ihnen Fußball.",
+      "Er kocht mit ihnen oder geht am Hafen spazieren.",
+      "Er geht mit ihnen ins Kino.",
+      "Er arbeitet mit ihnen im Büro.",
+      "Er lernt mit ihnen Deutsch."
+     ],
+     "answer": "Er kocht mit ihnen oder geht am Hafen spazieren.",
+     "accept": [],
+     "explanation_en": "He arranges to meet friends two or three times a week to cook or walk by the harbour.",
+     "hint": "Freunde = friends · kochen = to cook · Hafen = harbour · spazieren gehen = to go for a walk — Tipp: Look for the option that offers two relaxed activities joined by oder, one at home and one outdoors by the water; the others name sports, trips or work."
     },
     {
-      "title": "Weniger Plastik im Supermarkt",
-      "text": "Eine Supermarktkette in Süddeutschland testet seit Januar ein neues Konzept: In zehn Filialen können Kundinnen und Kunden Nudeln, Reis, Nüsse und Müsli in eigene Behälter füllen. Die Behälter werden an der Kasse zuerst leer gewogen, damit man nur für das Produkt bezahlt. Nach drei Monaten ist die Bilanz gemischt. Die Kundschaft findet die Idee zwar gut, aber viele vergessen, ihre Dosen mitzubringen. Der Supermarkt verkauft deshalb jetzt auch günstige Gläser direkt neben den Regalen. Ob das Konzept in allen Filialen kommt, will die Firma im Herbst entscheiden.",
-      "question": "Welches Problem gibt es bei dem neuen Konzept, und wie reagiert der Supermarkt?",
-      "answer_key": "Viele Kunden vergessen ihre Behälter; deshalb verkauft der Supermarkt günstige Gläser neben den Regalen.",
-      "accept_keywords": [
-        "vergessen",
-        "forget",
-        "gläser",
-        "glas",
-        "jars",
-        "behälter",
-        "dosen"
-      ]
+     "kind": "choice",
+     "concept": "trotzdem",
+     "instruction": "Choose the best answer",
+     "prompt": "Warum fährt er im Dezember nach Bayern?",
+     "heard_de": "",
+     "options": [
+      "Er hat dort einen neuen Job.",
+      "Er will dort Ski fahren.",
+      "Er hat Heimweh nach Hamburg.",
+      "Er feiert Weihnachten bei seiner Familie.",
+      "Er zieht dorthin zurück.",
+      "Er besucht dort einen Freund."
+     ],
+     "answer": "Er feiert Weihnachten bei seiner Familie.",
+     "accept": [],
+     "explanation_en": "He goes to Bavaria for Christmas to see his family, even though he feels at home in Hamburg now.",
+     "hint": "Bayern = Bavaria · Heimweh = homesickness · feiern = to celebrate · zurückziehen = to move back — Tipp: December suggests a holiday, and Bavaria is where his relatives live, so look for a family-related reason rather than work, skiing or moving."
+    },
+    {
+     "kind": "type",
+     "concept": "erst",
+     "instruction": "Answer briefly in German or English: How old is his niece, and since when has he not seen her?",
+     "prompt": "Wie alt ist die Nichte, und seit wann hat er sie nicht gesehen?",
+     "heard_de": "",
+     "options": [],
+     "answer": "She is two years old; he has not seen her since the summer.",
+     "accept": [
+      "Zwei Jahre alt, seit dem Sommer.",
+      "Sie ist zwei Jahre alt, seit dem Sommer."
+     ],
+     "explanation_en": "The text says she is only two and he hasn't seen her since summer.",
+     "hint": "Nichte = niece · alt = old · seit wann = since when · gesehen = seen — Tipp: Answer both parts in German: first her age with Jahre alt, then the time he last saw her with seit plus a time expression such as a season or month."
     }
-  ],
-  "listening": [
-    {
-      "situation": "Im Restaurant",
-      "sentences": [
-        {
-          "de": "Wir hätten gern einen Tisch für vier Personen, am liebsten draußen auf der Terrasse.",
-          "en": "We would like a table for four people, ideally outside on the terrace."
-        },
-        {
-          "de": "Können Sie mir sagen, ob in der Suppe Nüsse sind?",
-          "en": "Can you tell me whether there are nuts in the soup?"
-        },
-        {
-          "de": "Das Essen war lecker, aber wir haben fast eine Stunde darauf gewartet.",
-          "en": "The food was delicious, but we waited almost an hour for it."
-        }
-      ]
-    },
-    {
-      "situation": "Bei der Arbeit",
-      "sentences": [
-        {
-          "de": "Das Meeting fängt heute eine halbe Stunde später an, weil der Chef im Stau steht.",
-          "en": "The meeting starts half an hour later today because the boss is stuck in traffic."
-        },
-        {
-          "de": "Kannst du mir die Präsentation schicken, bevor du nach Hause gehst?",
-          "en": "Can you send me the presentation before you go home?"
-        },
-        {
-          "de": "Ich bin mit dem Bericht noch nicht fertig, aber ich gebe ihn morgen früh ab.",
-          "en": "I haven't finished the report yet, but I'll hand it in tomorrow morning."
-        }
-      ]
-    },
-    {
-      "situation": "Am Bahnhof",
-      "sentences": [
-        {
-          "de": "Der Zug nach München fährt heute ausnahmsweise von Gleis sieben ab.",
-          "en": "Today, as an exception, the train to Munich leaves from platform seven."
-        },
-        {
-          "de": "Wenn wir den Anschlusszug verpassen, müssen wir eine Stunde warten.",
-          "en": "If we miss the connecting train, we have to wait an hour."
-        },
-        {
-          "de": "Ich habe meine Fahrkarte zu Hause vergessen, aber zum Glück hat niemand kontrolliert.",
-          "en": "I forgot my ticket at home, but luckily nobody checked."
-        }
-      ]
-    },
-    {
-      "situation": "Die Wohnung",
-      "sentences": [
-        {
-          "de": "Unser Vermieter will, dass wir die Wohnung vor dem Auszug neu streichen.",
-          "en": "Our landlord wants us to repaint the flat before we move out."
-        },
-        {
-          "de": "Die Nachbarn über uns sind sehr nett, aber leider ziemlich laut.",
-          "en": "The neighbours above us are very nice, but unfortunately quite loud."
-        },
-        {
-          "de": "Seit wir umgezogen sind, brauche ich nur zehn Minuten zur Arbeit.",
-          "en": "Since we moved, I only need ten minutes to get to work."
-        }
-      ]
-    },
-    {
-      "situation": "Freizeit",
-      "sentences": [
-        {
-          "de": "Am Samstag gehen wir wandern, falls das Wetter mitspielt.",
-          "en": "On Saturday we're going hiking, if the weather cooperates."
-        },
-        {
-          "de": "Ich hätte nicht gedacht, dass der Film so spannend ist.",
-          "en": "I wouldn't have thought the film would be so exciting."
-        },
-        {
-          "de": "Meine Schwester hat mich gefragt, ob ich mit ihr ins Konzert komme.",
-          "en": "My sister asked me whether I'm coming to the concert with her."
-        }
-      ]
-    }
-  ],
-  "writing": [
-    {
-      "prompt_de": "Sie können morgen nicht zu einem Treffen mit Ihrer Kollegin Frau Weber kommen. Schreiben Sie ihr eine E-Mail.\n• Entschuldigen Sie sich und nennen Sie den Grund.\n• Schlagen Sie einen neuen Termin vor.\n• Fragen Sie, ob Sie etwas vorbereiten sollen.",
-      "hint_en": "Formal email (Sie). Use 'weil' or 'da' for the reason.",
-      "min_words": 50,
-      "max_words": 120
-    },
-    {
-      "prompt_de": "Ein Freund möchte Sie besuchen und fragt, was man in Ihrer Stadt machen kann. Schreiben Sie ihm eine Nachricht.\n• Empfehlen Sie zwei Orte.\n• Erklären Sie, wie er am besten zu Ihnen kommt.\n• Schlagen Sie ein gemeinsames Abendprogramm vor.",
-      "hint_en": "Informal (du). Try a modal verb and a 'wenn' clause.",
-      "min_words": 60,
-      "max_words": 130
-    },
-    {
-      "prompt_de": "In einem Online-Forum wird diskutiert: \"Sollten Supermärkte sonntags geöffnet haben?\" Schreiben Sie Ihre Meinung.\n• Nennen Sie ein Argument dafür.\n• Nennen Sie ein Argument dagegen.\n• Sagen Sie, was Sie persönlich denken, und warum.",
-      "hint_en": "Use connectors like 'einerseits... andererseits', 'meiner Meinung nach', 'deshalb'.",
-      "min_words": 70,
-      "max_words": 150
-    },
-    {
-      "prompt_de": "Sie haben in einem Online-Shop eine Jacke bestellt, aber die falsche Größe bekommen. Schreiben Sie an den Kundenservice.\n• Beschreiben Sie das Problem.\n• Sagen Sie, was Sie jetzt möchten.\n• Fragen Sie nach den Kosten für den Rückversand.",
-      "hint_en": "Formal complaint. Konjunktiv II for politeness: 'Ich hätte gern...', 'Könnten Sie...'.",
-      "min_words": 50,
-      "max_words": 120
-    },
-    {
-      "prompt_de": "Beschreiben Sie Ihre letzte Reise für einen Blog.\n• Wohin sind Sie gefahren und mit wem?\n• Was hat Ihnen besonders gefallen?\n• Was würden Sie beim nächsten Mal anders machen?",
-      "hint_en": "Perfekt for past events, Konjunktiv II ('würde') for the last point.",
-      "min_words": 60,
-      "max_words": 140
-    }
-  ],
-  "speaking": [
-    {
-      "prompt_de": "Eine Kollegin spricht Sie in der Kaffeeküche an. Antworten Sie und erzählen Sie ein bisschen.",
-      "heard_de": "Na, wie war dein Wochenende? Hast du was Schönes gemacht?",
-      "hint_en": "Use Perfekt (haben/sein + Partizip II).",
-      "min_seconds": 25
-    },
-    {
-      "prompt_de": "Ein Freund fragt Sie um Rat. Sagen Sie Ihre Meinung und begründen Sie sie.",
-      "heard_de": "Ich überlege, aufs Land zu ziehen. Die Mieten in der Stadt sind einfach zu hoch. Was meinst du, ist das eine gute Idee?",
-      "hint_en": "Give reasons with 'weil' (verb at the end!).",
-      "min_seconds": 30
-    },
-    {
-      "prompt_de": "Sie rufen in einem Hotel an. Reservieren Sie ein Zimmer für drei Nächte und nennen Sie zwei besondere Wünsche.",
-      "heard_de": "Hotel am See, guten Tag, Sie sprechen mit Frau Berger. Was kann ich für Sie tun?",
-      "hint_en": "Polite requests: 'Ich hätte gern...', 'Wäre es möglich, ...?'",
-      "min_seconds": 25
-    },
-    {
-      "prompt_de": "Ihr Chef fragt nach Ihrem Projekt. Sagen Sie, was schon fertig ist, was noch fehlt und wann Sie fertig sind.",
-      "heard_de": "Guten Morgen! Sagen Sie mal, wie weit sind Sie eigentlich mit dem Projekt? Schaffen Sie das bis Ende der Woche?",
-      "hint_en": "Perfekt for what's done, 'noch nicht' for what's missing, plus a time expression.",
-      "min_seconds": 25
-    },
-    {
-      "prompt_de": "Ihre Nachbarin klingelt an Ihrer Tür. Reagieren Sie freundlich und machen Sie einen Vorschlag.",
-      "heard_de": "Entschuldigung, dass ich störe. Ich fahre nächste Woche in den Urlaub. Könnten Sie vielleicht meine Blumen gießen?",
-      "hint_en": "Agree or decline politely; Konjunktiv II helps: 'Ich könnte...', 'Wäre es okay, wenn...?'",
-      "min_seconds": 20
-    }
-  ]
+   ]
+  }
+ ],
+ "listening": [
+  {
+   "kind": "translate",
+   "concept": "schon",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Ich habe schon gegessen, danke, ich habe wirklich keinen Hunger mehr.",
+   "heard_de": "",
+   "options": [],
+   "answer": "I've already eaten, thanks, I'm really not hungry anymore.",
+   "accept": [],
+   "explanation_en": "„schon“ means 'already'.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "noch nicht",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Mein Bruder ist leider noch nicht nach Hause gekommen, er arbeitet heute länger.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Unfortunately my brother hasn't come home yet, he's working longer today.",
+   "accept": [],
+   "explanation_en": "„noch nicht“ means 'not yet'.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "erst",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Es ist erst halb acht, wir müssen uns doch gar nicht beeilen.",
+   "heard_de": "",
+   "options": [],
+   "answer": "It's only half past seven, we don't have to hurry at all.",
+   "accept": [],
+   "explanation_en": "„erst“ means 'only / not until' in time expressions.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "wieder",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Heute ist das Wetter wieder so schlecht wie gestern, es regnet den ganzen Tag.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Today the weather is bad again, like yesterday, it's raining all day.",
+   "accept": [],
+   "explanation_en": "„wieder“ means 'again'.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "doch",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Komm doch mit ins Kino, der Film soll wirklich sehr gut sein.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Come along to the cinema, the film is supposed to be really good.",
+   "accept": [],
+   "explanation_en": "„doch“ makes a suggestion friendlier.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "mal",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Kannst du mir mal kurz helfen? Ich finde meinen Schlüssel nirgends.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Can you help me for a moment? I can't find my key anywhere.",
+   "accept": [],
+   "explanation_en": "„mal“ softens a request.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "eben",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Ich habe eben mit Oma telefoniert, es geht ihr schon viel besser.",
+   "heard_de": "",
+   "options": [],
+   "answer": "I just talked to Grandma on the phone, she's already feeling much better.",
+   "accept": [],
+   "explanation_en": "„eben“ means 'just a moment ago'.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "gerade",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Wir essen gerade zu Abend, kann ich dich später zurückrufen?",
+   "heard_de": "",
+   "options": [],
+   "answer": "We're having dinner right now, can I call you back later?",
+   "accept": [],
+   "explanation_en": "„gerade“ means 'right now'.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "sogar",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Im Winter ist es hier so kalt, dass manchmal sogar der See gefriert.",
+   "heard_de": "",
+   "options": [],
+   "answer": "In winter it's so cold here that sometimes even the lake freezes.",
+   "accept": [],
+   "explanation_en": "„sogar“ means 'even'.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "eigentlich",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Eigentlich wollte ich heute Abend zu Hause bleiben, aber dann hat Lisa angerufen.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Actually I wanted to stay at home tonight, but then Lisa called.",
+   "accept": [],
+   "explanation_en": "„eigentlich“ means 'actually' and often hints that plans changed.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "trotzdem",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Ich bin sehr müde, aber ich gehe trotzdem noch zum Sport.",
+   "heard_de": "",
+   "options": [],
+   "answer": "I'm very tired, but I'm still going to the gym anyway.",
+   "accept": [],
+   "explanation_en": "„trotzdem“ means 'nevertheless'.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "sonst",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Nimm einen Schirm mit, sonst wirst du bestimmt nass.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Take an umbrella with you, otherwise you'll definitely get wet.",
+   "accept": [],
+   "explanation_en": "„sonst“ means 'otherwise'.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "endlich",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Endlich ist das Wochenende da, ich habe mich schon die ganze Woche darauf gefreut.",
+   "heard_de": "",
+   "options": [],
+   "answer": "The weekend is finally here, I've been looking forward to it all week.",
+   "accept": [],
+   "explanation_en": "„endlich“ means 'finally'; „sich freuen auf“ means 'to look forward to'.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "sich erholen",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Nach der langen Reise muss ich mich erst einmal ein paar Tage erholen.",
+   "heard_de": "",
+   "options": [],
+   "answer": "After the long trip I first need to recover for a few days.",
+   "accept": [],
+   "explanation_en": "„sich erholen“ means 'to recover / to rest'.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "sich kümmern um",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Meine Schwester kümmert sich um die Katze, wenn wir im Urlaub sind.",
+   "heard_de": "",
+   "options": [],
+   "answer": "My sister takes care of the cat when we are on vacation.",
+   "accept": [],
+   "explanation_en": "„sich kümmern um“ means 'to take care of'.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "warten auf",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Ich warte schon seit zwanzig Minuten auf den Bus, aber er kommt nicht.",
+   "heard_de": "",
+   "options": [],
+   "answer": "I've been waiting for the bus for twenty minutes, but it's not coming.",
+   "accept": [],
+   "explanation_en": "„warten auf“ means 'to wait for'.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "sich gewöhnen an",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Ich habe mich schon an das frühe Aufstehen gewöhnt, obwohl es anfangs schwer war.",
+   "heard_de": "",
+   "options": [],
+   "answer": "I've already gotten used to getting up early, although it was hard at first.",
+   "accept": [],
+   "explanation_en": "„sich gewöhnen an“ means 'to get used to'.",
+   "hint": ""
+  },
+  {
+   "kind": "translate",
+   "concept": "denken an",
+   "instruction": "Translate what you hear into English",
+   "prompt": "Ich denke oft an meine Freunde in Köln und rufe sie bald mal an.",
+   "heard_de": "",
+   "options": [],
+   "answer": "I often think of my friends in Cologne and will call them soon.",
+   "accept": [],
+   "explanation_en": "„denken an“ means 'to think of'.",
+   "hint": ""
+  }
+ ],
+ "writing": [
+  {
+   "kind": "write",
+   "concept": "noch nicht",
+   "instruction": "Write 1-2 German sentences",
+   "prompt": "Deine Freundin schreibt: „Bist du schon zu Hause?“ Antworte in 1–2 Sätzen und benutze „noch nicht“.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Nein, ich bin noch nicht zu Hause. Ich komme in einer halben Stunde.",
+   "accept": [
+    "noch",
+    "nicht"
+   ],
+   "explanation_en": "„noch nicht“ means 'not yet'.",
+   "hint": "schon = already · noch nicht = not yet · Antworte = reply · Sätze = sentences — Tipp: Start with a short answer to the yes/no question, then put 'noch nicht' after the verb and subject (e.g. after 'ich bin'), and add a second sentence about when you will arrive."
+  },
+  {
+   "kind": "write",
+   "concept": "schon",
+   "instruction": "Write 1-2 German sentences",
+   "prompt": "Dein Kollege fragt: „Hast du schon zu Mittag gegessen?“ Antworte in 1–2 Sätzen und benutze „schon“.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Ja, ich habe schon gegessen. Es war sehr lecker.",
+   "accept": [
+    "schon"
+   ],
+   "explanation_en": "„schon“ means 'already'.",
+   "hint": "Mittag gegessen = ate lunch · schon = already · lecker = tasty · Antworte = reply — Tipp: Answer in the perfect tense with 'haben' plus the past participle at the end of the clause, and place 'schon' right after the subject and verb."
+  },
+  {
+   "kind": "write",
+   "concept": "erst",
+   "instruction": "Write 1-2 German sentences",
+   "prompt": "Dein Freund sagt: „Wir müssen los, es ist schon spät!“ Du siehst: Es ist noch früh. Antworte und benutze „erst“.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Wieso denn? Es ist doch erst sieben Uhr, wir haben noch viel Zeit.",
+   "accept": [
+    "erst"
+   ],
+   "explanation_en": "„erst“ stresses that it is earlier than expected.",
+   "hint": "los = off/leave · spät = late · früh = early · erst = only/not until — Tipp: Use 'erst' with a time to show it is earlier than your friend thinks, e.g. 'only seven o'clock', and place it directly before the time expression."
+  },
+  {
+   "kind": "write",
+   "concept": "wieder",
+   "instruction": "Write 1-2 German sentences",
+   "prompt": "Du warst gestern in einem Café und es war schön. Schreibe, dass du heute wieder hingehst. Benutze „wieder“.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Gestern war es dort so schön, deshalb gehe ich heute wieder ins Café.",
+   "accept": [
+    "wieder"
+   ],
+   "explanation_en": "„wieder“ means 'again'.",
+   "hint": "hingehen = go there · wieder = again · schön = nice · heute = today — Tipp: 'wieder' means 'again' (not 'against'), so say you go to the café once more today; use the present tense for 'gehe' and a place with 'in' plus accusative for the direction."
+  },
+  {
+   "kind": "write",
+   "concept": "Verb am Ende nach weil",
+   "instruction": "Write 1-2 German sentences",
+   "prompt": "Ein Freund fragt: „Warum kommst du nicht zur Party?“ Antworte in 1–2 Sätzen mit „weil“.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Ich kann leider nicht kommen, weil ich morgen früh arbeiten muss.",
+   "accept": [
+    "weil"
+   ],
+   "explanation_en": "After „weil“ the verb goes to the end.",
+   "hint": "Party = party · leider = unfortunately · weil = because · Antworte = reply — Tipp: After 'weil' the conjugated verb goes to the very end of the clause, so give your reason as a subordinate clause."
+  },
+  {
+   "kind": "write",
+   "concept": "Verb am Ende nach obwohl",
+   "instruction": "Write 1-2 German sentences",
+   "prompt": "Das Wetter ist schlecht, aber du machst trotzdem etwas draußen. Schreibe 1–2 Sätze mit „obwohl“.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Ich gehe joggen, obwohl es stark regnet.",
+   "accept": [
+    "obwohl"
+   ],
+   "explanation_en": "After „obwohl“ the verb goes to the end.",
+   "hint": "trotzdem = nevertheless · draußen = outside · obwohl = although · Wetter = weather — Tipp: 'obwohl' is a subordinating conjunction, so the conjugated verb goes to the end of its clause; contrast the bad weather with what you do anyway."
+  },
+  {
+   "kind": "write",
+   "concept": "sich freuen auf",
+   "instruction": "Write 1-2 German sentences",
+   "prompt": "Schreibe 1–2 Sätze: Worauf freust du dich am Wochenende? Benutze „ich freue mich auf“.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Ich freue mich auf das Wochenende, denn ich besuche meine Freunde.",
+   "accept": [
+    "freue",
+    "mich",
+    "auf"
+   ],
+   "explanation_en": "„sich freuen auf“ + Akkusativ is for things to come.",
+   "hint": "Wochenende = weekend · sich freuen auf = look forward to · besuchen = visit · Worauf = what (to) — Tipp: 'sich freuen auf' takes the accusative for the thing you look forward to, so use 'auf' plus an accusative noun phrase like 'das' or 'den'."
+  },
+  {
+   "kind": "write",
+   "concept": "sich kümmern um",
+   "instruction": "Write 1-2 German sentences",
+   "prompt": "Dein Nachbar fährt in den Urlaub. Biete ihm an, dass du dich um seine Pflanzen kümmerst. Benutze „ich kümmere mich um“.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Kein Problem, ich kümmere mich um deine Pflanzen, während du weg bist.",
+   "accept": [
+    "kümmere",
+    "um"
+   ],
+   "explanation_en": "„sich kümmern um“ + Akkusativ means 'to take care of'.",
+   "hint": "Nachbar = neighbour · Pflanzen = plants · sich kümmern um = take care of · anbieten = offer — Tipp: 'sich kümmern um' always takes the accusative, and 'ich kümmere mich um' needs a possessive plus plural noun; keep it friendly and informal with 'du'."
+  },
+  {
+   "kind": "write",
+   "concept": "trotzdem",
+   "instruction": "Write 1-2 German sentences",
+   "prompt": "Du bist müde, aber du gehst noch zum Sport. Schreibe 1–2 Sätze mit „trotzdem“.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Ich bin heute sehr müde, trotzdem gehe ich noch zum Sport.",
+   "accept": [
+    "trotzdem"
+   ],
+   "explanation_en": "After „trotzdem“ the verb comes directly next.",
+   "hint": "müde = tired · Sport = sport/exercise · trotzdem = nevertheless · noch = still/even so — Tipp: 'trotzdem' is an adverb, not a conjunction, so it takes position one in the main clause and the verb comes straight after it (trotzdem + verb + subject)."
+  },
+  {
+   "kind": "write",
+   "concept": "sonst",
+   "instruction": "Write 1-2 German sentences",
+   "prompt": "Gib einem Freund einen Rat für kaltes Wetter. Benutze „sonst“.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Zieh eine warme Jacke an, sonst wirst du krank.",
+   "accept": [
+    "sonst"
+   ],
+   "explanation_en": "„sonst“ introduces the bad result.",
+   "hint": "Rat = advice · kalt = cold · sonst = otherwise · Jacke = jacket — Tipp: Give a command or suggestion first, then use 'sonst' to introduce the bad consequence; 'sonst' is an adverb, so the verb follows it directly."
+  },
+  {
+   "kind": "write",
+   "concept": "damit",
+   "instruction": "Write 1-2 German sentences",
+   "prompt": "Erkläre, warum du früh aufstehst. Benutze „damit“.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Ich stehe früh auf, damit ich nicht zu spät zur Arbeit komme.",
+   "accept": [
+    "damit"
+   ],
+   "explanation_en": "After „damit“ the verb goes to the end.",
+   "hint": "aufstehen = to get up · damit = so that · zu spät = too late · Arbeit = work — Tipp: damit introduces a purpose clause, so the conjugated verb goes to the end of that clause, and the subject of the clause is usually stated (e.g. ich) after a comma."
+  },
+  {
+   "kind": "write",
+   "concept": "oft",
+   "instruction": "Write 1-2 German sentences",
+   "prompt": "Schreibe 2 Sätze über deine Woche. Benutze „oft“ und „manchmal“.",
+   "heard_de": "",
+   "options": [],
+   "answer": "Ich gehe oft nach der Arbeit einkaufen. Manchmal treffe ich danach Freunde.",
+   "accept": [
+    "oft",
+    "manchmal"
+   ],
+   "explanation_en": "„oft“ means 'often', „manchmal“ means 'sometimes'.",
+   "hint": "oft = often · manchmal = sometimes · Woche = week · treffen = meet — Tipp: Write two separate sentences, one with each adverb; when 'Manchmal' starts a sentence, the verb must come second, before the subject."
+  }
+ ],
+ "speaking": [
+  {
+   "kind": "speak",
+   "concept": "erst",
+   "instruction": "Reply out loud in 1-2 sentences",
+   "prompt": "Dein Nachbar spricht dich im Treppenhaus an.",
+   "heard_de": "Hallo! Wohnen Sie schon lange hier im Haus?",
+   "options": [],
+   "answer": "Nein, ich wohne erst seit drei Monaten hier. Und Sie?",
+   "accept": [],
+   "explanation_en": "„erst seit“ stresses that it is a short time.",
+   "hint": "Treppenhaus = stairwell · schon lange = for a long time already · Haus = building · wohnen = to live — Tipp: Answer the question about how long you have lived there, using 'seit' plus a time period (seit + dative), then ask the neighbour the same thing back politely with the formal 'Sie'."
+  },
+  {
+   "kind": "speak",
+   "concept": "Zukunft Pläne",
+   "instruction": "Reply out loud in 1-2 sentences",
+   "prompt": "Deine Kollegin steht mit dir in der Kaffeeküche.",
+   "heard_de": "Hast du am Wochenende etwas Schönes vor?",
+   "options": [],
+   "answer": "Ja, ich treffe mich am Samstag mit Freunden und am Sonntag möchte ich mich erholen.",
+   "accept": [],
+   "explanation_en": "Answer with your own plans.",
+   "hint": "Kaffeeküche = office kitchenette · Wochenende = weekend · vorhaben = to have planned · etwas Schönes = something nice — Tipp: Say what you are planning for the weekend; use the reflexive verb 'sich treffen' (mit + dative) for meeting friends and 'sich erholen' for relaxing."
+  },
+  {
+   "kind": "speak",
+   "concept": "schon",
+   "instruction": "Reply out loud in 1-2 sentences",
+   "prompt": "Dein Freund ruft dich an.",
+   "heard_de": "Ich habe gerade Feierabend gemacht. Hast du Lust, noch etwas zu essen?",
+   "options": [],
+   "answer": "Gern! Ich habe zwar schon etwas gegessen, aber ich komme trotzdem mit.",
+   "accept": [],
+   "explanation_en": "Accept or decline politely and give a reason.",
+   "hint": "Feierabend machen = to finish work for the day · Lust haben = to feel like · etwas essen = to eat something · zwar ... aber = admittedly ... but — Tipp: Accept the invitation in a friendly way, and use the perfect tense (haben + past participle) if you mention that you already ate earlier."
+  },
+  {
+   "kind": "speak",
+   "concept": "Verkaufsgespräch",
+   "instruction": "Reply out loud in 1-2 sentences",
+   "prompt": "Du bist in einem Geschäft. Eine Verkäuferin kommt auf dich zu.",
+   "heard_de": "Guten Tag! Kann ich Ihnen helfen, oder schauen Sie sich nur um?",
+   "options": [],
+   "answer": "Ich schaue mich nur um, danke. Aber vielleicht komme ich gleich noch mal.",
+   "accept": [],
+   "explanation_en": "A polite reply in a shop.",
+   "hint": "Verkäuferin = saleswoman · helfen = to help · sich umschauen = to look around · vielleicht = perhaps — Tipp: Politely say you are only browsing using the reflexive verb 'sich umschauen', and add that you might ask for help later; remember the verb stays in second position."
+  },
+  {
+   "kind": "speak",
+   "concept": "schon",
+   "instruction": "Reply out loud in 1-2 sentences",
+   "prompt": "Dein Mitbewohner steht vor dem Kühlschrank.",
+   "heard_de": "Hast du schon eingekauft? Der Kühlschrank ist fast leer.",
+   "options": [],
+   "answer": "Nein, noch nicht, aber ich gehe heute Abend einkaufen.",
+   "accept": [],
+   "explanation_en": "„noch nicht“ answers 'not yet'.",
+   "hint": "Mitbewohner = flatmate · Kühlschrank = fridge · eingekauft = bought groceries · fast leer = almost empty — Tipp: Answer the yes/no question with 'noch nicht' and say when you will go shopping using 'einkaufen gehen'; with a time word like 'heute Abend' first, the verb comes right after it."
+  },
+  {
+   "kind": "speak",
+   "concept": "sich erholen",
+   "instruction": "Reply out loud in 1-2 sentences",
+   "prompt": "Eine Freundin fragt dich nach deinem Urlaub.",
+   "heard_de": "Wie war dein Urlaub? Hast du dich gut erholt?",
+   "options": [],
+   "answer": "Ja, sehr gut! Ich habe viel geschlafen und war jeden Tag am Strand.",
+   "accept": [],
+   "explanation_en": "„sich erholen“ means 'to recover / relax'.",
+   "hint": "Urlaub = holiday · sich erholen = to recover/relax · Strand = beach · jeden Tag = every day — Tipp: Say it was good and give details in the perfect tense (e.g. 'habe ... geschlafen') and the past tense of 'sein' ('war'); jeden Tag is an accusative time expression."
+  },
+  {
+   "kind": "speak",
+   "concept": "warten auf",
+   "instruction": "Reply out loud in 1-2 sentences",
+   "prompt": "An der Haltestelle spricht dich eine Frau an.",
+   "heard_de": "Entschuldigung, warten Sie auch auf den Bus Nummer fünf?",
+   "options": [],
+   "answer": "Ja, ich warte auch auf die Fünf. Er sollte eigentlich schon da sein.",
+   "accept": [],
+   "explanation_en": "„warten auf“ + Akkusativ.",
+   "hint": "Haltestelle = bus stop · warten auf = to wait for · eigentlich = actually · sollte = was supposed to — Tipp: 'warten auf' takes the accusative; confirm you are waiting for the same bus and add that it should already have arrived, using 'sollte' (past of sollen) with the infinitive at the end."
+  },
+  {
+   "kind": "speak",
+   "concept": "Wetter",
+   "instruction": "Reply out loud in 1-2 sentences",
+   "prompt": "Deine Mutter ruft dich an.",
+   "heard_de": "Das Wetter ist hier so schön! Wie ist es bei dir?",
+   "options": [],
+   "answer": "Bei mir regnet es leider schon seit zwei Tagen. Ich hoffe, es wird bald wieder besser.",
+   "accept": [],
+   "explanation_en": "Talk about the weather where you are.",
+   "hint": "Wetter = weather · regnen = to rain · leider = unfortunately · besser werden = to get better — Tipp: Describe your weather with the impersonal 'es regnet' and use 'seit' plus a time period with the present tense to say how long it has been going on."
+  },
+  {
+   "kind": "speak",
+   "concept": "Verb am Ende nach weil",
+   "instruction": "Reply out loud in 1-2 sentences",
+   "prompt": "Deine Kollegin lädt dich zum Abendessen ein.",
+   "heard_de": "Kommst du heute Abend mit zum Essen, oder musst du noch arbeiten?",
+   "options": [],
+   "answer": "Ich komme gern mit, weil ich heute früher Schluss mache.",
+   "accept": [],
+   "explanation_en": "After „weil“ the verb goes to the end.",
+   "hint": "einladen = to invite · mitkommen = to come along · früher Schluss machen = to finish work early · weil = because — Tipp: Say you will join, then give a reason with 'weil'; remember that after weil the conjugated verb goes to the end of the clause."
+  },
+  {
+   "kind": "speak",
+   "concept": "Perfekt mit sein",
+   "instruction": "Reply out loud in 1-2 sentences",
+   "prompt": "Dein Freund sieht dich am Morgen.",
+   "heard_de": "Du siehst müde aus. Wann bist du gestern ins Bett gegangen?",
+   "options": [],
+   "answer": "Erst um zwei Uhr, weil ich noch einen Film gesehen habe.",
+   "accept": [],
+   "explanation_en": "Use Perfekt with „sein“ for „gehen“.",
+   "hint": "müde = tired · aussehen = to look · ins Bett gehen = to go to bed · erst = not until — Tipp: Answer the 'when' question with a time starting with 'erst um ...', and give a reason with 'weil' (verb at the end), using the perfect tense for what you did last night."
+  },
+  {
+   "kind": "speak",
+   "concept": "sich kümmern um",
+   "instruction": "Reply out loud in 1-2 sentences",
+   "prompt": "Dein Nachbar steht vor deiner Tür.",
+   "heard_de": "Kannst du nächste Woche auf meine Katze aufpassen? Ich bin im Urlaub.",
+   "options": [],
+   "answer": "Natürlich, ich kümmere mich gern um sie. Wann fährst du ab?",
+   "accept": [],
+   "explanation_en": "„sich kümmern um“ means 'to take care of'.",
+   "hint": "aufpassen auf = to look after · Katze = cat · sich kümmern um = to take care of · abfahren = to depart — Tipp: Agree to help using 'sich kümmern um' (um + accusative); the cat is feminine, so the pronoun is 'sie', and then ask when he leaves with the separable verb 'abfahren'."
+  },
+  {
+   "kind": "speak",
+   "concept": "sich verabreden",
+   "instruction": "Reply out loud in 1-2 sentences",
+   "prompt": "Eine Freundin schreibt dir eine Sprachnachricht.",
+   "heard_de": "Wollen wir uns diese Woche treffen? Welcher Tag passt dir am besten?",
+   "options": [],
+   "answer": "Gern! Am Donnerstag habe ich Zeit, wollen wir uns dann verabreden?",
+   "accept": [],
+   "explanation_en": "„sich verabreden“ means 'to arrange to meet'.",
+   "hint": "sich treffen = to meet · passen = to suit · am besten = best · sich verabreden = to arrange to meet — Tipp: Suggest one weekday with 'am' plus the day, say you have time, and propose meeting; 'wollen wir' puts the infinitive at the end of the question."
+  }
+ ]
 }

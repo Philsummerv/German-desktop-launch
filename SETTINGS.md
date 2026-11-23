@@ -1,0 +1,71 @@
+# German Gate settings
+
+All everyday settings are in **`data/config.json`**. Open it in any text editor, change a value, save. The change
+applies the next time the gate starts. Nothing needs reinstalling.
+
+> Keep the file valid JSON: values separated by commas, text in "double quotes", no comma after the last entry.
+> If the file breaks, the gate quietly falls back to the defaults below. Don't touch `passphrase_salt` /
+> `passphrase_hash`; to change the passphrase, run `setup_gate.py` again.
+
+## Scoring and penalties
+
+| Setting | Default | What it does |
+|---|---|---|
+| `pass_percent` | `90` | Final score needed to pass. With 24 questions, 90 means 22 correct (at most 2 mistakes). 85 would allow 3 mistakes. |
+| `hint_penalty` | `1.5` | Percentage points taken off the final score for each 💡 hint you open. A hint glosses 3-4 words and adds a *Tipp* pointing at the rule or meaning that decides the answer. Example: 2 mistakes (91.7%) + 1 hint = 90.2% → pass; + 2 hints = 88.7% → fail. Set to `0` for free hints. |
+| `max_tries` | `4` | Tries per session. After this many failed tries the gate lets you in, and the next session starts with a variation of the failed test. |
+
+## How often the gate appears
+
+| Setting | Default | What it does |
+|---|---|---|
+| `sessions_per_day` | `2` | The most sessions in any 24 hours. A session counts when it ends normally (passed, or all tries used). An emergency unlock doesn't count. After that, sign-in, unlock and wake work as normal until 24 hours after the older session. Running the gate yourself always works. |
+
+## Learning progression
+
+| Setting | Default | What it does |
+|---|---|---|
+| `themes` | 10 themes, everyday life first | The order of topics. Each exam uses the current theme. |
+| `passes_per_theme` | `20` | Passed exams on a theme (added up, not in a row) before moving to the next theme. Offline-bank passes don't count. |
+| `concept_streak` | `4` | How many times in a row you must get a concept right (e.g. `schon`, `sich erholen`, *verb last after weil*) before it stops being repeated. One mistake resets it to 0. |
+| `level_ladder` | `["B1-B2", "B2", "B2-C1", "C1"]` | The CEFR levels Claude writes at, easiest first. Difficulty goes up each time you finish a theme (20 passes): see below. For a fixed level, use one entry, e.g. `["B1"]`. |
+| `themes_per_level` | `2` | Finished themes per step on the ladder. With `2`: theme 1 is B1-B2, theme 2 upper B1-B2, theme 3 B2, theme 4 upper B2, theme 5 B2-C1, … theme 8 onward upper C1. With `1`, every theme is one full level up. |
+
+**How difficulty rises:** when a theme reaches `passes_per_theme` passes, the next exam moves to the next theme
+*and* one notch up in difficulty. The current level shows in the gate's top line (`Niveau B2+`, where `+` means
+the upper end of B2). It only ever goes up as themes are finished. To make it easier again, put an easier level first in
+`level_ladder`.
+
+**Editing `themes`:** you can reorder, add or remove themes freely. Progress is stored per theme *name*, though.
+If you rename a theme, it starts again at 0 passes.
+
+## Claude (cost and quality)
+
+| Setting | Default | What it does |
+|---|---|---|
+| `model` | `"claude-sonnet-5-5"` | The model that writes and grades the exams. Measured cost: about **$0.08 per try** with Sonnet. `"claude-opus-5-5"` gives stronger questions and grading at about twice the price. `"claude-haiku-5-5"` is about 20× cheaper, but its questions and grading are weaker. |
+| `offline_wait_seconds` | `60` | How long the gate waits for internet at startup before falling back to the offline question bank. |
+
+Token counts for every Claude call are logged to `data/gate.log`. `tests\claude_test.py` prints the cost of one try.
+
+## Audio and speech
+
+| Setting | Default | What it does |
+|---|---|---|
+| `voices` | 4 German neural voices | The text-to-speech voices for Hören and Sprechen. Any `de-DE-…Neural` or `de-AT-…`/`de-CH-…` voice from Microsoft Edge TTS works. |
+| `whisper_model` | `"small"` | The speech-recognition model for Sprechen. `"medium"` is more accurate but slower and needs a ~1.5 GB download (run `setup_gate.py` again after changing it). |
+
+## Built into the code (not in config.json)
+
+These change the exam's shape. Edit them in `german_gate/models.py`:
+
+| Constant | Value | What it does |
+|---|---|---|
+| `ITEMS_PER_SECTION` | `4` | Questions per section (6 sections, so 24 questions in total). Remember that `pass_percent` then means a different number of mistakes. The offline bank supports up to 6. |
+| `N_OPTIONS` | `6` | Answer options per multiple-choice question. Changing it also means updating the offline bank (`german_gate/bank.json`), which has exactly 6 options per question. |
+
+## Turning it off
+
+- **For a while:** in Task Scheduler, disable the two `GermanGate-*` tasks.
+- **For good:** run `.venv\Scripts\python.exe uninstall_gate.py`.
+- **Stuck at the gate:** press Ctrl+Shift+F12 and type your emergency passphrase.

@@ -13,6 +13,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--trigger", default="manual", choices=["logon", "wake", "manual"])
     ap.add_argument("--dev", action="store_true", help="windowed, no keyboard lock (for testing)")
+    ap.add_argument("--prefetch", action="store_true", help="build the next startup's exam in the background")
     args = ap.parse_args(argv)
 
     logging.basicConfig(
@@ -22,6 +23,19 @@ def main(argv=None):
     log.info("Start trigger=%s dev=%s", args.trigger, args.dev)
     # Whisper model is downloaded by setup; don't let Hugging Face phone home on every boot.
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
+
+    if args.prefetch:
+        from . import exams, progress
+        from .claude_client import ClaudeTutor
+
+        cfg = load_config()
+        try:
+            tutor = ClaudeTutor(cfg["model"], progress.current_level(cfg))
+            tutor.ping()
+            exams.prefetch(cfg, tutor)
+        except Exception:
+            log.exception("Prefetch failed")
+        return 0
 
     from . import lockdown, progress
 
@@ -34,8 +48,9 @@ def main(argv=None):
     if not args.dev and not cfg.get("passphrase_hash"):
         log.error("No emergency passphrase configured - refusing to hard-lock. Run setup_gate.py.")
         return 1
-    if args.trigger == "wake" and progress.minutes_since_done() < cfg.get("cooldown_minutes", 15):
-        log.info("Within cooldown, skipping")
+    limit = cfg.get("sessions_per_day", 2)
+    if args.trigger != "manual" and progress.sessions_last_24h() >= limit:
+        log.info("Already %d sessions in the last 24 hours, skipping", limit)
         return 0
 
     lockdown.set_dpi_aware()
@@ -46,7 +61,7 @@ def main(argv=None):
 
     app = GateApp(cfg, dev=args.dev)
     app.start(
-        tutor_factory=lambda: ClaudeTutor(cfg["model"], cfg["level"], cfg["topics"]),
+        tutor_factory=lambda: ClaudeTutor(cfg["model"], progress.current_level(cfg)),
         transcriber_factory=lambda: Transcriber(cfg["whisper_model"]),
     )
     try:

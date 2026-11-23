@@ -1,20 +1,25 @@
-"""Fullscreen tkinter gate: vocabulary -> grammar -> reading -> listening -> writing -> speaking, each must be passed."""
+"""Fullscreen tkinter gate.
+
+One exam = 6 sections x 6 items, answered straight through with no grading in between. At the end everything
+is graded at once; 90% passes. A failed try is followed by a varied version, up to max_tries, then the gate
+lets you in and the next startup begins with a variation of the failed exam.
+"""
 from __future__ import annotations
 
 import logging
 import os
 import queue
 import random
-import re
+import subprocess
+import sys
 import threading
 import time
 import tkinter as tk
-import zlib
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import Future
 
-from . import audio, bank, progress, quiz
-from .config import check_passphrase
-from .models import CATEGORIES, QUIZ_CATEGORIES, Category, Grade
+from . import audio, exams, grading, progress
+from .config import ROOT, check_passphrase
+from .models import CATEGORIES, Category, Exam, ExamItem, Section
 
 log = logging.getLogger(__name__)
 
@@ -35,117 +40,21 @@ LABELS = {
 ICONS = {"vocabulary": "🔤", "grammar": "🧩", "reading": "📖", "listening": "🎧", "writing": "✍", "speaking": "🎤"}
 
 
-def word_count(s: str) -> int:
-    return len(re.findall(r"\w+", s))
-
-
-class TaskSource:
-    """Hands out tasks per category: Claude when online (prefetched), otherwise the offline bank."""
-
-    def __init__(self, tutor, voices: list[str]):
-        self.tutor = tutor
-        self.voices = voices
-        self.pool = ThreadPoolExecutor(max_workers=4)
-        self.pending: dict[str, Future] = {}
-        self.used_bank: set[str] = set()
-
-    @property
-    def online(self) -> bool:
-        return self.tutor is not None
-
-    def prefetch(self, cat: Category):
-        if self.online and cat not in self.pending:
-            self.pending[cat] = self.pool.submit(self._generate, cat)
-
-    def _generate(self, cat: Category):
-        try:
-            res = self.tutor.generate(cat, progress.weak_points(), progress.recent_topics()), "claude"
-        except Exception:
-            log.exception("Generation failed for %s; using bank", cat)
-            res = self._bank(cat)
-        self.warm_audio(cat, *res)
-        return res
-
-    def _bank(self, cat: Category):
-        task = bank.pick(cat, self.used_bank)
-        self.used_bank.add(bank.task_key(task))
-        return task, "bank"
-
-    def voices_for(self, task, source: str) -> list[str]:
-        """Bank audio was pre-rendered with the default voice order; Claude tasks get a voice picked from the
-        task itself, so the background warm-up renders exactly the clip the screen will play."""
-        voices = list(self.voices)
-        if source != "bank":
-            k = zlib.crc32(bank.task_key(task).encode()) % len(voices)
-            voices = voices[k:] + voices[:k]
-        return voices
-
-    @staticmethod
-    def spoken_texts(cat: Category, task) -> list[str]:
-        if cat == "listening":
-            return [s.de for s in task.sentences]
-        if cat == "speaking" and task.heard_de:
-            return [task.heard_de]
-        return []
-
-    def warm_audio(self, cat: Category, task, source: str):
-        """TTS takes several seconds per sentence, so render it to the disk cache before the screen needs it."""
-        voices = self.voices_for(task, source)
-        for text in self.spoken_texts(cat, task):
-            try:
-                audio.synthesize_lines([("A", text)], voices, shuffle=False)
-            except Exception:
-                log.warning("Audio warm-up failed for %s", cat, exc_info=True)
-                return
-
-    def get(self, cat: Category):
-        """Blocking - call from a worker thread."""
-        fut = self.pending.pop(cat, None)
-        if fut is not None:
-            return fut.result()
-        return self._generate(cat) if self.online else self._bank(cat)
-
-    def grade(
-        self, cat: Category, task, answer: str, extra: str = "", seconds: float = 0.0, answers: list[str] | None = None
-    ) -> Grade:
-        if cat in QUIZ_CATEGORIES:
-            return self.grade_quiz(cat, task, answers or [])
-        if self.online:
-            try:
-                return self.tutor.grade(cat, task.model_dump_json(), answer, extra)
-            except Exception:
-                log.exception("Claude grading failed; using offline grader")
-        if cat == "speaking":
-            return bank.grade_speaking(task, answer, seconds)
-        if cat == "listening":
-            return bank.grade_translation(task, answers or [])
-        return bank.grade(cat, task, answer)
-
-    def grade_quiz(self, cat: Category, task, answers: list[str]) -> Grade:
-        checks = quiz.local_check(task, answers)
-        notes: dict[int, str] = {}
-        unsure = [(i, task.items[i], answers[i]) for i, c in enumerate(checks) if c is None]
-        if unsure and self.online:
-            try:
-                for v in self.tutor.judge_quiz(cat, unsure).verdicts:
-                    if 0 <= v.index < len(checks) and checks[v.index] is None:
-                        checks[v.index] = v.correct
-                        if v.note and not v.correct:
-                            notes[v.index] = v.note
-            except Exception:
-                log.exception("Quiz judging failed; counting unmatched answers as wrong")
-        return quiz.build_grade(task, answers, [bool(c) for c in checks], notes)
-
-
 class GateApp:
     def __init__(self, cfg: dict, dev: bool = False):
         self.cfg = cfg
         self.dev = dev
         self.q: queue.Queue = queue.Queue()
         self.stage = 0
-        self.passed: dict[str, bool] = {c: False for c in CATEGORIES}
-        self.cat_index = 0
-        self.source: TaskSource | None = None
+        self.tutor = None
+        self.builder: exams.ExamBuilder | None = None
+        self.pending: exams.PendingExam | None = None
+        self.sections: dict[str, Section] = {}
+        self.sec_index = 0
+        self.answers: dict[int, str | None] = {}
+        self.speech: dict[int, Future] = {}  # item index -> transcript future
+        self.hints_used: set[int] = set()
+        self.speaking_skipped = False
         self.transcriber = None
         self.blocker = None
         self.started = time.time()
@@ -197,6 +106,8 @@ class GateApp:
     def quit(self, completed: bool = False):
         if completed:
             progress.mark_done()
+            if self.tutor is not None:
+                self._spawn_prefetch()
         if self.blocker:
             self.blocker.stop()
         if not self.dev:
@@ -207,6 +118,18 @@ class GateApp:
         log.info("Gate closed (completed=%s) after %.0fs", completed, time.time() - self.started)
         self.root.destroy()
         os._exit(0)  # don't wait for daemon threads (whisper, http)
+
+    @staticmethod
+    def _spawn_prefetch():
+        """Build the next startup's exam in a detached background process so it opens instantly."""
+        try:
+            exe = sys.executable
+            if exe.lower().endswith("python.exe"):
+                exe = exe[:-10] + "pythonw.exe"
+            flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            subprocess.Popen([exe, "-m", "german_gate", "--prefetch"], cwd=str(ROOT), creationflags=flags, close_fds=True)
+        except Exception:
+            log.exception("Could not start prefetch")
 
     # ---------------------------------------------------------------- threading helpers
     def _poll(self):
@@ -236,7 +159,7 @@ class GateApp:
         self.clear()
         self.h2("Etwas ist schiefgelaufen")
         self.p(f"{type(e).__name__}: {e}", fg=BAD)
-        self.button("Nochmal versuchen", self.next_task)
+        self.button("Nochmal versuchen", self.show_section)
 
     # ---------------------------------------------------------------- layout primitives
     def _build_shell(self):
@@ -247,10 +170,12 @@ class GateApp:
         tk.Label(top, text="Deutsch zuerst", font=(FONT, 22, "bold"), fg=ACCENT, bg=CARD).pack(side="left")
         self.mode_lbl = tk.Label(top, text="", font=(FONT, 10), fg=MUTED, bg=CARD)
         self.mode_lbl.pack(side="right")
+        self.info_lbl = tk.Label(self.card, text="", font=(FONT, 11), fg=MUTED, bg=CARD, anchor="w")
+        self.info_lbl.pack(fill="x", pady=(4, 0))
         self.chips = tk.Frame(self.card, bg=CARD)
-        self.chips.pack(fill="x", pady=(12, 18))
-        # Body lives in a canvas so long feedback scrolls instead of running off small screens.
-        self.canvas = tk.Canvas(self.card, bg=CARD, highlightthickness=0, width=880, height=200)
+        self.chips.pack(fill="x", pady=(10, 16))
+        # Body lives in a canvas so long sections and feedback scroll instead of running off small screens.
+        self.canvas = tk.Canvas(self.card, bg=CARD, highlightthickness=0, width=900, height=200)
         self.canvas.pack(fill="both", expand=True)
         self.body = tk.Frame(self.canvas, bg=CARD)
         self.canvas.create_window(0, 0, window=self.body, anchor="nw")
@@ -259,25 +184,26 @@ class GateApp:
         self.render_chips()
 
     def _fit_body(self, _=None):
-        max_h = self.root.winfo_height() - 260 if self.dev else self.screen_h - 240
+        win_h = self.root.winfo_height()
+        max_h = (win_h if self.dev and win_h > 300 else self.screen_h) - (280 if self.dev else 260)
         self.canvas.configure(height=max(200, min(self.body.winfo_reqheight(), max_h)), scrollregion=self.canvas.bbox("all"))
 
     def _wheel(self, e):
         if not isinstance(e.widget, tk.Text):
             self.canvas.yview_scroll(int(-e.delta / 120) * 3, "units")
 
-    def render_chips(self):
+    def render_chips(self, active: int | None = None):
         for w in self.chips.winfo_children():
             w.destroy()
         for i, c in enumerate(CATEGORIES):
-            if self.passed[c]:
-                fg, bg, mark = BG, GOOD, "✓ "
-            elif i == self.cat_index:
+            if active is not None and i < active:
+                fg, bg, mark = TEXT, "#2c3542", "✓ "
+            elif i == active:
                 fg, bg, mark = BG, ACCENT, ""
             else:
                 fg, bg, mark = MUTED, FIELD, ""
             tk.Label(
-                self.chips, text=f"{mark}{ICONS[c]} {LABELS[c]}", font=(FONT, 11, "bold"), fg=fg, bg=bg, padx=14, pady=6
+                self.chips, text=f"{mark}{ICONS[c]} {LABELS[c]}", font=(FONT, 11, "bold"), fg=fg, bg=bg, padx=12, pady=6
             ).pack(side="left", padx=(0, 8))
 
     def clear(self):
@@ -287,21 +213,22 @@ class GateApp:
             w.destroy()
         self.canvas.yview_moveto(0)
 
-    def h2(self, text, fg=TEXT):
-        tk.Label(self.body, text=text, font=(FONT, 16, "bold"), fg=fg, bg=CARD, wraplength=860, justify="left", anchor="w").pack(fill="x", pady=(0, 6))
+    def h2(self, text, fg=TEXT, parent=None):
+        tk.Label(parent or self.body, text=text, font=(FONT, 16, "bold"), fg=fg, bg=CARD, wraplength=880, justify="left", anchor="w").pack(fill="x", pady=(0, 6))
 
-    def p(self, text, fg=TEXT, size=12, parent=None, pady=(0, 8)):
-        lbl = tk.Label(parent or self.body, text=text, font=(FONT, size), fg=fg, bg=CARD, wraplength=860, justify="left", anchor="w")
+    def p(self, text, fg=TEXT, size=12, parent=None, pady=(0, 8), bold=False):
+        lbl = tk.Label(parent or self.body, text=text, font=(FONT, size, "bold") if bold else (FONT, size), fg=fg, bg=CARD,
+                       wraplength=880, justify="left", anchor="w")
         lbl.pack(fill="x", pady=pady)
         return lbl
 
     def textbox(self, height, readonly_text=None, parent=None):
         t = tk.Text(
             parent or self.body, height=height, width=80, wrap="word", font=(FONT, 12), bg=FIELD, fg=TEXT,
-            insertbackground=TEXT, relief="flat", padx=12, pady=10, highlightthickness=1,
+            insertbackground=TEXT, relief="flat", padx=12, pady=8, highlightthickness=1,
             highlightbackground="#2c3542", highlightcolor=ACCENT,
         )
-        t.pack(fill="x", pady=(0, 10))
+        t.pack(fill="x", pady=(0, 6))
         if readonly_text is not None:
             t.insert("1.0", readonly_text)
             t.configure(state="disabled")
@@ -311,7 +238,7 @@ class GateApp:
         b = tk.Button(
             parent or self.body, text=text, command=cmd, font=(FONT, 12, "bold"),
             bg=ACCENT if primary else FIELD, fg=BG if primary else TEXT,
-            activebackground="#ffd36b" if primary else "#2c3542", relief="flat", padx=18, pady=8, cursor="hand2",
+            activebackground="#ffd36b" if primary else "#2c3542", relief="flat", padx=16, pady=6, cursor="hand2",
             disabledforeground="#6b7480",
         )
         if side:
@@ -320,10 +247,16 @@ class GateApp:
             b.pack(anchor="w", pady=(4, 4))
         return b
 
-    def row(self):
-        f = tk.Frame(self.body, bg=CARD)
-        f.pack(fill="x", pady=(4, 6))
+    def row(self, parent=None):
+        f = tk.Frame(parent or self.body, bg=CARD)
+        f.pack(fill="x", pady=(2, 4))
         return f
+
+    def entry(self, parent, width=50):
+        return tk.Entry(
+            parent, font=(FONT, 12), width=width, bg=FIELD, fg=TEXT, insertbackground=TEXT, relief="flat",
+            highlightthickness=1, highlightbackground="#2c3542", highlightcolor=ACCENT,
+        )
 
     # ---------------------------------------------------------------- startup
     def start(self, tutor_factory, transcriber_factory):
@@ -352,117 +285,154 @@ class GateApp:
             return None
 
         def connected(tutor):
-            self.source = TaskSource(tutor, self.cfg["voices"])
+            self.tutor = tutor
+            self.builder = exams.ExamBuilder(self.cfg, tutor)
             self.mode_lbl.configure(text="online · Claude" if tutor else "offline · Fragenbank")
-            if tutor:
-                for c in CATEGORIES:
-                    self.source.prefetch(c)
-            self.next_task()
+            status.configure(text="Test wird erstellt …")
+            self.bg(self.builder.first, self.begin_attempt, any_stage=True)
 
         self.bg(connect, connected, any_stage=True)
 
-    # ---------------------------------------------------------------- flow
-    def next_task(self):
-        while self.cat_index < len(CATEGORIES) and self.passed[CATEGORIES[self.cat_index]]:
-            self.cat_index += 1
-        self.render_chips()
-        if self.cat_index >= len(CATEGORIES):
-            return self.finish()
-        cat = CATEGORIES[self.cat_index]
+    def use_exam(self, exam: Exam):
+        """Start with a ready-made exam (tests / previews)."""
+        self.builder = self.builder or exams.ExamBuilder(self.cfg, None)
+        self.begin_attempt(exams.PendingExam.ready(exam))
+
+    # ---------------------------------------------------------------- exam flow
+    def begin_attempt(self, pending: exams.PendingExam):
+        self.pending = pending
+        self.sections = {}
+        self.answers = {}
+        self.speech = {}
+        self.hints_used = set()
+        self.sec_index = 0
+        self.show_section()
+
+    def _update_info(self):
+        p = self.pending
+        themes = self.cfg["themes"]
+        n = themes.index(p.theme) + 1 if p.theme in themes else 0
+        passes = progress.theme_passes(p.theme)
+        lvl = progress.current_level(self.cfg)
+        level = lvl.split(" (")[0] + ("+" if " (" in lvl else "")  # "B2+" = upper end of B2
+        self.info_lbl.configure(
+            text=f"Thema {n}/{len(themes)}: {p.theme}  ·  Niveau {level}  ·  {passes}/{self.cfg['passes_per_theme']} bestanden  ·  "
+            f"Versuch {p.attempt} von {self.cfg['max_tries']}"
+        )
+
+    def offset(self, cat: str) -> int:
+        """Global index of the first item of a section."""
+        return sum(len(self.sections[c].items) for c in CATEGORIES[: CATEGORIES.index(cat)])
+
+    def show_section(self):
+        self._update_info()
+        self.render_chips(self.sec_index)
+        if self.sec_index >= len(CATEGORIES):
+            return self.submit_exam()
+        cat = CATEGORIES[self.sec_index]
         self.clear()
         self.h2(f"{ICONS[cat]} {LABELS[cat]}")
-        self.p("Aufgabe wird erstellt …", fg=MUTED)
-        self.bg(lambda: self.source.get(cat), lambda res: self.render_task(cat, *res))
+        self.p("Abschnitt wird erstellt …", fg=MUTED)
+        self.bg(lambda: self.pending.get(cat), lambda sec: self.render_section(cat, sec))
 
-    def render_task(self, cat: Category, task, source: str):
+    def render_section(self, cat: Category, sec: Section):
+        self.sections[cat] = sec
         self.clear()
-        self.current = (cat, task, source)
-        getattr(self, f"render_{cat}")(task)
+        base = self.offset(cat)
+        self.h2(f"{ICONS[cat]} {LABELS[cat]}  ·  {sec.title}")
+        self.p(f"Abschnitt {self.sec_index + 1} von {len(CATEGORIES)}. Die Bewertung kommt erst am Ende.", fg=MUTED, size=10)
+        if cat == "reading" and sec.text:
+            self.textbox(min(14, 3 + len(sec.text) // 85), readonly_text=sec.text)
+        if cat == "speaking":
+            self._prepare_speaking()
+        getters = []
+        for k, item in enumerate(sec.items):
+            box = tk.Frame(self.body, bg=CARD)
+            box.pack(fill="x", pady=(10, 2))
+            self._instruction_row(box, k, item, base + k)
+            getters.append(getattr(self, f"_item_{item.kind}")(box, item, base + k))
+        last = self.sec_index == len(CATEGORIES) - 1
+        r = self.row()
+        msg = tk.Label(r, text="", font=(FONT, 11), fg=BAD, bg=CARD)
 
-    def submit(
-        self, cat: Category, task, source: str, answer: str, extra: str = "", seconds: float = 0.0,
-        answers: list[str] | None = None,
-    ):
-        self.clear()
-        self.h2(f"{ICONS[cat]} {LABELS[cat]}")
-        self.p("Wird bewertet …", fg=MUTED)
+        def next_section():
+            vals = [g() for g in getters]
+            missing = [k + 1 for k, v in enumerate(vals) if v == ""]
+            if missing:
+                msg.configure(text="Noch offen: " + ", ".join(map(str, missing)))
+                return
+            for k, v in enumerate(vals):
+                if v is not None and not isinstance(v, Future):
+                    self.answers[base + k] = v
+            self.sec_index += 1
+            self.show_section()
 
-        self.bg(lambda: self.source.grade(cat, task, answer, extra, seconds, answers), lambda g: self.show_result(cat, task, source, answer, g))
+        self.button("Test abgeben ✓" if last else "Weiter →", next_section, parent=r, side="left")
+        msg.pack(side="left", padx=8)
+        self.root.after(80, self._fit_body)
 
-    def show_result(self, cat: Category, task, source: str, answer: str, g: Grade):
-        topic = bank.task_key(task)
-        try:
-            progress.record(cat, source, topic, g.passed, g.score, g.mistakes, answer)
-        except Exception:
-            log.exception("progress.record failed")
-        if not g.passed:
-            self.source.prefetch(cat)  # get the replacement ready while feedback is read
-        self.clear()
-        self.h2(("✓ Bestanden" if g.passed else "✗ Noch nicht") + f"  ·  {g.score}/100", fg=GOOD if g.passed else BAD)
-        self.p(g.feedback)
-        if g.corrected_de.strip():
-            self.p("Korrigierte Version:", fg=MUTED, size=11, pady=(6, 2))
-            self.textbox(min(8, 2 + len(g.corrected_de) // 90), readonly_text=g.corrected_de)
-        if cat == "reading":
-            self.p("Musterlösung: " + task.answer_key, fg=MUTED, size=11)
-        if cat == "listening":
-            script = "\n".join(f"{i + 1}. {s.de}\n    → {s.en}" for i, s in enumerate(task.sentences))
-            self.p("Die Sätze:", fg=MUTED, size=11, pady=(6, 2))
-            self.textbox(min(10, 2 + len(script) // 80), readonly_text=script)
-        if cat == "speaking" and task.heard_de:
-            self.p("Du hast gehört: " + task.heard_de, fg=MUTED, size=11)
-        if g.mistakes:
-            self.p("Üben: " + " · ".join(g.mistakes), fg=ACCENT, size=11)
-        if g.passed:
-            self.passed[cat] = True
-            self.button("Weiter →", self.next_task)
-        else:
-            self.button("Neue Aufgabe →", self.next_task)
-
-    def finish(self):
-        self.clear()
-        s = progress.stats()
-        self.h2("Super gemacht! 🎉", fg=GOOD)
-        self.p(f"Alle {len(CATEGORIES)} Bereiche bestanden. Serie: {s['streak']} Tag(e) · {s['passed']} von {s['total']} Aufgaben insgesamt bestanden.")
-        self.p("Bis zum nächsten Mal!", fg=MUTED)
-        self.button("Zum Desktop", lambda: self.quit(completed=True))
-
-    # ---------------------------------------------------------------- task renderers
-    def _header(self, cat, *lines):
-        self.h2(f"{ICONS[cat]} {LABELS[cat]}")
-        for ln in lines:
-            self.p(ln, fg=MUTED, size=11)
-
-    def render_reading(self, task):
-        self._header("reading", "Lies den Text und beantworte die Frage (auf Deutsch oder Englisch).")
-        self.p(task.title, size=13, pady=(4, 4))
-        self.textbox(min(13, 3 + len(task.text) // 85), readonly_text=task.text)
-        self.p(task.question, fg=ACCENT, size=13)
-        ans = self.textbox(3)
-        ans.focus_set()
-        self.button("Antwort abschicken", lambda: self._submit_text("reading", task, ans, min_words=2))
-
-    def _submit_text(self, cat, task, box: tk.Text, min_words: int):
-        text = box.get("1.0", "end").strip()
-        if word_count(text) < min_words:
-            box.configure(highlightbackground=BAD)
+    def _instruction_row(self, box, k: int, item: ExamItem, idx: int):
+        """'1. Pick the word …' plus a 💡 button that reveals two translated words for a small score penalty."""
+        r = tk.Frame(box, bg=CARD)
+        r.pack(fill="x")
+        tk.Label(r, text=f"{k + 1}. {item.instruction}", font=(FONT, 10), fg=MUTED, bg=CARD).pack(side="left")
+        if not item.hint.strip() or item.kind == "translate":
             return
-        self.submit(cat, task, self.current[2], text)
+        pen = self.cfg.get("hint_penalty", 1.5)
+        hint_lbl = tk.Label(box, text="", font=(FONT, 11), fg=ACCENT, bg=CARD, anchor="w", justify="left", wraplength=860)
 
-    def _voices(self) -> list[str]:
-        return self.source.voices_for(self.current[1], self.current[2])
+        def show():
+            self.hints_used.add(idx)
+            btn.configure(state="disabled", text="💡 Hinweis")
+            hint_lbl.configure(text="💡 " + item.hint)
+            hint_lbl.pack(fill="x", after=r)
 
-    def _player(self, parent, text: str, voices: list[str], label: str, on_err):
+        btn = tk.Button(r, text=f"💡 Hinweis (−{pen:g} %)", command=show, font=(FONT, 9), bg=FIELD, fg=MUTED,
+                        activebackground="#2c3542", relief="flat", padx=8, pady=0, cursor="hand2",
+                        disabledforeground="#6b7480")
+        btn.pack(side="left", padx=(10, 0))
+        if idx in self.hints_used:  # section re-rendered: keep it shown
+            show()
+
+    # --- item widgets: each returns a getter -> answer text, "" if unanswered, None if skipped
+    def _item_choice(self, box, item: ExamItem, idx: int):
+        self.p(item.prompt, size=13, parent=box, pady=(0, 4))
+        var = tk.StringVar(value="")
+        opts = list(item.options)
+        random.shuffle(opts)
+        grid = tk.Frame(box, bg=CARD)
+        grid.pack(fill="x")
+        for n, o in enumerate(opts):
+            tk.Radiobutton(
+                grid, text=o, value=o, variable=var, font=(FONT, 12), fg=TEXT, bg=CARD, selectcolor=FIELD,
+                activebackground=CARD, activeforeground=ACCENT, highlightthickness=0, cursor="hand2", anchor="w",
+                wraplength=270, justify="left",
+            ).grid(row=n // 3, column=n % 3, sticky="w", padx=(0, 18), pady=1)
+        return lambda: var.get().strip()
+
+    def _item_type(self, box, item: ExamItem, idx: int):
+        self.p(item.prompt, size=13, parent=box, pady=(0, 4))
+        e = self.entry(box, width=70)
+        e.pack(anchor="w")
+        return lambda: e.get().strip()
+
+    def _item_write(self, box, item: ExamItem, idx: int):
+        self.p(item.prompt, size=13, parent=box, pady=(0, 4))
+        t = self.textbox(3, parent=box)
+        return lambda: t.get("1.0", "end").strip()
+
+    def _player(self, parent, text: str, label: str, on_err):
         """▶ / 🐢 buttons that speak `text`. Normal speed is loaded right away, slow on first use."""
+        voices = exams.voices_for(text, self.cfg["voices"])
         lines = [("A", text)]
         clips: dict[bool, object] = {}
-        plays = {"n": 0}
         play_btn = self.button(label, lambda: play(False), parent=parent, side="left")
         slow_btn = self.button("🐢", lambda: play(True), parent=parent, primary=False, side="left")
         info = tk.Label(parent, text="lädt …", font=(FONT, 10), fg=MUTED, bg=CARD)
         info.pack(side="left", padx=(0, 8))
         play_btn.configure(state="disabled")
         slow_btn.configure(state="disabled")
+        plays = {"n": 0}
 
         def err(e):
             info.configure(text="Audio-Fehler", fg=BAD)
@@ -492,215 +462,194 @@ class GateApp:
 
         self.bg(lambda: audio.synthesize_lines(lines, voices, shuffle=False), ready, err)
 
-    def render_listening(self, task):
-        self._header(
-            "listening", task.situation,
-            "Hör dir jeden Satz an und übersetze ihn ins Englische. Du kannst jeden Satz mehrmals hören.",
-        )
-        voices = self._voices()
-        failed = {"shown": False}
+    def _item_translate(self, box, item: ExamItem, idx: int):
+        r = self.row(box)
+        shown = {"done": False}
 
-        def audio_failed(_e):
-            # Without audio this task can't be done - offer a different one (once).
-            if not failed["shown"]:
-                failed["shown"] = True
-                self.button("Andere Aufgabe", self.next_task)
+        def reveal(_e=None):  # only if audio is broken: show the sentence instead
+            if not shown["done"]:
+                shown["done"] = True
+                self.p("(Audio geht nicht – hier der Satz:) " + item.prompt, fg=ACCENT, size=11, parent=box, pady=(0, 2))
 
-        entries: list[tk.Entry] = []
-        for i, sent in enumerate(task.sentences):
-            r = self.row()
-            self._player(r, sent.de, voices, f"▶ Satz {i + 1}", audio_failed)
-            e = self.entry(r, width=58)
-            e.pack(side="left", fill="x", expand=True, padx=(4, 0))
-            entries.append(e)
-        for a, b in zip(entries, entries[1:]):
-            a.bind("<Return>", lambda _e, nxt=b: nxt.focus_set())
+        self._player(r, item.prompt, "▶ Anhören", reveal)
+        e = self.entry(box, width=80)
+        e.pack(anchor="w", pady=(2, 0))
+        return lambda: e.get().strip()
 
-        def send(_=None):
-            answers = [e.get().strip() for e in entries]
-            missing = [e for e, a in zip(entries, answers) if not a]
-            for e in entries:
-                e.configure(highlightbackground=BAD if e in missing else "#2c3542")
-            if missing:
-                return
-            text = "\n".join(f"{i + 1}) {a}" for i, a in enumerate(answers))
-            self.submit("listening", task, self.current[2], text, answers=answers)
+    def _prepare_speaking(self):
+        self.recorder = audio.Recorder() if audio.has_microphone() else None
+        self.recording: int | None = None
+        if self.recorder is None:
+            self.p("Kein Mikrofon gefunden – Sprechen zählt heute nicht mit.", fg=BAD)
+            self.speaking_skipped = True
+        elif self.transcriber is None:
+            self.p("Spracherkennung nicht verfügbar – Sprechen zählt heute nicht mit.", fg=BAD)
+            self.recorder = None
+            self.speaking_skipped = True
 
-        entries[-1].bind("<Return>", send)
-        self.button("Übersetzung abschicken", send)
+    def _item_speak(self, box, item: ExamItem, idx: int):
+        self.p(item.prompt, size=12, parent=box, pady=(0, 2))
+        r = self.row(box)
+        heard = tk.Frame(box, bg=CARD)
+        heard.pack(fill="x")
+        shown = {"lbl": None}
 
-    def entry(self, parent, width=40):
-        return tk.Entry(
-            parent, font=(FONT, 12), width=width, bg=FIELD, fg=TEXT, insertbackground=TEXT, relief="flat",
-            highlightthickness=1, highlightbackground="#2c3542", highlightcolor=ACCENT,
-        )
+        def reveal(_e=None):
+            if shown["lbl"] is None:
+                shown["lbl"] = self.p("„" + item.heard_de + "“", fg=ACCENT, size=12, parent=heard, pady=(0, 2))
 
-    def render_vocabulary(self, task):
-        self._render_quiz("vocabulary", task, "Wortschatz-Quiz: " + task.title)
-
-    def render_grammar(self, task):
-        self._render_quiz("grammar", task, "Grammatik-Quiz: " + task.title)
-
-    def _render_quiz(self, cat, task, title):
-        self._header(cat, title, f"Mindestens {quiz.PASS_AT} von {len(task.items)} richtig zum Bestehen.")
-        getters = []
-        marks = []
-        first_entry = None
-        for i, item in enumerate(task.items):
-            box = tk.Frame(self.body, bg=CARD)
-            box.pack(fill="x", pady=(8, 2))
-            self.p(f"{i + 1}. {item.instruction}", fg=MUTED, size=10, parent=box, pady=(0, 0))
-            self.p(item.prompt, size=13, parent=box, pady=(0, 4))
-            if item.kind == "choice" and item.options:
-                var = tk.StringVar(value="")
-                opts = list(item.options)
-                random.shuffle(opts)
-                r = tk.Frame(box, bg=CARD, highlightthickness=1, highlightbackground=CARD)
-                r.pack(fill="x")
-                for o in opts:
-                    tk.Radiobutton(
-                        r, text=o, value=o, variable=var, font=(FONT, 12), fg=TEXT, bg=CARD, selectcolor=FIELD,
-                        activebackground=CARD, activeforeground=ACCENT, highlightthickness=0, cursor="hand2",
-                    ).pack(side="left", padx=(0, 14))
-                getters.append(var.get)
-                marks.append(r)
-            else:
-                e = self.entry(box, width=50)
-                e.pack(anchor="w")
-                first_entry = first_entry or e
-                getters.append(e.get)
-                marks.append(e)
-
-        def send():
-            answers = [g().strip() for g in getters]
-            ok = True
-            for a, m in zip(answers, marks):
-                if isinstance(m, tk.Entry):
-                    m.configure(highlightbackground=BAD if not a else "#2c3542")
-                else:
-                    m.configure(highlightbackground=BAD if not a else CARD)
-                ok = ok and bool(a)
-            if not ok:
-                return
-            text = "\n".join(f"{i + 1}) {a}" for i, a in enumerate(answers))
-            self.submit(cat, task, self.current[2], text, answers=answers)
-
-        if first_entry:
-            first_entry.focus_set()
-        self.button("Antworten abschicken", send)
-
-    def render_writing(self, task):
-        self._header("writing", task.hint_en)
-        self.p(task.prompt_de, size=13)
-        box = self.textbox(10)
-        box.focus_set()
-        r = self.row()
-        btn = self.button("Text abschicken", lambda: self._submit_text("writing", task, box, min_words=max(10, task.min_words // 2)), parent=r, side="left")
-        counter = tk.Label(r, text="", font=(FONT, 11), fg=MUTED, bg=CARD)
-        counter.pack(side="left", padx=8)
-
-        def update(_=None):
-            n = word_count(box.get("1.0", "end"))
-            ok = task.min_words <= n <= task.max_words
-            counter.configure(text=f"{n} Wörter (Ziel {task.min_words}–{task.max_words})", fg=GOOD if ok else MUTED)
-
-        box.bind("<KeyRelease>", update)
-        update()
-
-    def render_speaking(self, task):
-        self._header("speaking", task.hint_en, f"Antworte laut auf Deutsch, mindestens {task.min_seconds} Sekunden.")
-        self.p(task.prompt_de, size=13)
-        if task.heard_de:
-            r = self.row()
-            shown = {"lbl": None}
-
-            def reveal(_e=None):
-                if shown["lbl"] is None:
-                    shown["lbl"] = self.p("„" + task.heard_de + "“", fg=ACCENT, size=12, parent=heard_box)
-
-            self._player(r, task.heard_de, self._voices(), "▶ Anhören", reveal)  # no audio -> just show the text
-            self.button("Text zeigen", reveal, parent=r, primary=False, side="left")
-            heard_box = tk.Frame(self.body, bg=CARD)
-            heard_box.pack(fill="x")
-        if not audio.has_microphone():
-            self.p("Kein Mikrofon gefunden.", fg=BAD)
-            self.button("Sprechen heute überspringen", lambda: self._skip_speaking("no microphone"))
-            return
-        rec = audio.Recorder()
-        r = self.row()
-        rec_btn = self.button("● Aufnahme starten", lambda: toggle(), parent=r, side="left")
-        timer = tk.Label(r, text="0:00", font=(FONT, 12, "bold"), fg=MUTED, bg=CARD)
-        timer.pack(side="left", padx=8)
-        meter = tk.Canvas(r, width=220, height=14, bg=FIELD, highlightthickness=0)
-        meter.pack(side="left", padx=8)
-        bar = meter.create_rectangle(0, 0, 0, 14, fill=GOOD, width=0)
-        result = tk.Frame(self.body, bg=CARD)
-        result.pack(fill="x")
-        state = {"recording": False}
+        if item.heard_de:
+            self._player(r, item.heard_de, "▶ Anhören", reveal)
+            self.button("Text", reveal, parent=r, primary=False, side="left")
+        if self.recorder is None:
+            return lambda: None
+        r2 = self.row(box)
+        state = {"has": False}
+        rec_btn = self.button("● Antwort aufnehmen", lambda: toggle(), parent=r2, side="left")
+        status = tk.Label(r2, text="", font=(FONT, 11), fg=MUTED, bg=CARD, wraplength=600, justify="left")
+        status.pack(side="left", padx=6)
         stage = self.stage
 
         def tick():
-            if not state["recording"] or stage != self.stage:
+            if self.recording != idx or stage != self.stage:
                 return
-            secs = rec.seconds
-            timer.configure(text=f"{int(secs) // 60}:{int(secs) % 60:02d}", fg=GOOD if secs >= task.min_seconds else ACCENT)
-            meter.coords(bar, 0, 0, int(220 * rec.level), 14)
-            self.root.after(80, tick)
+            s = self.recorder.seconds
+            status.configure(text=f"Aufnahme {int(s) // 60}:{int(s) % 60:02d}  " + "▮" * int(self.recorder.level * 12), fg=ACCENT)
+            self.root.after(100, tick)
 
         def toggle():
-            if not state["recording"]:
-                for w in result.winfo_children():
-                    w.destroy()
+            if self.recording is None:
                 try:
-                    rec.start()
+                    self.recorder.start()
                 except Exception as e:
-                    self.p(f"Mikrofon-Fehler: {e}", fg=BAD, parent=result)
+                    status.configure(text=f"Mikrofon-Fehler: {e}", fg=BAD)
                     return
-                state["recording"] = True
-                rec_btn.configure(text="■ Aufnahme stoppen", bg=BAD)
+                self.recording = idx
+                rec_btn.configure(text="■ Stopp", bg=BAD)
                 tick()
-            else:
-                state["recording"] = False
-                secs = rec.seconds
-                clip = rec.stop()
-                meter.coords(bar, 0, 0, 0, 14)
-                rec_btn.configure(text="● Neu aufnehmen", bg=ACCENT, state="disabled")
-                self.p("Transkribiere …", fg=MUTED, parent=result)
-                self.bg(lambda: self.transcriber.transcribe(clip), lambda res: transcribed(res, secs), stt_failed)
+            elif self.recording == idx:
+                self.recording = None
+                clip = self.recorder.stop()
+                rec_btn.configure(text="● Neu aufnehmen", bg=ACCENT)
+                status.configure(text="Transkribiere …", fg=MUTED)
+                fut: Future = Future()
+                self.speech[idx] = fut
+                state["has"] = True
 
-        def stt_failed(e):
-            rec_btn.configure(state="normal")
-            for w in result.winfo_children():
-                w.destroy()
-            self.p(f"Spracherkennung fehlgeschlagen: {e}", fg=BAD, parent=result)
-            self.button("Sprechen heute überspringen", lambda: self._skip_speaking(str(e)), parent=result, primary=False)
+                def work():
+                    try:
+                        fut.set_result(self.transcriber.transcribe(clip)[0])
+                    except Exception as e:
+                        log.exception("Transcription failed")
+                        fut.set_exception(e)
+                    self.q.put((stage, show, (fut,)))
 
-        def transcribed(res, secs):
-            text, conf = res
-            rec_btn.configure(state="normal")
-            for w in result.winfo_children():
-                w.destroy()
-            if not text:
-                self.p("Ich habe nichts gehört - nochmal bitte, etwas lauter.", fg=BAD, parent=result)
+                threading.Thread(target=work, daemon=True).start()
+
+        def show(fut: Future):
+            if self.speech.get(idx) is not fut:
+                return  # re-recorded since
+            if fut.exception():
+                status.configure(text="Spracherkennung fehlgeschlagen – nochmal aufnehmen?", fg=BAD)
                 return
-            self.p("Das habe ich verstanden:", fg=MUTED, size=11, parent=result, pady=(6, 2))
-            self.textbox(min(7, 2 + len(text) // 90), readonly_text=text, parent=result)
-            if secs < task.min_seconds * 0.8:
-                self.p(f"Etwas zu kurz ({secs:.0f}s) - versuch mindestens {task.min_seconds}s.", fg=ACCENT, parent=result)
-            extra = (
-                f"\nRecording length: {secs:.0f}s (task minimum {task.min_seconds}s). "
-                f"Whisper mean confidence: {conf:.2f} (low values can indicate unclear pronunciation)."
-            )
-            self.button("Abschicken", lambda: self.submit("speaking", task, self.current[2], text, extra, secs), parent=result)
+            text = fut.result()
+            status.configure(text=("„" + text + "“") if text else "Nichts gehört – nochmal, etwas lauter?",
+                             fg=TEXT if text else BAD)
 
-    def _skip_speaking(self, reason: str):
-        log.warning("Speaking skipped: %s", reason)
+        return lambda: self.speech[idx] if state["has"] else ""
+
+    # ---------------------------------------------------------------- grading
+    def submit_exam(self):
+        self.clear()
+        self.render_chips(len(CATEGORIES))
+        self.h2("Wird bewertet …")
+        self.p("Alle Antworten werden jetzt geprüft. Das dauert einen Moment.", fg=MUTED)
+
+        def work():
+            exam = self.pending.exam()
+            answers = dict(self.answers)
+            for i, cat, _ in exam.items():
+                if cat != "speaking":
+                    continue
+                fut = self.speech.get(i)
+                if fut is None:
+                    answers[i] = None  # no microphone / skipped
+                    continue
+                try:
+                    answers[i] = fut.result(timeout=120)
+                except Exception:
+                    answers[i] = None  # speech recognition broke; don't count it
+            results = grading.grade_exam(exam, answers, self.tutor)
+            return exam, results
+
+        self.bg(work, lambda res: self.show_result(*res))
+
+    def show_result(self, exam: Exam, results):
+        s = grading.summarize(results, self.cfg["pass_percent"], len(self.hints_used), self.cfg.get("hint_penalty", 1.5))
         try:
-            progress.record("speaking", "skip", reason, False, 0, [], "")
+            progress.record_exam(exam, results, s["correct"], s["total"], s["passed"],
+                                 update_concepts=exam.source == "claude", percent=s["percent"])
+            progress.save_last_exam(exam, failed=not s["passed"], missed=s["missed"])
         except Exception:
-            pass
-        self.passed["speaking"] = True
-        self.next_task()
+            log.exception("Saving progress failed")
+        max_tries = self.cfg["max_tries"]
+        retry = not s["passed"] and exam.attempt < max_tries
+        if retry:  # build the variation while the feedback is read
+            self.next_pending = self.builder.start(exam.theme, exam.attempt + 1, exam, s["missed"])
+        self._update_info()
+        self.clear()
+        head = f"{s['correct']} von {s['total']} richtig  ·  {s['percent']:.1f}%"
+        if s["passed"]:
+            self.h2("✓ Bestanden!  " + head, fg=GOOD)
+        else:
+            self.h2("✗ Nicht bestanden  " + head, fg=BAD)
+            self.p(f"Zum Bestehen brauchst du {self.cfg['pass_percent']}%.", fg=MUTED, size=11)
+        if s["hints"]:
+            self.p(f"💡 {s['hints']} Hinweis(e): −{s['penalty']:g} %  (ohne Hinweise {s['raw_percent']:.0f}%)", fg=ACCENT, size=11)
+        if exam.source != "claude":
+            self.p("Offline-Test: zählt nicht für den Themen-Fortschritt.", fg=MUTED, size=10)
+        r = self.row()
+        for c in CATEGORIES:
+            ok, n = s["by_cat"][c]
+            if n:
+                tk.Label(r, text=f"{ICONS[c]} {ok}/{n}", font=(FONT, 11, "bold"), bg=FIELD,
+                         fg=GOOD if ok == n else (ACCENT if ok >= n - 1 else BAD), padx=10, pady=4).pack(side="left", padx=(0, 6))
+        if self.speaking_skipped:
+            self.p("Sprechen wurde nicht gewertet.", fg=MUTED, size=10)
+
+        wrong = [r for r in results if not r.correct]
+        if wrong:
+            self.p("Fehler:", bold=True, pady=(12, 4))
+        for res in wrong:
+            f = tk.Frame(self.body, bg=FIELD, padx=12, pady=8)
+            f.pack(fill="x", pady=(0, 6))
+            it = res.item
+            ask = it.heard_de if it.kind == "speak" else it.prompt
+            self.p(f"{ICONS[res.category]} {ask}", parent=f, size=11, pady=(0, 2))
+            self.p(f"Du: {res.answer or '(leer)'}", fg=BAD, parent=f, size=11, pady=(0, 2))
+            right = res.corrected_de or it.answer
+            self.p(f"Richtig: {right}", fg=GOOD, parent=f, size=11, pady=(0, 2))
+            if res.note and res.note != "(offline check)":
+                self.p(f"What went wrong: {res.note}", fg=TEXT, parent=f, size=11, pady=(4, 2))
+            if it.explanation_en:
+                why = f"Why “{it.answer}” is right" if it.kind in ("choice", "type") else "Why"
+                self.p(f"{why}: {it.explanation_en}", fg=MUTED, parent=f, size=11, pady=(0, 0))
+            for w in [f, *f.winfo_children()]:
+                w.configure(bg=FIELD)
+        if not wrong:
+            self.p("Keine Fehler. 🎉", fg=GOOD)
+
+        if s["passed"]:
+            st = progress.stats(self.cfg["concept_streak"])
+            self.p(f"Serie: {st['streak']} Tag(e) · {st['mastered']} Konzepte gemeistert.", fg=MUTED, pady=(10, 6))
+            self.button("Zum Desktop", lambda: self.quit(completed=True))
+        elif retry:
+            self.p(f"Nächster Versuch: dieselben Themen und Konzepte, aber neue Sätze und Antworten.", fg=MUTED, pady=(10, 6))
+            self.button(f"Versuch {exam.attempt + 1} von {max_tries} →", lambda: self.begin_attempt(self.next_pending))
+        else:
+            self.p(f"{max_tries} Versuche sind für heute genug. Beim nächsten Start kommt eine Variation dieses Tests.",
+                   fg=ACCENT, pady=(10, 6))
+            self.button("Zum Desktop", lambda: self.quit(completed=True))
 
     # ---------------------------------------------------------------- emergency unlock
     def show_emergency(self):

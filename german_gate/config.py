@@ -16,20 +16,42 @@ MODEL_DIR = DATA_DIR / "whisper"
 CONFIG_PATH = DATA_DIR / "config.json"
 DB_PATH = DATA_DIR / "progress.db"
 LOCK_PATH = DATA_DIR / "running.lock"
-LAST_DONE_PATH = DATA_DIR / "last_done.txt"
+LAST_EXAM_PATH = DATA_DIR / "last_exam.json"  # the most recent exam + whether the session ended failed
+NEXT_EXAM_PATH = DATA_DIR / "next_exam.json"  # generated after a session so the next startup is instant
 LOG_PATH = DATA_DIR / "gate.log"
 
 KEYRING_SERVICE = "GermanGate"
 KEYRING_USER = "anthropic_api_key"
 
 DEFAULTS = {
-    # claude-opus-5-5 gives the best grading; claude-haiku-5-5 is ~40x cheaper.
-    "model": "claude-opus-5-5",
-    "level": "B1-B2",
-    "topics": ["Alltag (everyday life)", "Reisen & Kultur (travel & culture)", "Arbeit & Studium (work & study)"],
+    # claude-sonnet-5-5: good questions and grading at half Opus's price.
+    # claude-opus-5-5 is the strongest; claude-haiku-5-5 is ~20x cheaper than Sonnet but weaker.
+    "model": "claude-sonnet-5-5",
+    # Difficulty rises as themes are finished: every `themes_per_level` finished themes moves one step up the
+    # ladder, and the theme in between asks for the upper end of the current step. Past the end it stays at the top.
+    "level_ladder": ["B1-B2", "B2", "B2-C1", "C1"],
+    "themes_per_level": 2,
+    # Themes in order, generic first. A theme stays until it has `passes_per_theme` passed exams.
+    "themes": [
+        "Alltag: Tagesablauf, Zuhause, Wetter und Pläne",
+        "Freunde, Freizeit und Verabredungen",
+        "Einkaufen, Essen und Restaurant",
+        "Unterwegs: Verkehr, Wege und Termine",
+        "Arbeit und Büro",
+        "Reisen und Unterkunft",
+        "Gesundheit und Arztbesuch",
+        "Wohnen, Nachbarn und Behörden",
+        "Gefühle, Meinungen und Diskussionen",
+        "Nachrichten, Medien und Gesellschaft",
+    ],
+    "pass_percent": 90,  # overall score needed to pass an exam
+    "hint_penalty": 1.5,  # percentage points taken off the final score per hint used
+    "max_tries": 4,  # tries per startup before the gate lets you in anyway
+    "passes_per_theme": 20,  # passed exams (accumulated, not in a row) before moving to the next theme
+    "concept_streak": 4,  # correct answers in a row before a concept stops being repeated
     "whisper_model": "small",
-    # Minutes after finishing a session during which unlock/wake will not trigger again.
-    "cooldown_minutes": 15,
+    # At most this many finished sessions in any 24 hours; sign-in/unlock/wake after that don't show the gate.
+    "sessions_per_day": 2,
     "offline_wait_seconds": 60,
     "voices": ["de-DE-KatjaNeural", "de-DE-ConradNeural", "de-DE-AmalaNeural", "de-DE-KillianNeural"],
     "passphrase_salt": "",

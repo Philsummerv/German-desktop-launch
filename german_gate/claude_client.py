@@ -1,13 +1,13 @@
-"""Question generation and grading through the Claude API."""
+"""Exam generation and grading through the Claude API."""
 from __future__ import annotations
 
+import json
 import logging
-import random
 
 import anthropic
 
 from .config import get_api_key
-from .models import TASK_MODELS, Category, Grade, QuizVerdicts
+from .models import ITEMS_PER_SECTION, N_OPTIONS, Category, Section, Verdicts
 
 log = logging.getLogger(__name__)
 
@@ -15,81 +15,101 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 # Models that accept server-side refusal fallbacks (fallbacks="default").
 FALLBACK_MODELS = {"claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-1", "claude-fable-5-2"}
 
-SYSTEM = """You are a German tutor running a short daily drill for an English-speaking learner at CEFR {level}.
-Topics the learner wants: {topics}.
-Use natural, current standard German (Hochdeutsch). Keep every task answerable in 1-3 minutes.
-Feedback style: give corrections in German and explain grammar in English. Be encouraging but honest."""
+SYSTEM = """You are a German tutor writing a short daily exam for an English-speaking learner at CEFR {level}.
+Pitch sentence length, vocabulary, grammar and how close the distractors are to that level.
+Use natural, current standard German (Hochdeutsch). Every item must have exactly one clearly correct answer.
+Explanations are in English.
+The learner's keyboard cannot type the umlauts ä, ö, ü (ß they can type as ss). Still write all your own German
+(prompts, options, texts, model answers) with correct umlauts; the rule only limits what the learner must type."""
+
+UMLAUTS = set("äöüÄÖÜ")
+
+COMMON = (
+    f"Write exactly {ITEMS_PER_SECTION} items. Every 'choice' item has exactly {N_OPTIONS} options, all distinct, "
+    "all the same word class and plausible, and the context must make exactly ONE of them correct (check this "
+    "carefully, especially with particles like schon/noch/erst/doch where several often fit). 'answer' is copied "
+    "character-for-character from the options. Every item gets a short reusable 'concept' tag naming the ONE "
+    "word, expression or grammar point it tests (e.g. 'schon', 'noch nicht', 'wieder', 'sich erholen', "
+    "'Verb am Ende nach weil', 'Adjektivendung Dativ'). Use the tags exactly as written when a concept is given to you. "
+    "Every item except 'translate' gets a strong 'hint': 3-4 glossed words from its German text plus a 'Tipp' "
+    "sentence pointing at the meaning or rule that decides the answer, never stating the answer itself. "
+    "UMLAUT RULE: the learner cannot type ä/ö/ü, so a 'type' item's answer must never contain ä, ö or ü. If the "
+    "natural answer for a 'type' item would contain one, pick a different sentence or concept for it, or make "
+    "that item a 'choice' item instead."
+)
 
 GEN_INSTRUCTIONS = {
-    "vocabulary": "Create a VOCABULARY quiz: exactly 5 items around one concrete theme from the topic area, "
-    "using useful B1-B2 words (not beginner basics like Haus or Auto). Use this mix: "
-    "(1-2) 'choice': prompt is a German word or short phrase, options are 4 English meanings; "
-    "(3) 'choice': prompt is a German sentence with a gap ___, options are 4 German words that look plausible; "
-    "(4-5) 'type': prompt is an English word, the learner types the German word; for nouns the answer "
-    "includes the article (e.g. 'die Rechnung') and accept lists synonyms with their articles. "
-    "Instruction and explanation_en in English. skill: e.g. 'Bedeutung', 'Wortwahl', 'Artikel'.",
-    "grammar": "Create a GRAMMAR quiz: exactly 5 items on sentence structure. Use this mix: "
-    "(1-2) WORD ORDER, 'type': prompt is the words of one sentence in scrambled order separated by ' / ' "
-    "(each word keeps its normal capitalisation), the learner writes the whole sentence; "
-    "train V2 with inversion (time first), verb-last after weil/dass/obwohl/wenn, or modal/Perfekt brackets; "
-    "answer is the most natural order and accept lists every other correct order. "
-    "(3-4) ADJECTIVE ENDINGS: prompt is a sentence with the ending gapped like 'mit dem alt___ Auto'; "
-    "one 'type' item whose answer is only the ending (e.g. 'en'), one 'choice' item with 4 full adjective forms; "
-    "vary der/ein/no article and the case. "
-    "(5) one 'choice' item on another structure point (case after a preposition, two-way prepositions, "
-    "connectors, relative pronouns, Konjunktiv II or Passiv). "
-    "skill: e.g. 'Wortstellung', 'Verb am Ende', 'Adjektivendung Dativ', 'Wechselpräposition'.",
-    "reading": "Create a READING task: a realistic text (email, notice, short article, blog post or forum post), "
-    "120-200 words, then ONE question that checks real understanding (a reason, a consequence, or a detail that is "
-    "paraphrased in the text rather than copied).",
-    "listening": "Create a LISTENING-TRANSLATION task: exactly 3 separate German sentences that will each be read "
-    "aloud by text-to-speech, and the learner translates each into English. Natural spoken German, 8-18 words "
-    "each, linked by one situation. Include at least one subordinate clause or separable verb so the meaning "
-    "depends on structure, not just single words. No speaker names.",
-    "writing": "Create a WRITING task: a short email, message, forum reply or opinion piece with 2-3 points to "
-    "cover. Use min_words 50-70 and max_words 120-150.",
-    "speaking": "Create a SPEAKING-REPLY task: someone (colleague, friend, shop assistant, landlord, ...) says "
-    "something to the learner, which is played aloud (heard_de, 1-3 sentences, ends with a question or request). "
-    "prompt_de briefly sets the scene and says what to do in the reply. The learner answers out loud for 15-45 "
-    "seconds (min_seconds).",
+    "vocabulary": "Section VOCABULARY. Test HIGH-FREQUENCY words a learner meets every day: particles and adverbs "
+    "(schon, noch, noch nicht, erst, wieder, doch, mal, eben, gerade, sogar, eigentlich, trotzdem, sonst, fast, "
+    "endlich, bald), common verbs incl. reflexive/prepositional ones (sich erholen, sich freuen auf, sich kümmern "
+    "um, sich gewöhnen an, warten auf), and everyday nouns/adjectives. NOT rare or specialist words. "
+    "Mostly FULL SENTENCES: 3 'choice' items (mostly a German sentence with a gap ___ and 6 German options; at most "
+    "one 'What does this sentence mean?' with 6 English options) and 1 'type' item (a sentence with a gap, the "
+    "English meaning of the missing word in the instruction, answer = the word, accept = other correct words; the "
+    "word must have no umlaut, otherwise make it a 4th 'choice' item).",
+    "grammar": "Section GRAMMAR. Mix 2 'choice' items and 2 'type' items. Points: word order (V2 with inversion, "
+    "verb-last after weil/dass/obwohl/wenn/als, modal and Perfekt brackets, separable verbs), adjective endings, "
+    "Perfekt with haben vs sein, cases after prepositions, two-way prepositions, reflexive pronouns, comparatives. "
+    "For word-order 'type' items the prompt is the words separated by ' / ' (normal capitalisation), the answer is "
+    "the most natural full sentence and accept lists EVERY other correct order. For ending items the answer is only "
+    "the ending (e.g. 'en'). A 'type' item whose answer would contain ä/ö/ü becomes a 'choice' item instead (for "
+    "word order: 6 orderings of the words). Use full, natural sentences.",
+    "reading": "Section READING. Write one realistic text (message, notice, short blog or forum post), 120-180 "
+    "words, in 'text', and 4 questions on it: 3 'choice' (questions and 6 options in German, needing real "
+    "understanding: reasons, consequences, paraphrased details) and 1 'type' (short answer; answer holds the key "
+    "facts; German or English answers are both fine, so the instruction says 'Answer in English or German'). Use some of the section's target words in the text.",
+    "listening": "Section LISTENING. 4 'translate' items: 'prompt' is one natural spoken German sentence (8-16 "
+    "words) that is played aloud by text-to-speech, the learner writes it in English; 'answer' is a natural English "
+    "translation. Each sentence centres on its concept (a common word or structure where the meaning depends on it, "
+    "e.g. schon vs noch, a subordinate clause, a separable verb). instruction: 'Translate what you hear into English'.",
+    "writing": "Section WRITING. 4 'write' items: a tiny task in German the learner answers in 1-3 sentences, e.g. "
+    "'Deine Freundin schreibt: „Bist du schon zu Hause?“ Antworte in 1–2 Sätzen und benutze „noch nicht“.' Each "
+    "names the word or structure to use (its concept). answer = a model answer; accept = 1-3 lowercase words the "
+    "answer must contain.",
+    "speaking": "Section SPEAKING. 4 'speak' items: 'prompt' sets a short everyday scene in German, 'heard_de' is "
+    "what the other person says to the learner (1-2 sentences, ends with a question or request; played aloud), "
+    "the learner replies out loud in 1-2 sentences. instruction says what to use in the reply (the concept, e.g. "
+    "'Answer with “schon” or “noch nicht”' or 'Use the Perfekt'). answer = a model reply.",
 }
 
-GRADE_RUBRIC = {
-    "reading": "Pass if the answer shows the learner understood the key information in the answer key. The answer "
-    "can be in German or English; do not penalise grammar here, only comprehension.",
-    "listening": "The learner heard each German sentence and translated it into English; their answers are numbered "
-    "to match the sentences. Judge meaning, not English style or spelling. A translation is correct if it keeps "
-    "the meaning, including who does what, tense, negation and the logic of any subordinate clause. Pass if at "
-    "least 2 of 3 are correct and none is completely wrong. In feedback, say for each wrong one which German "
-    "word or structure was misunderstood. corrected_de stays empty.",
-    "writing": "Grade like a B1 exam. Pass if: the answer is in German, covers the task's points, stays near the "
-    "word range, and errors do not block understanding. Fail answers that are mostly English, off-task, or far "
-    "too short. In corrected_de give a corrected version of the learner's whole text.",
-    "speaking": "You see an automatic transcript (Whisper) of the learner's spoken reply to what they heard "
-    "(heard_de), so ignore punctuation and capitalisation, and treat odd single words as possible transcription "
-    "errors. Pass if the learner replied in German with connected sentences, the reply actually fits what was "
-    "said to them, it is roughly B1 level, and the errors do not block understanding. Fail if it is mostly "
-    "English, does not answer what was said, or is only a few words. Comment on grammar, vocabulary and "
-    "sentence structure. In corrected_de give a corrected, natural version of what they said.",
-}
-
-QUIZ_JUDGE = """These are type-in answers from a {cat} quiz that did not exactly match the answer key.
-Judge each one strictly: correct only if it is fully correct German for that item (an alternative correct word
-order, synonym or spelling variant counts). Ignore capitalisation, a missing final full stop and missing commas.
-A wrong ending, article, word order or meaning is incorrect.
+JUDGE = """Grade these exam answers. Each item shows its type, the task, the answer key and the learner's answer.
+Rules per type:
+- choice: the learner picked a different option than the key. Correct ONLY if their option is also fully correct
+  and natural in this exact context (this happens with particles like schon/erst/noch/doch). If it is wrong, say why.
+- type: correct only if fully correct for that item (an alternative correct word order, synonym or spelling variant
+  counts; ignore capitalisation, a missing full stop and missing commas). Reading short answers may be in German or
+  English and are correct if they contain the key facts. A wrong ending, article, word order or meaning is wrong.
+- translate: the learner heard the German and wrote English. Correct if the meaning is kept: who does what, tense,
+  negation, particles like schon/noch/erst/wieder, and the logic of any clause. Ignore English style and spelling.
+- write: correct if it does the task, uses the required word/structure correctly, and has no grammar mistake a B1
+  learner should avoid (small spelling slips are fine).
+- speak: this is an automatic speech transcript (Whisper): ignore punctuation and capitalisation and treat a single
+  odd word as a possible transcription error. Correct if the reply fits what was said, uses what the instruction
+  asks for, and has no clear grammar mistake.
+The learner's keyboard has no ä/ö/ü: ae/oe/ue, or a plain a/o/u, in place of an umlaut is NOT a mistake, unless the
+umlaut is exactly what the item tests (schon/schön, hatte/hätte, a plural formed with an umlaut).
+For each wrong answer write a note in English, 1-2 sentences: what exactly is wrong in the learner's answer and why
+the correct answer is right here (the meaning or rule that decides it). Address the learner as "you".
+For type/write/speak answers with errors give corrected_de (a corrected version of the learner's own answer);
+otherwise leave it empty.
 
 {items}"""
 
 
+def umlaut_type_items(sec: Section) -> list[str]:
+    """Answers of 'type' items the learner would have to type with ä/ö/ü."""
+    return [it.answer for it in sec.items if it.kind == "type" and UMLAUTS & set(it.answer)]
+
+
 class ClaudeTutor:
-    def __init__(self, model: str, level: str, topics: list[str]):
+    def __init__(self, model: str, level: str):
         key = get_api_key()
         if not key:
             raise RuntimeError("No API key stored - run setup_gate.py")
-        self.client = anthropic.Anthropic(api_key=key, timeout=90.0, max_retries=2)
+        self.client = anthropic.Anthropic(api_key=key, timeout=120.0, max_retries=2)
         self.model = model
-        self.system = SYSTEM.format(level=level, topics=", ".join(topics))
-        self.topics = topics
+        self.system = SYSTEM.format(level=level)
+        self.usage = {"input": 0, "output": 0}  # running token totals, for cost checks
 
     def _parse(self, prompt: str, model_cls, effort: str):
         extra = {}
@@ -105,6 +125,10 @@ class ClaudeTutor:
             output_format=model_cls,
             messages=[{"role": "user", "content": prompt}],
         )
+        u = resp.usage
+        self.usage["input"] += u.input_tokens + (u.cache_read_input_tokens or 0) + (u.cache_creation_input_tokens or 0)
+        self.usage["output"] += u.output_tokens
+        log.info("%s call: %d in / %d out tokens", model_cls.__name__, u.input_tokens, u.output_tokens)
         if resp.stop_reason == "refusal" or resp.parsed_output is None:
             raise RuntimeError(f"No usable response (stop_reason={resp.stop_reason})")
         return resp.parsed_output
@@ -113,30 +137,64 @@ class ClaudeTutor:
         """Cheap connectivity + auth check."""
         self.client.with_options(timeout=10.0, max_retries=0).models.retrieve(self.model)
 
-    def generate(self, category: Category, weak_points: list[str], recent_topics: list[str]):
-        topic = random.choice(self.topics)
-        parts = [GEN_INSTRUCTIONS[category], f"Topic area for this one: {topic}."]
-        if weak_points:
+    def generate_section(
+        self, category: Category, theme: str, focus: list[str], avoid: list[str], previous: Section | None = None,
+        missed: list[str] | None = None,
+    ) -> Section:
+        """focus = concepts that must come up again; avoid = mastered concepts; previous = a section to vary."""
+        parts = [GEN_INSTRUCTIONS[category], COMMON, f"Theme for the whole exam: {theme}."]
+        if previous is not None:
             parts.append(
-                "The learner recently struggled with: " + "; ".join(weak_points)
-                + ". Where it fits naturally, make the task exercise one of these."
+                "This is a VARIATION of the section below, which the learner already saw. Test the SAME concepts "
+                "(same concept tags, same item types) but with completely new sentences" +
+                (" and a new text" if category == "reading" else "") +
+                ", new distractors and a different correct option, so remembering the old answers does not help. "
+                "Do not reuse any sentence from it.\n<previous_section>\n"
+                + json.dumps(previous.model_dump(), ensure_ascii=False) + "\n</previous_section>"
             )
-        if recent_topics:
-            parts.append("Avoid repeating these recent themes: " + "; ".join(recent_topics[-12:]) + ".")
-        return self._parse("\n".join(parts), TASK_MODELS[category], effort="low")
+            if missed:
+                parts.append("The learner got these wrong last time, so make them a little more central: " + "; ".join(missed) + ".")
+        else:
+            if focus:
+                parts.append(
+                    "The learner has not yet got these concepts right several times in a row, so each of them MUST "
+                    "be tested again (use these exact tags), in new sentences: " + "; ".join(focus) + "."
+                )
+            n_new = max(0, ITEMS_PER_SECTION - len(focus))
+            if n_new:
+                parts.append(f"Fill the other {n_new} item(s) with concepts suited to the theme.")
+            if avoid:
+                parts.append("The learner has mastered these; don't use them as concepts: " + "; ".join(avoid) + ".")
+        prompt = "\n\n".join(parts)
+        sec = self._parse(prompt, Section, effort="low")
+        bad = umlaut_type_items(sec)
+        if bad:  # one retry; if it still slips through, grading accepts ae/oe/ue instead
+            log.info("%s: type item(s) with umlaut answers %s; regenerating", category, bad)
+            fix = ("Your previous attempt broke the UMLAUT RULE: these 'type' items had answers with ä/ö/ü: "
+                   + "; ".join(bad) + ". Write the section again and make those items 'choice' items "
+                   f"(exactly {N_OPTIONS} options) or pick answers without umlauts.")
+            try:
+                retry = self._parse(prompt + "\n\n" + fix, Section, effort="low")
+                if len(umlaut_type_items(retry)) < len(bad):
+                    sec = retry
+            except Exception:
+                log.warning("Umlaut retry failed; keeping the first version", exc_info=True)
+        return sec
 
-    def grade(self, category: Category, task_json: str, answer: str, extra: str = "") -> Grade:
-        prompt = (
-            f"Grade this {category.upper()} answer.\n\nRubric: {GRADE_RUBRIC[category]}\n\n"
-            f"<task>\n{task_json}\n</task>\n\n<learner_answer>\n{answer}\n</learner_answer>\n{extra}"
-        )
-        return self._parse(prompt, Grade, effort="medium")
-
-    def judge_quiz(self, category: Category, checks: list[tuple[int, object, str]]) -> QuizVerdicts:
-        """checks = [(index, QuizItem, learner_answer)]"""
-        items = "\n\n".join(
-            f"<item index=\"{i}\">\ninstruction: {it.instruction}\nprompt: {it.prompt}\n"
-            f"answer key: {it.answer}\nalso accepted: {', '.join(it.accept) or '-'}\nlearner: {ans}\n</item>"
-            for i, it, ans in checks
-        )
-        return self._parse(QUIZ_JUDGE.format(cat=category, items=items), QuizVerdicts, effort="low")
+    def judge(self, checks: list[tuple[int, str, object, str]]) -> Verdicts:
+        """checks = [(index, category, ExamItem, learner_answer)]"""
+        blocks = []
+        for i, cat, it, ans in checks:
+            lines = [f'<item index="{i}" type="{it.kind}" section="{cat}">', f"instruction: {it.instruction}"]
+            if it.kind == "translate":
+                lines.append(f"German heard: {it.prompt}")
+                lines.append(f"reference translation: {it.answer}")
+            elif it.kind == "choice":
+                lines += [f"task: {it.prompt}", f"options: {' | '.join(it.options)}", f"answer key: {it.answer}"]
+            elif it.kind == "speak":
+                lines += [f"scene: {it.prompt}", f"other person said: {it.heard_de}", f"model reply: {it.answer}"]
+            else:
+                lines += [f"task: {it.prompt}", f"answer key: {it.answer}", f"also accepted: {', '.join(it.accept) or '-'}"]
+            lines += [f"learner: {ans or '(no answer)'}", "</item>"]
+            blocks.append("\n".join(lines))
+        return self._parse(JUDGE.format(items="\n\n".join(blocks)), Verdicts, effort="medium")
