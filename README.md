@@ -8,20 +8,29 @@ German exam (B1–B2).
 - **6 sections × 4 questions = 24:** 🔤 Wortschatz, 🧩 Grammatik, 📖 Lesen, 🎧 Hören (translate what you hear into
   English), ✍ Schreiben (short written replies), 🎤 Sprechen (hear someone, reply out loud).
 - Go through all sections in one run. **There's no grading until the end.** Then you get one overall score.
-  **90 % passes** (22 of 24, so at most 2 mistakes).
+  **90 % passes** (21.6 of 24 points).
+- **Half marks:** typed, written and spoken answers can score ½ point: a small typo, one lost detail in a
+  translation, or a grammar slip in an otherwise good reply. Spoken answers are read generously, because the speech
+  recognition often mishears learners. Multiple choice is right or wrong.
+- Writing and speaking tasks show a green **✔ Full marks:** line that says exactly what is graded.
 - **Failed?** The next try is a **variation**: the same concepts and theme, but new sentences, new options and a
-  different correct answer, so memorizing doesn't help. You get **4 tries**. After that the gate lets you in, and
+  different correct answer, so memorizing doesn't help. You get **2 tries**. After that the gate lets you in, and
   the next startup begins with a variation of the failed test.
 - **Themes** start generic (everyday life). The gate stays on a theme until you've **collected 20 passes** on it
   (they don't have to be in a row), then moves on: friends → shopping → getting around → work → travel →
   health → …
 - **Concepts:** every question is tagged with one word or structure (`schon`, `noch nicht`, `sich erholen`,
   *verb last after weil*, …). A concept keeps coming back until you answer it correctly **4 times in a row**.
-- Multiple choice has **6 options**. The vocabulary section uses common everyday words, mostly in full sentences.
+- Multiple choice has **4 options**. The vocabulary section uses common everyday words, mostly in full sentences.
 - **No umlaut typing:** any answer that would need ä, ö or ü is multiple choice. Where you do type German (written
   replies, the reading short answer), `ae`/`oe`/`ue` or a plain `a`/`o`/`u` count as correct spelling, and `ss` works for `ß`.
-- **Hints (💡)** gloss 3-4 words and add a *Tipp* that points at the rule or meaning behind the answer; on multiple
-  choice with German word options they also translate 2 of the wrong options (−1.5 % each).
+- **Hints (💡)** translate most of the question into English (a gap stays a gap), gloss 2-4 words from the question,
+  and add a *Tipp* that points at the rule or meaning behind the answer. Writing and speaking hints may suggest a
+  few useful words under *Nützlich*. On multiple choice with German word options they also translate 2 of the wrong
+  options (−1.5 % each).
+- **Mark unknown words 🖍:** click any word in a German text (drag over a phrase) to mark it; click again to unmark.
+  Once the day's 2 sessions are done, signing in or unlocking shows a short **word quiz** on the words marked in the
+  last 24 hours (4-option multiple choice, no pass mark, at most 2 quizzes in 24 hours). No marked words, no quiz.
 - **Mistakes** are explained at the end: what went wrong in your answer, and why the correct answer is right.
 - **Difficulty** goes up one notch each time you finish a theme (see `level_ladder` in SETTINGS.md).
 - Multiple-choice answers and exact matches are checked locally. Everything else (other typed answers,
@@ -42,7 +51,8 @@ cd "C:\Users\tsupa\Desktop\Stupid Projects\German-desktop-launch"
 
 Setup does the following:
 1. Stores your Anthropic API key in Windows Credential Manager.
-2. Sets the **emergency passphrase**: press **Ctrl+Shift+F12** on the gate and type it.
+2. Sets the **emergency passphrase**: click **Notfall** at the bottom right of the gate (or press **Ctrl+Shift+F12**;
+   on laptops F12 may need the Fn key too) and type it.
 3. Downloads the Whisper speech model (~500 MB).
 4. Pre-renders the offline listening audio.
 5. Optionally enables the Task Manager lock. This takes one UAC prompt.
@@ -68,15 +78,15 @@ Test it:
 
 **Limits:** No normal app can block Ctrl+Alt+Del. From that screen you can lock, sign out or shut down, and every one of
 those brings you back to the gate. The gate shows at most `sessions_per_day` (2) times in any 24 hours: once two
-sessions have finished (passed, or all 4 tries used), sign-in, unlock and wake don't show it until 24 hours after the older one. An emergency unlock doesn't count as a session.
+sessions have finished (passed, or both tries used), sign-in, unlock and wake don't show it until 24 hours after the older one. An emergency unlock doesn't count as a session.
 
 ## Settings — `data/config.json`
 
 Every setting, with defaults and examples: see **[SETTINGS.md](SETTINGS.md)**.
 
 - `model`: Claude model. Default `claude-sonnet-5-5` ($2/$10 per million input/output tokens). `claude-opus-5-5` is stronger at twice the price; `claude-haiku-5-5` is ~20× cheaper with weaker questions and grading. Each try is 7 calls; token counts are logged to `data/gate.log`, and `tests\claude_test.py` prints the cost per try.
-- `themes` (in order), `pass_percent` (90), `max_tries` (4), `passes_per_theme` (20), `concept_streak` (4).
-- `sessions_per_day` (2), `level_ladder` + `themes_per_level`, `offline_wait_seconds`, `whisper_model` (`small`; `medium` is more accurate but slower), `voices`.
+- `themes` (in order), `pass_percent` (90), `max_tries` (2), `passes_per_theme` (20), `concept_streak` (4).
+- `sessions_per_day` (2), `word_quizzes_per_day` (2), `level_ladder` + `themes_per_level`, `offline_wait_seconds`, `whisper_model` (`small`; `medium` is more accurate but slower), `voices`.
 
 ## Files
 

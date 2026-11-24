@@ -12,14 +12,16 @@ applies the next time the gate starts. Nothing needs reinstalling.
 | Setting | Default | What it does |
 |---|---|---|
 | `pass_percent` | `90` | Final score needed to pass. With 24 questions, 90 means 22 correct (at most 2 mistakes). 85 would allow 3 mistakes. |
-| `hint_penalty` | `1.5` | Percentage points taken off the final score for each 💡 hint you open. A hint glosses 3-4 words and adds a *Tipp* pointing at the rule or meaning that decides the answer. On multiple choice with German word options it also translates 2 of the wrong options. Example: 2 mistakes (91.7%) + 1 hint = 90.2% → pass; + 2 hints = 88.7% → fail. Set to `0` for free hints. |
-| `max_tries` | `4` | Tries per session. After this many failed tries the gate lets you in, and the next session starts with a variation of the failed test. |
+| `hint_penalty` | `1.5` | Percentage points taken off the final score for each 💡 hint you open. A hint translates most of the question into English, glosses 2-4 words from it and adds a *Tipp* pointing at the rule or meaning that decides the answer. On multiple choice with German word options it also translates 2 of the wrong options. Example: 2 mistakes (91.7%) + 1 hint = 90.2% → pass; + 2 hints = 88.7% → fail. Set to `0` for free hints. |
+| `max_tries` | `2` | Tries per session. After this many failed tries the gate lets you in, and the next session starts with a variation of the failed test. |
 
 ## How often the gate appears
 
 | Setting | Default | What it does |
 |---|---|---|
-| `sessions_per_day` | `2` | The most sessions in any 24 hours. A session counts when it ends normally (passed, or all tries used). An emergency unlock doesn't count. After that, sign-in, unlock and wake work as normal until 24 hours after the older session. Running the gate yourself always works. |
+| `sessions_per_day` | `2` | The most sessions in any 24 hours. A session counts when it ends normally (passed, or all tries used). An emergency unlock doesn't count. After that, sign-in, unlock and wake show no exam until 24 hours after the older session (only the word quiz below, if you marked words). Running the gate yourself always works. |
+| `word_quizzes_per_day` | `2` | After the day's sessions are used up, sign-in/unlock/wake shows a short quiz on the words you marked (🖍, click a word in any German text) in the last 24 hours, at most this many times in 24 hours. No pass mark. `0` turns it off. To try it by hand: `.venv\Scripts\pythonw.exe run_gate.pyw --word-quiz` |
+| `word_quiz_max_words` | `12` | The most words in one quiz (the most recently marked). |
 
 ## Learning progression
 
@@ -27,7 +29,7 @@ applies the next time the gate starts. Nothing needs reinstalling.
 |---|---|---|
 | `themes` | 10 themes, everyday life first | The order of topics. Each exam uses the current theme. |
 | `passes_per_theme` | `20` | Passed exams on a theme (added up, not in a row) before moving to the next theme. Offline-bank passes don't count. |
-| `concept_streak` | `4` | How many times in a row you must get a concept right (e.g. `schon`, `sich erholen`, *verb last after weil*) before it stops being repeated. One mistake resets it to 0. |
+| `concept_streak` | `4` | How many times in a row you must get a concept right (e.g. `schon`, `sich erholen`, *verb last after weil*) before it stops being repeated. One mistake resets it to 0; a half mark leaves it where it is. |
 | `level_ladder` | `["B1-B2", "B2", "B2-C1", "C1"]` | The CEFR levels Claude writes at, easiest first. Difficulty goes up each time you finish a theme (20 passes): see below. For a fixed level, use one entry, e.g. `["B1"]`. |
 | `themes_per_level` | `2` | Finished themes per step on the ladder. With `2`: theme 1 is B1-B2, theme 2 upper B1-B2, theme 3 B2, theme 4 upper B2, theme 5 B2-C1, … theme 8 onward upper C1. With `1`, every theme is one full level up. |
 
@@ -62,10 +64,10 @@ These change the exam's shape. Edit them in `german_gate/models.py`:
 | Constant | Value | What it does |
 |---|---|---|
 | `ITEMS_PER_SECTION` | `4` | Questions per section (6 sections, so 24 questions in total). Remember that `pass_percent` then means a different number of mistakes. The offline bank supports up to 6. |
-| `N_OPTIONS` | `6` | Answer options per multiple-choice question. Changing it also means updating the offline bank (`german_gate/bank.json`), which has exactly 6 options per question. |
+| `N_OPTIONS` | `4` | Answer options per multiple-choice question. Changing it also means updating the offline bank (`german_gate/bank.json`), which has exactly 4 options per question. |
 
 ## Turning it off
 
 - **For a while:** in Task Scheduler, disable the two `GermanGate-*` tasks.
 - **For good:** run `.venv\Scripts\python.exe uninstall_gate.py`.
-- **Stuck at the gate:** press Ctrl+Shift+F12 and type your emergency passphrase.
+- **Stuck at the gate:** click **Notfall** at the bottom right (or press Ctrl+Shift+F12; on a laptop maybe Fn+Ctrl+Shift+F12) and type your emergency passphrase.

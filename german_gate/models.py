@@ -12,10 +12,10 @@ from pydantic import BaseModel, Field
 Category = Literal["vocabulary", "grammar", "reading", "listening", "writing", "speaking"]
 CATEGORIES: list[Category] = ["vocabulary", "grammar", "reading", "listening", "writing", "speaking"]
 ITEMS_PER_SECTION = 4
-N_OPTIONS = 6
+N_OPTIONS = 4
 
 # Which item kinds each section uses.
-#   choice    pick one of 6 options (graded locally)
+#   choice    pick one of 4 options (graded locally)
 #   type      type a short answer (exact match locally, otherwise judged by Claude)
 #   translate hear a German sentence (prompt, not shown), write it in English (answer = reference)
 #   write     write 1-3 German sentences for a small task (answer = model answer)
@@ -44,7 +44,7 @@ class ExamItem(BaseModel):
         "(who is talking to the learner)."
     )
     heard_de: str = Field(default="", description="speak only: what the other person says (1-2 sentences, played aloud). Otherwise empty.")
-    options: List[str] = Field(default_factory=list, description="choice only: exactly 6 options, exactly one correct. Otherwise empty.")
+    options: List[str] = Field(default_factory=list, description="choice only: exactly 4 options, exactly one correct. Otherwise empty.")
     answer: str = Field(
         description="choice: the exact correct option text. type: the expected answer. translate: a natural English "
         "translation. write/speak: a short model answer in German."
@@ -54,6 +54,14 @@ class ExamItem(BaseModel):
         description="type: other fully correct answers. write: 1-3 lowercase German words the answer must use "
         "(offline check). Otherwise empty.",
     )
+    criteria_en: str = Field(
+        default="",
+        description="write/speak only (otherwise empty): one or two short English sentences telling the learner "
+        "exactly what a FULL-MARKS answer needs: what to talk about, how many sentences, which word or structure to "
+        "use and how (e.g. 'Full marks: 1-2 sentences about two things you do in the morning. Use nachdem, and put "
+        "its verb at the end of that clause.'). Concrete, so the learner knows what is graded. Do NOT give the "
+        "model answer or a ready-made sentence.",
+    )
     explanation_en: str = Field(
         description="2-3 sentences in English explaining WHY the correct answer is correct in this exact sentence: "
         "the meaning or rule that decides it, pointing at the words in the sentence that make it so (e.g. 'weil "
@@ -62,14 +70,21 @@ class ExamItem(BaseModel):
     )
     hint: str = Field(
         default="",
-        description="Not for 'translate' items (empty there). A STRONG hint that gets the learner most of the way: "
-        "first 3-4 words or short expressions from the German prompt (or heard_de) a learner might not know, with "
-        "their English meaning, like 'Wecker = alarm clock · gewöhnt = got used to · Termin = appointment'; then "
-        "' — Tipp: ' and one English sentence pointing at the solution: the meaning the gap needs, the rule that "
-        "decides it (e.g. 'after weil the verb goes to the end', 'mit always takes the dative'), or which options "
-        "can be ruled out and why. For 'choice' items whose options are single German words or short phrases "
-        "(vocabulary/grammar gaps; not English options, full-sentence options or reading questions), end with "
-        "' — Optionen: ' and English translations of exactly 2 WRONG options, like 'Optionen: trotzdem = "
+        description="Not for 'translate' items (empty there). A STRONG hint in three parts, in this order: "
+        "(1) 'Frage: ' and an English translation of most of the question or task (the German prompt, and for "
+        "speak items also heard_de), keeping any gap as ___ so the translation does not give the answer away, e.g. "
+        "'Frage: Your friend asks: What does your morning look like? Describe your morning in 1-2 sentences and "
+        "use nachdem.'; "
+        "(2) ' — Wörter: ' and 2-4 words or short expressions THAT APPEAR IN THE GERMAN PROMPT (or heard_de) a "
+        "learner might not know, with their English meaning, like 'Wecker = alarm clock · gewöhnt = got used to'. "
+        "Only words the learner can actually see or hear in the question, never words from the model answer. "
+        "For write/speak items you MAY add ' — Nützlich: ' and 2-3 words the learner could use in their own answer "
+        "(e.g. 'Nützlich: aufstehen = to get up · frühstücken = to have breakfast'); "
+        "(3) ' — Tipp: ' and one English sentence pointing at the solution: the meaning the gap needs, the rule "
+        "that decides it (e.g. 'after weil the verb goes to the end', 'mit always takes the dative'), or which "
+        "options can be ruled out and why. For 'choice' items whose options are single German words or short "
+        "phrases (vocabulary/grammar gaps; not English options, full-sentence options or reading questions), end "
+        "with ' — Optionen: ' and English translations of exactly 2 WRONG options, like 'Optionen: trotzdem = "
         "nevertheless · deshalb = therefore'. It must NOT state the answer itself or name or translate the "
         "correct option.",
     )
@@ -81,10 +96,14 @@ class Section(BaseModel):
     items: List[ExamItem] = Field(description="Exactly 4 items")
 
 
+class WordQuiz(BaseModel):
+    items: List[ExamItem] = Field(description="One 'choice' item per marked word, in the order given")
+
+
 class ItemVerdict(BaseModel):
     index: int = Field(description="Item number as given")
-    correct: bool
-    note: str = Field(description="If wrong: one short English sentence on what is wrong. If right: empty string")
+    score: float = Field(description="1 = full marks, 0.5 = half marks (partial credit), 0 = wrong")
+    note: str = Field(description="If not full marks: one or two short English sentences on what is wrong or missing. If full marks: empty string")
     corrected_de: str = Field(default="", description="write/speak/type: corrected German version of the learner's answer if it had errors, else empty")
 
 
@@ -125,6 +144,11 @@ class ItemResult:
     category: str
     item: ExamItem
     answer: str
-    correct: bool
+    correct: bool  # full marks
     note: str = ""
     corrected_de: str = ""
+    score: float | None = None  # 0, 0.5 or 1; None = 1 if correct else 0
+
+    def __post_init__(self):
+        if self.score is None:
+            self.score = 1.0 if self.correct else 0.0

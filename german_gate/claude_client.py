@@ -7,7 +7,7 @@ import logging
 import anthropic
 
 from .config import get_api_key
-from .models import ITEMS_PER_SECTION, N_OPTIONS, Category, Section, Verdicts
+from .models import ITEMS_PER_SECTION, N_OPTIONS, Category, Section, Verdicts, WordQuiz
 
 log = logging.getLogger(__name__)
 
@@ -31,9 +31,13 @@ COMMON = (
     "character-for-character from the options. Every item gets a short reusable 'concept' tag naming the ONE "
     "word, expression or grammar point it tests (e.g. 'schon', 'noch nicht', 'wieder', 'sich erholen', "
     "'Verb am Ende nach weil', 'Adjektivendung Dativ'). Use the tags exactly as written when a concept is given to you. "
-    "Every item except 'translate' gets a strong 'hint': 3-4 glossed words from its German text plus a 'Tipp' "
-    "sentence pointing at the meaning or rule that decides the answer, never stating the answer itself; "
-    "'choice' items with German single-word/short-phrase options also translate 2 WRONG options in the hint. "
+    "Every item except 'translate' gets a strong 'hint' (see the field description): 'Frage:' with an English "
+    "translation of most of the question (gap kept as ___), 'Wörter:' glossing 2-4 words that appear IN THE "
+    "QUESTION (never words that only appear in the model answer; for write/speak, words the learner could use "
+    "go under a separate 'Nützlich:' label), and a 'Tipp' pointing at the meaning or rule that decides the answer, "
+    "never stating the answer itself; 'choice' items with German single-word/short-phrase options also translate "
+    "2 WRONG options in the hint. "
+    "Every 'write' and 'speak' item gets 'criteria_en': exactly what a full-marks answer needs. "
     "UMLAUT RULE: the learner cannot type ä/ö/ü, so a 'type' item's answer must never contain ä, ö or ü. If the "
     "natural answer for a 'type' item would contain one, pick a different sentence or concept for it, or make "
     "that item a 'choice' item instead."
@@ -44,8 +48,8 @@ GEN_INSTRUCTIONS = {
     "(schon, noch, noch nicht, erst, wieder, doch, mal, eben, gerade, sogar, eigentlich, trotzdem, sonst, fast, "
     "endlich, bald), common verbs incl. reflexive/prepositional ones (sich erholen, sich freuen auf, sich kümmern "
     "um, sich gewöhnen an, warten auf), and everyday nouns/adjectives. NOT rare or specialist words. "
-    "Mostly FULL SENTENCES: 3 'choice' items (mostly a German sentence with a gap ___ and 6 German options; at most "
-    "one 'What does this sentence mean?' with 6 English options) and 1 'type' item (a sentence with a gap, the "
+    "Mostly FULL SENTENCES: 3 'choice' items (mostly a German sentence with a gap ___ and 4 German options; at most "
+    "one 'What does this sentence mean?' with 4 English options) and 1 'type' item (a sentence with a gap, the "
     "English meaning of the missing word in the instruction, answer = the word, accept = other correct words; the "
     "word must have no umlaut, otherwise make it a 4th 'choice' item).",
     "grammar": "Section GRAMMAR. Mix 2 'choice' items and 2 'type' items. Points: word order (V2 with inversion, "
@@ -54,9 +58,9 @@ GEN_INSTRUCTIONS = {
     "For word-order 'type' items the prompt is the words separated by ' / ' (normal capitalisation), the answer is "
     "the most natural full sentence and accept lists EVERY other correct order. For ending items the answer is only "
     "the ending (e.g. 'en'). A 'type' item whose answer would contain ä/ö/ü becomes a 'choice' item instead (for "
-    "word order: 6 orderings of the words). Use full, natural sentences.",
+    "word order: 4 orderings of the words). Use full, natural sentences.",
     "reading": "Section READING. Write one realistic text (message, notice, short blog or forum post), 120-180 "
-    "words, in 'text', and 4 questions on it: 3 'choice' (questions and 6 options in German, needing real "
+    "words, in 'text', and 4 questions on it: 3 'choice' (questions and 4 options in German, needing real "
     "understanding: reasons, consequences, paraphrased details) and 1 'type' (short answer; answer holds the key "
     "facts; German or English answers are both fine, so the instruction says 'Answer in English or German'). Use some of the section's target words in the text.",
     "listening": "Section LISTENING. 4 'translate' items: 'prompt' is one natural spoken German sentence (8-16 "
@@ -65,31 +69,43 @@ GEN_INSTRUCTIONS = {
     "e.g. schon vs noch, a subordinate clause, a separable verb). instruction: 'Translate what you hear into English'.",
     "writing": "Section WRITING. 4 'write' items: a tiny task in German the learner answers in 1-3 sentences, e.g. "
     "'Deine Freundin schreibt: „Bist du schon zu Hause?“ Antworte in 1–2 Sätzen und benutze „noch nicht“.' Each "
-    "names the word or structure to use (its concept). answer = a model answer; accept = 1-3 lowercase words the "
-    "answer must contain.",
+    "names the word or structure to use (its concept). The instruction is in English and says what to do, e.g. "
+    "'Answer in 1-2 German sentences using noch nicht'. criteria_en spells out what full marks need. "
+    "answer = a model answer; accept = 1-3 lowercase words the answer must contain.",
     "speaking": "Section SPEAKING. 4 'speak' items: 'prompt' sets a short everyday scene in German, 'heard_de' is "
     "what the other person says to the learner (1-2 sentences, ends with a question or request; played aloud), "
     "the learner replies out loud in 1-2 sentences. instruction says what to use in the reply (the concept, e.g. "
-    "'Answer with “schon” or “noch nicht”' or 'Use the Perfekt'). answer = a model reply.",
+    "'Answer with “schon” or “noch nicht”' or 'Use the Perfekt'). criteria_en spells out what full marks need. "
+    "Keep the reply easy to say in 1-2 short sentences. answer = a model reply.",
 }
 
 JUDGE = """Grade these exam answers. Each item shows its type, the task, the answer key and the learner's answer.
+Give each item a score: 1 (full marks), 0.5 (partial credit) or 0 (wrong). Be fair and a little lenient: reward
+what the learner clearly knows, but do not give full marks for a real mistake in the thing being tested.
 Rules per type:
-- choice: the learner picked a different option than the key. Correct ONLY if their option is also fully correct
-  and natural in this exact context (this happens with particles like schon/erst/noch/doch). If it is wrong, say why.
-- type: correct only if fully correct for that item (an alternative correct word order, synonym or spelling variant
-  counts; ignore capitalisation, a missing full stop and missing commas). Reading short answers may be in German or
-  English and are correct if they contain the key facts. A wrong ending, article, word order or meaning is wrong.
-- translate: the learner heard the German and wrote English. Correct if the meaning is kept: who does what, tense,
-  negation, particles like schon/noch/erst/wieder, and the logic of any clause. Ignore English style and spelling.
-- write: correct if it does the task, uses the required word/structure correctly, and has no grammar mistake a B1
-  learner should avoid (small spelling slips are fine).
-- speak: this is an automatic speech transcript (Whisper): ignore punctuation and capitalisation and treat a single
-  odd word as a possible transcription error. Correct if the reply fits what was said, uses what the instruction
-  asks for, and has no clear grammar mistake.
+- choice: the learner picked a different option than the key. Score 1 ONLY if their option is also fully correct
+  and natural in this exact context (this happens with particles like schon/erst/noch/doch); otherwise 0.
+- type: 1 if correct (an alternative correct word order, synonym or spelling variant counts; ignore capitalisation,
+  punctuation and missing commas). A single small typo (one letter missing, extra, swapped or wrong) in an otherwise
+  correct answer scores 0.5, unless the typo is exactly what is tested (a wrong ending, article or case = 0).
+  Reading short answers may be in German or English: 1 if they contain the key facts, 0.5 if they get part of them.
+  A wrong ending, article, word order or meaning is 0.
+- translate: the learner heard the German and wrote English. 1 if the meaning is kept (who does what, tense,
+  negation, particles like schon/noch/erst/wieder, the logic of any clause). 0.5 if the main meaning is right but one
+  detail is lost or wrong. 0 if the meaning is mostly wrong. Ignore English style and spelling.
+- write: 1 if it does the task, uses the required word/structure correctly and is understandable; small spelling
+  slips and a minor grammar slip that doesn't touch the tested point are fine. 0.5 if it is on task and
+  understandable but has a clear grammar mistake, uses the required word/structure wrongly, or leaves it out.
+  0 only if it is off task, not German, or not understandable.
+- speak: this is an automatic speech transcript (Whisper), which is often inaccurate for learners. Ignore punctuation,
+  capitalisation and spelling, and read it generously: if a word looks odd, assume it is a transcription error for
+  the similar-sounding word that makes sense, and grade what the learner most likely SAID. 1 if the reply fits what
+  was said and uses what the instruction asks for, even with small slips. 0.5 if it fits but has a clear grammar
+  mistake or misses the required word/structure. 0 only if it doesn't answer at all or is unintelligible.
+If an item lists "full marks need", use that as the checklist for write/speak.
 The learner's keyboard has no ä/ö/ü: ae/oe/ue, or a plain a/o/u, in place of an umlaut is NOT a mistake, unless the
 umlaut is exactly what the item tests (schon/schön, hatte/hätte, a plural formed with an umlaut).
-For each wrong answer write a note in English, 1-2 sentences: what exactly is wrong in the learner's answer and why
+For each answer below full marks write a note in English, 1-2 sentences: what exactly is wrong or missing and why
 the correct answer is right here (the meaning or rule that decides it). Address the learner as "you".
 For type/write/speak answers with errors give corrected_de (a corrected version of the learner's own answer);
 otherwise leave it empty.
@@ -194,8 +210,26 @@ class ClaudeTutor:
                 lines += [f"task: {it.prompt}", f"options: {' | '.join(it.options)}", f"answer key: {it.answer}"]
             elif it.kind == "speak":
                 lines += [f"scene: {it.prompt}", f"other person said: {it.heard_de}", f"model reply: {it.answer}"]
+            if it.criteria_en:
+                lines.append(f"full marks need: {it.criteria_en}")
             else:
                 lines += [f"task: {it.prompt}", f"answer key: {it.answer}", f"also accepted: {', '.join(it.accept) or '-'}"]
             lines += [f"learner: {ans or '(no answer)'}", "</item>"]
             blocks.append("\n".join(lines))
         return self._parse(JUDGE.format(items="\n\n".join(blocks)), Verdicts, effort="medium")
+
+    def word_quiz(self, words: list[tuple[str, str]]) -> "WordQuiz":
+        """words = [(word or phrase the learner marked, the sentence it was in)] -> a short multiple-choice quiz."""
+        listing = "\n".join(f"- {w}  (seen in: {ctx})" if ctx else f"- {w}" for w, ctx in words)
+        prompt = (
+            "The learner marked these German words and phrases as unknown during today's exams. Write a SIMPLE "
+            "vocabulary quiz on them: one 'choice' item per word, in the order given. About two thirds: 'prompt' is "
+            "a short, new, easy German sentence using the word (word shown in it as written), instruction 'What does "
+            "the marked word mean here?', options = 4 short English meanings. The rest: 'prompt' is an English "
+            "meaning, instruction 'Pick the German word', options = 4 German words (distractors may be other words "
+            "from the list). concept = the word as marked. answer copied exactly from the options. Distractors "
+            f"must be clearly wrong but plausible. Exactly {N_OPTIONS} options each. explanation_en: one sentence "
+            "with the meaning and a typical use. hint: empty. Use the sense the word had in the sentence it was "
+            "seen in.\n\n" + listing
+        )
+        return self._parse(prompt, WordQuiz, effort="low")

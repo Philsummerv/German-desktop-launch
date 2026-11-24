@@ -46,12 +46,16 @@ DEFAULTS = {
     ],
     "pass_percent": 90,  # overall score needed to pass an exam
     "hint_penalty": 1.5,  # percentage points taken off the final score per hint used
-    "max_tries": 4,  # tries per startup before the gate lets you in anyway
+    "max_tries": 2,  # tries per session before the gate lets you in anyway
     "passes_per_theme": 20,  # passed exams (accumulated, not in a row) before moving to the next theme
     "concept_streak": 4,  # correct answers in a row before a concept stops being repeated
     "whisper_model": "small",
     # At most this many finished sessions in any 24 hours; sign-in/unlock/wake after that don't show the gate.
     "sessions_per_day": 2,
+    # After the day's sessions are used up, sign-in/unlock shows a short quiz on the words you marked (click a word
+    # in any German text to mark it). At most this many word quizzes in 24 hours; 0 turns them off.
+    "word_quizzes_per_day": 2,
+    "word_quiz_max_words": 12,
     "offline_wait_seconds": 60,
     "voices": ["de-DE-KatjaNeural", "de-DE-ConradNeural", "de-DE-AmalaNeural", "de-DE-KillianNeural"],
     "passphrase_salt": "",

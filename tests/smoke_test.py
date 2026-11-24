@@ -14,7 +14,7 @@ tmp = Path(tempfile.mkdtemp())
 progress.DB_PATH = tmp / "progress.db"
 progress.LAST_EXAM_PATH = tmp / "last_exam.json"
 
-for m in (models.Section, models.Verdicts):
+for m in (models.Section, models.Verdicts, models.WordQuiz):
     to_json_output_format(m)
 print("schemas ok")
 
@@ -28,7 +28,7 @@ for cat in models.CATEGORIES:
         assert it.kind in models.SECTION_KINDS[cat], (cat, it.kind)
         assert it.concept.strip(), it.prompt
         if it.kind == "choice":
-            assert len(it.options) == models.N_OPTIONS and it.answer in it.options and len(set(it.options)) == 6, it.prompt
+            assert len(it.options) == models.N_OPTIONS and it.answer in it.options and len(set(it.options)) == models.N_OPTIONS, it.prompt
         if it.kind == "speak":
             assert it.heard_de, it.prompt
     print(f"bank ok: {cat} ({len(items)} items)")
@@ -73,6 +73,32 @@ assert grading.local_check(e1.sections["grammar"].items[0], "") is False
 ch = next(it for _, _, it in e1.items() if it.kind == "choice")
 assert grading.local_check(ch, ch.answer) is True
 assert grading.local_check(ch, "falsch") is None and grading.offline_check(ch, "falsch") is False
+# partial credit: one typo on a longer type-in = half marks offline; not on short endings
+t = models.ExamItem(kind="type", concept="x", instruction="", prompt="", answer="trotzdem", explanation_en="")
+assert grading.offline_score(t, "trotzdem") == 1 and grading.offline_score(t, "trozdem") == 0.5
+assert grading.offline_score(t, "deshalb") == 0
+end = models.ExamItem(kind="type", concept="x", instruction="", prompt="", answer="en", explanation_en="")
+assert grading.offline_score(end, "em") == 0
+assert grading.one_typo("trotzdme", "trotzdem") and not grading.one_typo("abc", "xyz")
+half = [models.ItemResult("writing", w, "x", False, score=0.5)] + [models.ItemResult("vocabulary", ch, "x", True)] * 3
+sh = grading.summarize(half, 90)
+assert sh["correct"] == 3.5 and abs(sh["percent"] - 87.5) < 1e-9 and sh["by_cat"]["writing"] == [0.5, 1]
+
+
+class FakeTutor:
+    def judge(self, checks):
+        return models.Verdicts(verdicts=[models.ItemVerdict(index=i, score=0.5, note="half") for i, *_ in checks])
+
+
+ans = dict(perfect)
+wi = next(i for i, c, _ in e1.items() if c == "writing")
+ans[wi] = "irgendwas"
+ci = choice_idx[0]
+ans[ci] = "falsch"
+rr = {r.item.prompt: r for r in grading.grade_exam(e1, ans, FakeTutor())}
+items_by_i = {i: it for i, _, it in e1.items()}
+assert rr[items_by_i[wi].prompt].score == 0.5 and not rr[items_by_i[wi].prompt].correct
+assert rr[items_by_i[ci].prompt].score == 0, "no half marks on multiple choice"
 print("grading ok")
 
 # --- progress: concept streaks, theme passes, variation planning
@@ -105,6 +131,23 @@ assert progress.sessions_last_24h() == 0
 progress.mark_done()
 progress.mark_done()
 assert progress.sessions_last_24h() == 2
+# half marks leave a concept streak alone, a wrong answer resets it
+key_item = ex.sections["grammar"].items[0]
+for sc in (1.0, 1.0, 0.5):
+    progress.record_exam(ex, [models.ItemResult("grammar", key_item, "x", sc == 1, score=sc)], 0, 1, False, True)
+with progress._conn() as c:
+    assert c.execute("SELECT streak FROM concepts WHERE key=?", (progress.concept_key(key_item.concept),)).fetchone()[0] == 2
+
+# marked words: one row per word per day, unmark removes it, quizzes counted
+progress.mark_word("Wecker,", "Mein Wecker klingelt um sechs.")
+progress.mark_word("wecker", "again")
+progress.mark_word("in Ruhe", "Ich frühstücke in Ruhe.")
+assert progress.marked_words_24h() == [("Wecker", "Mein Wecker klingelt um sechs."), ("in Ruhe", "Ich frühstücke in Ruhe.")]
+progress.unmark_word("IN RUHE")
+assert [w for w, _ in progress.marked_words_24h()] == ["Wecker"]
+assert progress.word_quizzes_last_24h() == 0
+progress.record_word_quiz(3, 4)
+assert progress.word_quizzes_last_24h() == 1
 print("progress ok")
 
 xml = scheduler._xml("wake")

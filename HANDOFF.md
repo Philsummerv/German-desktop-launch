@@ -1,4 +1,4 @@
-# Handoff: German Gate (2026-11-22)
+# Handoff: German Gate (2026-11-23)
 
 ## State
 
@@ -11,13 +11,18 @@
 - **Tests:** all pass: `tests/smoke_test.py` (offline) and `tests/ui_smoke.py <outdir>` (screens).
   - Pass an output folder to `ui_smoke.py`, or it drops PNGs in the project root.
   - `tests/claude_test.py` was run live and works (~$0.09).
-- **What's next:** the user is testing real sessions by hand. No known bugs.
+- **2026-11-23 changes (from the user's first real sessions):** 4 options instead of 6; 2 tries instead of 4;
+  half marks (0.5) on type/translate/write/speak answers, with lenient Whisper reading; a green "✔ Full marks:" line
+  (`criteria_en`) on write/speak items; hints now start with an English translation of the question and gloss only
+  words from the question (the old hint glossed model-answer words like "duschen", which confused the user);
+  click-to-mark unknown words plus a word quiz after the day's sessions; a visible "Notfall" button for the emergency unlock.
+- **What's next:** the user keeps testing real sessions. No known bugs.
 
 ## How it works now
 
 - **The exam:** 6 sections (Wortschatz, Grammatik, Lesen, Hören, Schreiben, Sprechen) × 4 questions = 24.
-  Answered straight through and graded once at the end. 90% passes (max 2 mistakes). Multiple choice has 6 options.
-- **Failed tries:** a failed try gets a *variation*: same concepts, new sentences and options. Max 4 tries, then the user is let in.
+  Answered straight through and graded once at the end. 90% of points passes. Multiple choice has 4 options.
+- **Failed tries:** a failed try gets a *variation*: same concepts, new sentences and options. Max 2 tries, then the user is let in.
   The next session starts with a variation of the failed exam.
 - **Themes:** 10 themes, generic first. Each needs 20 *accumulated* passes. Offline-bank passes don't count.
   - Concepts repeat until answered correctly 4 times in a row.
@@ -29,6 +34,11 @@
 - **Umlauts:** the user's keyboard can't type ä/ö/ü.
   - Type-in answers never require them; generation retries once if they slip through.
   - Grading folds ä→ae etc. and accepts ae/oe/ue or plain vowels.
+- **Half marks:** Claude scores type/translate/write/speak items 1, 0.5 or 0. Multiple choice is 0/1.
+  Offline: one-letter typo on a type answer of 5+ letters = 0.5. In concept streaks, 0.5 leaves the streak unchanged.
+- **Marked words (🖍):** any German text is a clickable `tk.Text` (`GateApp.german`). Words go to the `marked_words`
+  table. After `sessions_per_day`, a non-manual trigger runs `start_word_quiz` if words were marked in 24h and fewer
+  than `word_quizzes_per_day` quizzes ran (`ClaudeTutor.word_quiz`, one call). Test by hand with `--word-quiz`.
 - **Grading:** multiple choice and exact type-ins are checked locally. Everything else goes to one Claude grading call,
   including a non-key multiple-choice pick, because particles like schon/erst can make two options right.
 - **Model:** `claude-sonnet-5-5`. Measured about **$0.08 per try**. Sections are generated in parallel, and the next exam is
@@ -53,6 +63,8 @@
 - Rules above were the user's explicit choices; also in Claude memory (`german-gate-exam-rules`, `german-gate-decisions`).
 - **Standards:** the user wants a high bar (90%, 2 mistakes is "hard but appropriate"). Vocabulary: common everyday words in full sentences,
   not niche nouns.
+- **Emergency unlock:** the user didn't know how to open it. Now there's a "Notfall" button at the bottom right,
+  plus Ctrl+Shift+F12 (a laptop may need Fn).
 - **Passphrase file:** `emergencypassphrase.txt` is the user's note and is git-ignored. The user is fine with it being there.
 
 ## Possible next steps (none requested yet)

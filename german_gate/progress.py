@@ -20,7 +20,9 @@ def _conn() -> sqlite3.Connection:
         CREATE TABLE IF NOT EXISTS concepts (
             key TEXT PRIMARY KEY, concept TEXT, category TEXT, streak INTEGER, seen INTEGER,
             right INTEGER, last_ts REAL, last_wrong_ts REAL);
-        CREATE TABLE IF NOT EXISTS sessions (id INTEGER PRIMARY KEY, ts REAL);"""
+        CREATE TABLE IF NOT EXISTS sessions (id INTEGER PRIMARY KEY, ts REAL);
+        CREATE TABLE IF NOT EXISTS marked_words (id INTEGER PRIMARY KEY, ts REAL, key TEXT, word TEXT, context TEXT);
+        CREATE TABLE IF NOT EXISTS word_quizzes (id INTEGER PRIMARY KEY, ts REAL, correct REAL, total INTEGER);"""
     )
     return c
 
@@ -43,13 +45,15 @@ def record_exam(exam, results, correct: int, total: int, passed: bool, update_co
         for r in results:
             c.execute(
                 "INSERT INTO items (exam_id, ts, category, concept, prompt, answer, correct) VALUES (?,?,?,?,?,?,?)",
-                (exam_id, now, r.category, r.item.concept, r.item.prompt, r.answer, int(r.correct)),
+                (exam_id, now, r.category, r.item.concept, r.item.prompt, r.answer, r.score),
             )
             if not update_concepts or not r.item.concept.strip():
                 continue
             key = concept_key(r.item.concept)
             row = c.execute("SELECT streak FROM concepts WHERE key=?", (key,)).fetchone()
-            streak = ((row[0] if row else 0) + 1) if r.correct else 0
+            old = row[0] if row else 0
+            # full marks extend the streak, half marks leave it where it is, a wrong answer resets it
+            streak = old + 1 if r.correct else (old if r.score > 0 else 0)
             c.execute(
                 """INSERT INTO concepts (key, concept, category, streak, seen, right, last_ts, last_wrong_ts)
                    VALUES (?,?,?,?,1,?,?,?)
@@ -155,3 +159,43 @@ def mark_done() -> None:
 def sessions_last_24h() -> int:
     with _conn() as c:
         return c.execute("SELECT COUNT(*) FROM sessions WHERE ts > ?", (time.time() - 86400,)).fetchone()[0]
+
+
+DAY = 86400
+
+
+def word_key(word: str) -> str:
+    return " ".join(word.casefold().strip(" .,!?;:\"„“”'’()–-").split())
+
+
+def mark_word(word: str, context: str = "") -> None:
+    """The learner marked a word as unknown. One row per word per 24 hours."""
+    key = word_key(word)
+    if not key:
+        return
+    with _conn() as c:
+        if c.execute("SELECT 1 FROM marked_words WHERE key=? AND ts>?", (key, time.time() - DAY)).fetchone():
+            return
+        c.execute("INSERT INTO marked_words (ts, key, word, context) VALUES (?,?,?,?)",
+                  (time.time(), key, word.strip(" .,!?;:\"„“”'’()"), context[:300]))
+
+
+def unmark_word(word: str) -> None:
+    with _conn() as c:
+        c.execute("DELETE FROM marked_words WHERE key=? AND ts>?", (word_key(word), time.time() - DAY))
+
+
+def marked_words_24h() -> list[tuple[str, str]]:
+    """[(word, context sentence)] marked in the last 24 hours, oldest first."""
+    with _conn() as c:
+        return c.execute("SELECT word, context FROM marked_words WHERE ts>? ORDER BY ts", (time.time() - DAY,)).fetchall()
+
+
+def record_word_quiz(correct: float, total: int) -> None:
+    with _conn() as c:
+        c.execute("INSERT INTO word_quizzes (ts, correct, total) VALUES (?,?,?)", (time.time(), correct, total))
+
+
+def word_quizzes_last_24h() -> int:
+    with _conn() as c:
+        return c.execute("SELECT COUNT(*) FROM word_quizzes WHERE ts > ?", (time.time() - DAY,)).fetchone()[0]

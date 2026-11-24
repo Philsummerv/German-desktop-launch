@@ -22,6 +22,7 @@ errors = []
 lockdown.set_dpi_aware()
 cfg = load_config()
 app = ui.GateApp(cfg, dev=True)
+app.root.attributes("-topmost", True)  # screenshots grab the screen, so keep the window in front
 app.root.report_callback_exception = lambda *a: errors.append(a)
 
 
@@ -76,7 +77,7 @@ run_attempt(exam, n_wrong=5)
 shot("7_result_fail_retry")
 assert "Versuch 2" in " ".join(w.cget("text") for w in app.body.winfo_children() if isinstance(w, ui.tk.Button))
 
-e4 = bank.sample_exam(cfg["themes"][0], 4, exam)
+e4 = bank.sample_exam(cfg["themes"][0], cfg["max_tries"], exam)
 run_attempt(e4, n_wrong=5)
 shot("8_result_fail_last")
 
@@ -94,6 +95,29 @@ used = set(app.hints_used)
 run_attempt(e_ok, n_wrong=2, hints=used)
 assert any("Hinweis" in w.cget("text") for w in app.body.winfo_children() if isinstance(w, ui.tk.Label)), "penalty line missing"
 shot("9_result_pass")
+
+# word marking: clicking a word in a German text marks it and highlights it everywhere
+app.use_exam(e_ok)
+pump(0.5)
+gt = next(t for t in app._gtexts if t.winfo_exists())
+first = gt.german_text.split()[0].strip(".,!?")
+x, y, _, _ = gt.bbox("1.1")
+gt.event_generate("<ButtonRelease-1>", x=x, y=y)
+pump(0.2)
+assert progress.word_key(first) in app.marked, (first, app.marked)
+assert gt.tag_ranges("marked"), "marked word not highlighted"
+shot("1c_marked_word")
+
+# word quiz screen (items from the bank, no Claude)
+quiz_items = [it for _, _, it in e_ok.items() if it.kind == "choice"][:4]
+app.quiz_mode = True
+app.render_word_quiz(quiz_items)
+pump(0.5)
+shot("11_word_quiz")
+app.show_word_quiz_result(quiz_items, [quiz_items[0].answer] + [it.options[-1] if it.options[-1] != it.answer else it.options[0] for it in quiz_items[1:]])
+pump(0.5)
+shot("12_word_quiz_result")
+assert progress.word_quizzes_last_24h() == 1
 
 app.show_emergency()
 shot("10_emergency")

@@ -1,8 +1,11 @@
 """Fullscreen tkinter gate.
 
-One exam = 6 sections x 6 items, answered straight through with no grading in between. At the end everything
-is graded at once; 90% passes. A failed try is followed by a varied version, up to max_tries, then the gate
-lets you in and the next startup begins with a variation of the failed exam.
+One exam = 6 sections x 4 items, answered straight through with no grading in between. At the end everything
+is graded at once (half marks possible on typed, written and spoken answers); 90% passes. A failed try is followed
+by a varied version, up to max_tries, then the gate lets you in and the next startup begins with a variation.
+
+Any German text can be clicked word by word to mark unknown words; once the day's sessions are used up, sign-in
+shows a short quiz on them instead (start_word_quiz).
 """
 from __future__ import annotations
 
@@ -10,11 +13,13 @@ import logging
 import os
 import queue
 import random
+import re
 import subprocess
 import sys
 import threading
 import time
 import tkinter as tk
+import tkinter.font as tkfont
 from concurrent.futures import Future
 
 from . import audio, exams, grading, progress
@@ -32,6 +37,8 @@ ACCENT = "#f2c14e"
 GOOD = "#4fbf85"
 BAD = "#e06060"
 FONT = "Segoe UI"
+MARK_BG = "#5a4a12"  # highlight behind words marked as unknown
+MARK_FG = "#ffe08a"
 
 LABELS = {
     "vocabulary": "Wortschatz", "grammar": "Grammatik", "reading": "Lesen",
@@ -55,6 +62,13 @@ class GateApp:
         self.speech: dict[int, Future] = {}  # item index -> transcript future
         self.hints_used: set[int] = set()
         self.speaking_skipped = False
+        self.quiz_mode = False
+        self._gtexts: list[tk.Text] = []  # clickable German texts on screen, for re-highlighting
+        try:
+            self.marked = {progress.word_key(w) for w, _ in progress.marked_words_24h()}
+        except Exception:
+            log.exception("Loading marked words failed")
+            self.marked = set()
         self.transcriber = None
         self.blocker = None
         self.started = time.time()
@@ -181,15 +195,23 @@ class GateApp:
         self.canvas.create_window(0, 0, window=self.body, anchor="nw")
         self.body.bind("<Configure>", self._fit_body)
         self.root.bind_all("<MouseWheel>", self._wheel)
+        foot = tk.Frame(self.card, bg=CARD)
+        foot.pack(fill="x", pady=(10, 0))
+        self.mark_lbl = tk.Label(foot, text="", font=(FONT, 10), fg=MUTED, bg=CARD)
+        self.mark_lbl.pack(side="left")
+        tk.Button(foot, text="Notfall (Strg+Umschalt+F12)", command=self.show_emergency, font=(FONT, 9),
+                  bg=CARD, fg="#6b7480", activebackground=FIELD, activeforeground=MUTED, relief="flat", bd=0,
+                  cursor="hand2").pack(side="right")
+        self._update_mark_lbl()
         self.render_chips()
 
     def _fit_body(self, _=None):
         win_h = self.root.winfo_height()
-        max_h = (win_h if self.dev and win_h > 300 else self.screen_h) - (280 if self.dev else 260)
+        max_h = (win_h if self.dev and win_h > 300 else self.screen_h) - (320 if self.dev else 300)
         self.canvas.configure(height=max(200, min(self.body.winfo_reqheight(), max_h)), scrollregion=self.canvas.bbox("all"))
 
     def _wheel(self, e):
-        if not isinstance(e.widget, tk.Text):
+        if not getattr(e.widget, "own_scroll", False):
             self.canvas.yview_scroll(int(-e.delta / 120) * 3, "units")
 
     def render_chips(self, active: int | None = None):
@@ -222,6 +244,97 @@ class GateApp:
         lbl.pack(fill="x", pady=pady)
         return lbl
 
+    # ---------------------------------------------------------------- clickable German text (word marking)
+    def german(self, text: str, parent=None, size=12, fg=TEXT, prefix: str = "", pady=(0, 8), width=870):
+        """Read-only German text. Click a word (or drag over a phrase) to mark it as unknown; click again to unmark."""
+        parent = parent or self.body
+        bg = parent.cget("bg")
+        holder = tk.Frame(parent, bg=bg, width=width, height=size * 2)
+        holder.pack(anchor="w", fill="x", pady=pady)
+        holder.pack_propagate(False)
+        font = (FONT, size)
+        t = tk.Text(holder, wrap="word", font=font, bg=bg, fg=fg, relief="flat", bd=0, highlightthickness=0, padx=0,
+                    pady=0, height=1, width=1, cursor="arrow", selectbackground="#3a4a60", exportselection=False,
+                    inactiveselectbackground="#3a4a60")
+        t.pack(fill="both", expand=True)
+        if prefix:
+            t.insert("end", prefix, ("prefix",))
+        t.insert("end", text)
+        t.tag_configure("prefix", foreground=MUTED)
+        t.tag_configure("marked", background=MARK_BG, foreground=MARK_FG)
+        t.configure(state="disabled")
+        t.german_text = text
+        line_px = tkfont.Font(font=font).metrics("linespace")
+
+        def fit(_e=None):
+            try:
+                n = t.count("1.0", "end", "displaylines")
+            except tk.TclError:
+                return
+            n = n[0] if isinstance(n, tuple) else (n or 1)
+            holder.configure(height=max(1, n) * line_px + 4)
+
+        def release(e):
+            if t.tag_ranges("sel"):
+                phrase = t.get("sel.first", "sel.last")
+                t.tag_remove("sel", "1.0", "end")
+                if phrase.strip() and len(phrase.split()) <= 5:
+                    self.toggle_mark(phrase, text)
+                return
+            idx = t.index(f"@{e.x},{e.y}")
+            if "prefix" in t.tag_names(idx):
+                return
+            word = t.get(f"{idx} wordstart", f"{idx} wordend")
+            if any(ch.isalpha() for ch in word):
+                self.toggle_mark(word, text)
+
+        t.bind("<ButtonRelease-1>", release)
+        t.bind("<Double-Button-1>", lambda e: "break")
+        t.bind("<Configure>", fit)
+        self.root.after_idle(fit)
+        self._gtexts.append(t)
+        self._highlight(t)
+        return t
+
+    def toggle_mark(self, word: str, context: str):
+        key = progress.word_key(word)
+        if not key:
+            return
+        sentence = next((x for x in re.split(r"(?<=[.!?])\s+", context) if key in x.casefold()), context)
+        try:
+            if key in self.marked:
+                progress.unmark_word(word)
+                self.marked.discard(key)
+            else:
+                progress.mark_word(word, sentence.strip())
+                self.marked.add(key)
+        except Exception:
+            log.exception("Saving a marked word failed")
+        self._gtexts = [t for t in self._gtexts if t.winfo_exists()]
+        for t in self._gtexts:
+            self._highlight(t)
+        self._update_mark_lbl()
+
+    def _highlight(self, t: tk.Text):
+        t.tag_remove("marked", "1.0", "end")
+        for key in self.marked:
+            pat = r"\m" + "".join(ch if ch.isalnum() else ("\\s+" if ch == " " else "\\" + ch) for ch in key) + r"\M"
+            start = "1.0"
+            while True:
+                cnt = tk.IntVar()
+                pos = t.search(pat, start, stopindex="end", regexp=True, nocase=True, count=cnt)
+                if not pos or not cnt.get():
+                    break
+                end = f"{pos}+{cnt.get()}c"
+                if "prefix" not in t.tag_names(pos):
+                    t.tag_add("marked", pos, end)
+                start = end
+
+    def _update_mark_lbl(self):
+        n = len(self.marked)
+        self.mark_lbl.configure(
+            text="🖍 Unbekanntes Wort anklicken = markieren" + (f"  ·  {n} markiert" if n else ""))
+
     def textbox(self, height, readonly_text=None, parent=None):
         t = tk.Text(
             parent or self.body, height=height, width=80, wrap="word", font=(FONT, 12), bg=FIELD, fg=TEXT,
@@ -229,6 +342,7 @@ class GateApp:
             highlightbackground="#2c3542", highlightcolor=ACCENT,
         )
         t.pack(fill="x", pady=(0, 6))
+        t.own_scroll = True  # the mouse wheel scrolls inside it, not the page
         if readonly_text is not None:
             t.insert("1.0", readonly_text)
             t.configure(state="disabled")
@@ -342,7 +456,7 @@ class GateApp:
         self.h2(f"{ICONS[cat]} {LABELS[cat]}  ·  {sec.title}")
         self.p(f"Abschnitt {self.sec_index + 1} von {len(CATEGORIES)}. Die Bewertung kommt erst am Ende.", fg=MUTED, size=10)
         if cat == "reading" and sec.text:
-            self.textbox(min(14, 3 + len(sec.text) // 85), readonly_text=sec.text)
+            self.german(sec.text, pady=(0, 6))
         if cat == "speaking":
             self._prepare_speaking()
         getters = []
@@ -384,7 +498,7 @@ class GateApp:
         def show():
             self.hints_used.add(idx)
             btn.configure(state="disabled", text="💡 Hinweis")
-            hint_lbl.configure(text="💡 " + item.hint)
+            hint_lbl.configure(text="💡 " + item.hint.replace(" — ", "\n"))
             hint_lbl.pack(fill="x", after=r)
 
         btn = tk.Button(r, text=f"💡 Hinweis (−{pen:g} %)", command=show, font=(FONT, 9), bg=FIELD, fg=MUTED,
@@ -396,7 +510,7 @@ class GateApp:
 
     # --- item widgets: each returns a getter -> answer text, "" if unanswered, None if skipped
     def _item_choice(self, box, item: ExamItem, idx: int):
-        self.p(item.prompt, size=13, parent=box, pady=(0, 4))
+        self.german(item.prompt, size=13, parent=box, pady=(0, 4))
         var = tk.StringVar(value="")
         opts = list(item.options)
         random.shuffle(opts)
@@ -406,18 +520,28 @@ class GateApp:
             tk.Radiobutton(
                 grid, text=o, value=o, variable=var, font=(FONT, 12), fg=TEXT, bg=CARD, selectcolor=FIELD,
                 activebackground=CARD, activeforeground=ACCENT, highlightthickness=0, cursor="hand2", anchor="w",
-                wraplength=270, justify="left",
-            ).grid(row=n // 3, column=n % 3, sticky="w", padx=(0, 18), pady=1)
+                wraplength=420, justify="left",
+            ).grid(row=n // 2, column=n % 2, sticky="w", padx=(0, 24), pady=1)
         return lambda: var.get().strip()
 
     def _item_type(self, box, item: ExamItem, idx: int):
-        self.p(item.prompt, size=13, parent=box, pady=(0, 4))
+        self.german(item.prompt, size=13, parent=box, pady=(0, 4))
         e = self.entry(box, width=70)
         e.pack(anchor="w")
         return lambda: e.get().strip()
 
+    def _criteria(self, box, item: ExamItem):
+        """What a full-marks answer needs (write/speak)."""
+        text = item.criteria_en.strip()
+        if not text and item.accept:
+            text = "Full marks: answer the task in 1-2 correct German sentences and use " + ", ".join(
+                f"„{w}“" for w in item.accept) + "."
+        if text:
+            self.p("✔ " + text, fg=GOOD, size=11, parent=box, pady=(0, 4))
+
     def _item_write(self, box, item: ExamItem, idx: int):
-        self.p(item.prompt, size=13, parent=box, pady=(0, 4))
+        self.german(item.prompt, size=13, parent=box, pady=(0, 2))
+        self._criteria(box, item)
         t = self.textbox(3, parent=box)
         return lambda: t.get("1.0", "end").strip()
 
@@ -469,7 +593,7 @@ class GateApp:
         def reveal(_e=None):  # only if audio is broken: show the sentence instead
             if not shown["done"]:
                 shown["done"] = True
-                self.p("(Audio geht nicht – hier der Satz:) " + item.prompt, fg=ACCENT, size=11, parent=box, pady=(0, 2))
+                self.german(item.prompt, fg=ACCENT, size=11, parent=box, pady=(0, 2), prefix="(Audio geht nicht – hier der Satz:) ")
 
         self._player(r, item.prompt, "▶ Anhören", reveal)
         e = self.entry(box, width=80)
@@ -488,7 +612,8 @@ class GateApp:
             self.speaking_skipped = True
 
     def _item_speak(self, box, item: ExamItem, idx: int):
-        self.p(item.prompt, size=12, parent=box, pady=(0, 2))
+        self.german(item.prompt, size=12, parent=box, pady=(0, 2))
+        self._criteria(box, item)
         r = self.row(box)
         heard = tk.Frame(box, bg=CARD)
         heard.pack(fill="x")
@@ -496,7 +621,7 @@ class GateApp:
 
         def reveal(_e=None):
             if shown["lbl"] is None:
-                shown["lbl"] = self.p("„" + item.heard_de + "“", fg=ACCENT, size=12, parent=heard, pady=(0, 2))
+                shown["lbl"] = self.german(item.heard_de, fg=ACCENT, size=12, parent=heard, pady=(0, 2))
 
         if item.heard_de:
             self._player(r, item.heard_de, "▶ Anhören", reveal)
@@ -598,7 +723,7 @@ class GateApp:
             self.next_pending = self.builder.start(exam.theme, exam.attempt + 1, exam, s["missed"])
         self._update_info()
         self.clear()
-        head = f"{s['correct']} von {s['total']} richtig  ·  {s['percent']:.1f}%"
+        head = f"{s['correct']:g} von {s['total']} Punkten  ·  {s['percent']:.1f}%"
         if s["passed"]:
             self.h2("✓ Bestanden!  " + head, fg=GOOD)
         else:
@@ -612,23 +737,28 @@ class GateApp:
         for c in CATEGORIES:
             ok, n = s["by_cat"][c]
             if n:
-                tk.Label(r, text=f"{ICONS[c]} {ok}/{n}", font=(FONT, 11, "bold"), bg=FIELD,
+                tk.Label(r, text=f"{ICONS[c]} {ok:g}/{n}", font=(FONT, 11, "bold"), bg=FIELD,
                          fg=GOOD if ok == n else (ACCENT if ok >= n - 1 else BAD), padx=10, pady=4).pack(side="left", padx=(0, 6))
         if self.speaking_skipped:
             self.p("Sprechen wurde nicht gewertet.", fg=MUTED, size=10)
 
         wrong = [r for r in results if not r.correct]
         if wrong:
-            self.p("Fehler:", bold=True, pady=(12, 4))
+            self.p("Fehler und halbe Punkte (Wörter anklicken zum Markieren):", bold=True, pady=(12, 4))
         for res in wrong:
             f = tk.Frame(self.body, bg=FIELD, padx=12, pady=8)
             f.pack(fill="x", pady=(0, 6))
             it = res.item
             ask = it.heard_de if it.kind == "speak" else it.prompt
-            self.p(f"{ICONS[res.category]} {ask}", parent=f, size=11, pady=(0, 2))
-            self.p(f"Du: {res.answer or '(leer)'}", fg=BAD, parent=f, size=11, pady=(0, 2))
+            if res.score:
+                self.p(f"½ Punkt", fg=ACCENT, parent=f, size=10, pady=(0, 0), bold=True)
+            self.german(ask, parent=f, size=11, pady=(0, 2), prefix=f"{ICONS[res.category]} ", width=850)
+            self.p(f"Du: {res.answer or '(leer)'}", fg=ACCENT if res.score else BAD, parent=f, size=11, pady=(0, 2))
             right = res.corrected_de or it.answer
-            self.p(f"Richtig: {right}", fg=GOOD, parent=f, size=11, pady=(0, 2))
+            if it.kind == "translate":
+                self.p(f"Richtig: {right}", fg=GOOD, parent=f, size=11, pady=(0, 2))
+            else:
+                self.german(right, fg=GOOD, parent=f, size=11, pady=(0, 2), prefix="Richtig: ", width=850)
             if res.note and res.note != "(offline check)":
                 self.p(f"What went wrong: {res.note}", fg=TEXT, parent=f, size=11, pady=(4, 2))
             if it.explanation_en:
@@ -647,9 +777,97 @@ class GateApp:
             self.p(f"Nächster Versuch: dieselben Themen und Konzepte, aber neue Sätze und Antworten.", fg=MUTED, pady=(10, 6))
             self.button(f"Versuch {exam.attempt + 1} von {max_tries} →", lambda: self.begin_attempt(self.next_pending))
         else:
-            self.p(f"{max_tries} Versuche sind für heute genug. Beim nächsten Start kommt eine Variation dieses Tests.",
+            self.p(f"{max_tries} Versuche sind genug für diese Sitzung. Beim nächsten Start kommt eine Variation dieses Tests.",
                    fg=ACCENT, pady=(10, 6))
             self.button("Zum Desktop", lambda: self.quit(completed=True))
+
+    # ---------------------------------------------------------------- word quiz (after the day's sessions)
+    def start_word_quiz(self, tutor_factory, words: list[tuple[str, str]], quiz_no: int, quiz_max: int):
+        """A short multiple-choice quiz on the words marked in the last 24 hours. No pass mark, no retries."""
+        self.quiz_mode = True
+        for w in self.chips.winfo_children():
+            w.destroy()
+        self.info_lbl.configure(text=f"Wörter-Quiz {quiz_no} von {quiz_max} heute  ·  {len(words)} markierte Wörter")
+        self.clear()
+        self.h2("🖍 Deine markierten Wörter")
+        status = self.p("Quiz wird erstellt …", fg=MUTED)
+
+        def build():
+            deadline = time.time() + min(30, self.cfg.get("offline_wait_seconds", 60))
+            while True:
+                try:
+                    tutor = tutor_factory()
+                    tutor.ping()
+                    break
+                except Exception:
+                    if time.time() > deadline:
+                        return None
+                    time.sleep(3)
+            return tutor.word_quiz(words)
+
+        def built(quiz):
+            if quiz is None or not quiz.items:
+                status.configure(text="Offline – das Wörter-Quiz fällt diesmal aus.", fg=BAD)
+                self.button("Zum Desktop", lambda: self.quit())
+                return
+            self.mode_lbl.configure(text="online · Claude")
+            self.render_word_quiz(quiz.items)
+
+        def failed(e):
+            status.configure(text=f"Das Wörter-Quiz ging nicht ({type(e).__name__}).", fg=BAD)
+            self.button("Zum Desktop", lambda: self.quit())
+
+        self.bg(build, built, failed)
+
+    def render_word_quiz(self, items: list[ExamItem]):
+        items = [it for it in items if it.kind == "choice" and it.answer in it.options]
+        self.clear()
+        self.h2("🖍 Wörter-Quiz")
+        self.p("Wörter, die du heute markiert hast. Kein Bestehen nötig – einfach üben.", fg=MUTED, size=10)
+        getters = []
+        for k, it in enumerate(items):
+            box = tk.Frame(self.body, bg=CARD)
+            box.pack(fill="x", pady=(10, 2))
+            tk.Label(box, text=f"{k + 1}. {it.instruction}", font=(FONT, 10), fg=MUTED, bg=CARD, anchor="w").pack(fill="x")
+            getters.append(self._item_choice(box, it, k))
+        r = self.row()
+        msg = tk.Label(r, text="", font=(FONT, 11), fg=BAD, bg=CARD)
+
+        def done():
+            vals = [g() for g in getters]
+            missing = [k + 1 for k, v in enumerate(vals) if not v]
+            if missing:
+                msg.configure(text="Noch offen: " + ", ".join(map(str, missing)))
+                return
+            self.show_word_quiz_result(items, vals)
+
+        self.button("Fertig ✓", done, parent=r, side="left")
+        msg.pack(side="left", padx=8)
+        self.root.after(80, self._fit_body)
+
+    def show_word_quiz_result(self, items: list[ExamItem], answers: list[str]):
+        right = [grading.normalize(a) == grading.normalize(it.answer) for it, a in zip(items, answers)]
+        try:
+            progress.record_word_quiz(sum(right), len(items))
+        except Exception:
+            log.exception("Saving the word quiz failed")
+        self.clear()
+        n = sum(right)
+        self.h2(f"{'✓' if n == len(items) else '🖍'} {n} von {len(items)} richtig", fg=GOOD if n == len(items) else ACCENT)
+        for it, a, ok in zip(items, answers, right):
+            if ok:
+                continue
+            f = tk.Frame(self.body, bg=FIELD, padx=12, pady=8)
+            f.pack(fill="x", pady=(0, 6))
+            self.german(it.prompt, parent=f, size=11, pady=(0, 2), width=850)
+            self.p(f"Du: {a}", fg=BAD, parent=f, size=11, pady=(0, 2))
+            self.p(f"Richtig: {it.answer}", fg=GOOD, parent=f, size=11, pady=(0, 2))
+            if it.explanation_en:
+                self.p(it.explanation_en, fg=MUTED, parent=f, size=11, pady=(0, 0))
+        if n == len(items):
+            self.p("Alles richtig. 🎉", fg=GOOD)
+        self.button("Zum Desktop", lambda: self.quit(), parent=self.body)
+        self.root.after(80, self._fit_body)
 
     # ---------------------------------------------------------------- emergency unlock
     def show_emergency(self):

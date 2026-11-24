@@ -61,6 +61,33 @@ def _content_words(s: str) -> set[str]:
     return {w.rstrip("s") for w in re.findall(r"[a-z']+", s.lower()) if w not in EN_STOP and len(w) > 1}
 
 
+def one_typo(a: str, b: str) -> bool:
+    """True if a and b differ by exactly one letter added, dropped, changed or swapped with its neighbour."""
+    if a == b or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        diff = [i for i in range(len(a)) if a[i] != b[i]]
+        return len(diff) == 1 or (len(diff) == 2 and diff[1] == diff[0] + 1 and a[diff[0]] == b[diff[1]] and a[diff[1]] == b[diff[0]])
+    short, long_ = sorted((a, b), key=len)
+    return any(long_[:i] + long_[i + 1:] == short for i in range(len(long_)))
+
+
+def offline_score(item: ExamItem, answer: str) -> float:
+    """Rough 0 / 0.5 / 1 score without Claude."""
+    if local_check(item, answer) or offline_check(item, answer):
+        return 1.0
+    if item.kind == "type":
+        # half marks for one small typo, but not on short answers like endings ('en' vs 'em'), where it IS the mistake
+        a = normalize(answer)
+        if any(len(k) >= 5 and one_typo(a, k) for k in (normalize(x) for x in [item.answer, *item.accept])):
+            return 0.5
+    if item.kind in ("write", "speak"):
+        words = re.findall(r"\w+", answer)
+        if len(words) >= 3 and german_ratio(answer) >= 0.1:
+            return 0.5  # German and on the way, but the required words weren't found
+    return 0.0
+
+
 def offline_check(item: ExamItem, answer: str) -> bool:
     words = re.findall(r"\w+", answer.casefold().translate(UMLAUT_FOLD))
     if item.kind == "translate":
@@ -93,24 +120,28 @@ def grade_exam(exam: Exam, answers: dict[int, str | None], tutor=None) -> list[I
             for v in tutor.judge(unsure).verdicts:
                 match = next((u for u in unsure if u[0] == v.index), None)
                 if match and v.index not in results:
-                    results[v.index] = ItemResult(match[1], match[2], match[3], v.correct, v.note, v.corrected_de)
+                    score = min((0.0, 0.5, 1.0), key=lambda x: abs(x - v.score))
+                    if match[2].kind == "choice":
+                        score = 1.0 if score == 1.0 else 0.0  # no half marks for picking an option
+                    results[v.index] = ItemResult(match[1], match[2], match[3], score == 1.0, v.note, v.corrected_de, score)
         except Exception:
             log.exception("Claude judging failed; using offline checks")
     for i, cat, item, ans in unsure:
         if i not in results:
-            results[i] = ItemResult(cat, item, ans, offline_check(item, ans), "(offline check)")
+            sc = offline_score(item, ans)
+            results[i] = ItemResult(cat, item, ans, sc == 1.0, "(offline check)", score=sc)
     return [results[i] for i in sorted(results)]
 
 
 def summarize(results: list[ItemResult], pass_percent: float, hints_used: int = 0, hint_penalty: float = 0.0) -> dict:
-    correct = sum(r.correct for r in results)
+    correct = sum(r.score for r in results)  # points: half marks count 0.5
     total = len(results)
     raw = 100 * correct / total if total else 0.0
     penalty = hints_used * hint_penalty
     percent = max(0.0, raw - penalty)
     by_cat = {c: [0, 0] for c in CATEGORIES}
     for r in results:
-        by_cat[r.category][0] += r.correct
+        by_cat[r.category][0] += r.score
         by_cat[r.category][1] += 1
     return {
         "correct": correct, "total": total, "percent": percent, "raw_percent": raw, "hints": hints_used,

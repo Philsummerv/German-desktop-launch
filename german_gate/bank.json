@@ -11,10 +11,8 @@
    "options": [
     "schon",
     "noch",
-    "erst",
     "kaum",
-    "nie",
-    "bald"
+    "nie"
    ],
    "answer": "schon",
    "accept": [],
@@ -31,9 +29,7 @@
     "nicht mehr",
     "noch nicht",
     "auch nicht",
-    "nie mehr",
-    "kaum",
-    "nicht bald"
+    "nie mehr"
    ],
    "answer": "noch nicht",
    "accept": [],
@@ -50,8 +46,6 @@
     "schon",
     "sogar",
     "erst",
-    "eben",
-    "fast",
     "oft"
    ],
    "answer": "erst",
@@ -68,10 +62,8 @@
    "options": [
     "bald",
     "endlich",
-    "eigentlich",
     "wieder",
-    "fast",
-    "sogar"
+    "fast"
    ],
    "answer": "wieder",
    "accept": [],
@@ -86,9 +78,7 @@
    "heard_de": "",
    "options": [
     "mal",
-    "eben",
     "bald",
-    "kaum",
     "doch",
     "nie"
    ],
@@ -107,8 +97,6 @@
     "deshalb",
     "sonst",
     "damit",
-    "weil",
-    "obwohl",
     "trotzdem"
    ],
    "answer": "trotzdem",
@@ -126,9 +114,7 @@
     "sonst",
     "trotzdem",
     "deshalb",
-    "damit",
-    "obwohl",
-    "wenn"
+    "damit"
    ],
    "answer": "sonst",
    "accept": [],
@@ -145,8 +131,6 @@
     "fast",
     "endlich",
     "sogar",
-    "trotzdem",
-    "sonst",
     "nie"
    ],
    "answer": "endlich",
@@ -164,8 +148,6 @@
     "freue",
     "kümmere",
     "erhole",
-    "gewöhne",
-    "verabrede",
     "beeile"
    ],
    "answer": "erhole",
@@ -182,9 +164,7 @@
    "options": [
     "über",
     "an",
-    "um",
     "auf",
-    "für",
     "mit"
    ],
    "answer": "auf",
@@ -201,8 +181,6 @@
    "options": [
     "auf",
     "an",
-    "für",
-    "über",
     "um",
     "mit"
    ],
@@ -220,9 +198,7 @@
    "options": [
     "auf",
     "in",
-    "um",
     "bei",
-    "mit",
     "an"
    ],
    "answer": "an",
@@ -240,9 +216,7 @@
     "auf",
     "für",
     "an",
-    "nach",
-    "über",
-    "zu"
+    "nach"
    ],
    "answer": "auf",
    "accept": [],
@@ -259,9 +233,7 @@
     "I forgot about Tom on Saturday.",
     "I arranged to meet Tom on Saturday.",
     "I apologized to Tom on Saturday.",
-    "I got angry at Tom on Saturday.",
-    "I booked a table for Tom on Saturday.",
-    "I ran into Tom on Saturday."
+    "I got angry at Tom on Saturday."
    ],
    "answer": "I arranged to meet Tom on Saturday.",
    "accept": [],
@@ -278,9 +250,7 @@
     "I arrived a long time ago.",
     "I am just about to leave.",
     "I have only just arrived.",
-    "I almost didn't arrive.",
-    "I will arrive soon.",
-    "I never arrive on time."
+    "I almost didn't arrive."
    ],
    "answer": "I have only just arrived.",
    "accept": [],
@@ -337,9 +307,7 @@
     "Ich bleibe heute zu Hause, weil ich bin krank.",
     "Ich bleibe heute zu Hause, weil bin ich krank.",
     "Ich bleibe heute zu Hause, weil krank ich bin.",
-    "Ich bleibe heute zu Hause, weil ich krank bin.",
-    "Ich bleibe heute zu Hause, weil ich krank sein.",
-    "Ich bleibe heute zu Hause, weil ich krank bist."
+    "Ich bleibe heute zu Hause, weil ich krank bin."
    ],
    "answer": "Ich bleibe heute zu Hause, weil ich krank bin.",
    "accept": [],
@@ -355,10 +323,8 @@
    "options": [
     "aufsteht",
     "aufgestanden",
-    "auf stehen",
     "stehen auf",
-    "aufstehen",
-    "aufstehe"
+    "aufstehen"
    ],
    "answer": "aufstehen",
    "accept": [],
@@ -374,9 +340,7 @@
    "options": [
     "anrufe",
     "angerufen",
-    "anrufen",
     "ruft",
-    "rufen",
     "rufe"
    ],
    "answer": "rufe",
@@ -394,8 +358,6 @@
     "esse",
     "essen",
     "isst",
-    "gegessen",
-    "essest",
     "aß"
    ],
    "answer": "esse",
@@ -413,9 +375,7 @@
     "haben",
     "sind",
     "wurden",
-    "werden",
-    "hat",
-    "ist"
+    "hat"
    ],
    "answer": "sind",
    "accept": [],
@@ -432,9 +392,7 @@
     "neue",
     "neuer",
     "neuen",
-    "neues",
-    "neuem",
-    "neu"
+    "neuem"
    ],
    "answer": "neuen",
    "accept": [],
@@ -451,9 +409,7 @@
     "kleine",
     "kleiner",
     "kleines",
-    "kleinen",
-    "kleinem",
-    "klein"
+    "kleinen"
    ],
    "answer": "kleinen",
    "accept": [],
@@ -469,8 +425,6 @@
    "options": [
     "den",
     "der",
-    "das",
-    "die",
     "dem",
     "des"
    ],
@@ -487,10 +441,8 @@
    "heard_de": "",
    "options": [
     "mich",
-    "dich",
     "sich",
     "euch",
-    "mir",
     "uns"
    ],
    "answer": "uns",
@@ -508,9 +460,7 @@
     "schneller",
     "schnell",
     "schnellste",
-    "am schnellsten",
-    "schnellen",
-    "mehr schnell"
+    "am schnellsten"
    ],
    "answer": "schneller",
    "accept": [],
@@ -640,9 +590,7 @@
       "Sie war im Urlaub.",
       "Sie hatte in letzter Zeit viel zu tun.",
       "Sie war krank.",
-      "Sie hat ihr Handy verloren.",
-      "Sie hat Toms Adresse nicht gehabt.",
-      "Sie war böse auf Tom."
+      "Sie hat ihr Handy verloren."
      ],
      "answer": "Sie hatte in letzter Zeit viel zu tun.",
      "accept": [],
@@ -659,9 +607,7 @@
       "Die Kollegen sind unfreundlich.",
       "Die Arbeit ist langweilig.",
       "Der Weg zur Arbeit ist lang.",
-      "Das Büro ist zu laut.",
-      "Sie verdient zu wenig.",
-      "Sie muss am Wochenende arbeiten."
+      "Das Büro ist zu laut."
      ],
      "answer": "Der Weg zur Arbeit ist lang.",
      "accept": [],
@@ -678,9 +624,7 @@
       "Früh aufstehen und joggen gehen.",
       "Mit Tom Gitarre spielen.",
       "Ihre Eltern besuchen.",
-      "Lange schlafen und mit ihrer Schwester frühstücken.",
-      "Im Büro arbeiten.",
-      "Mit Tom in den Park gehen."
+      "Lange schlafen und mit ihrer Schwester frühstücken."
      ],
      "answer": "Lange schlafen und mit ihrer Schwester frühstücken.",
      "accept": [],
@@ -697,9 +641,7 @@
       "Sie gehen ins Kino.",
       "Sie fahren zu den Eltern.",
       "Sie gehen trotzdem in den Park.",
-      "Sie gehen einkaufen.",
-      "Lena und ihre Schwester bleiben zu Hause und kochen.",
-      "Sie laden Tom zum Essen ein."
+      "Lena und ihre Schwester bleiben zu Hause und kochen."
      ],
      "answer": "Lena und ihre Schwester bleiben zu Hause und kochen.",
      "accept": [],
@@ -716,8 +658,6 @@
       "Lena will ein neues Instrument kaufen.",
       "Tom soll im Büro spielen.",
       "Lena hat keine Gitarre.",
-      "Lenas Schwester hat Geburtstag.",
-      "Die Eltern wollen Gitarre lernen.",
       "Lenas Vater möchte ihm ein neues Lied zeigen."
      ],
      "answer": "Lenas Vater möchte ihm ein neues Lied zeigen.",
@@ -756,9 +696,7 @@
       "Im ganzen Haus gibt es kein Wasser.",
       "Der Strom fällt aus.",
       "Die Heizung wird repariert.",
-      "Der Aufzug funktioniert nicht.",
-      "Das Internet ist gestört.",
-      "Der Müll wird nicht abgeholt."
+      "Der Aufzug funktioniert nicht."
      ],
      "answer": "Im ganzen Haus gibt es kein Wasser.",
      "accept": [],
@@ -775,9 +713,7 @@
       "Damit sie am Montag duschen können.",
       "Damit sie am Dienstag etwas zu trinken haben.",
       "Damit die Handwerker Wasser haben.",
-      "Damit sie die Blumen gießen können.",
-      "Damit sie am Dienstag kochen können.",
-      "Damit sie das Treppenhaus putzen können."
+      "Damit sie die Blumen gießen können."
      ],
      "answer": "Damit sie am Dienstag etwas zu trinken haben.",
      "accept": [],
@@ -794,9 +730,7 @@
       "Frau Keller will die Wohnungen putzen.",
       "Ein Nachbar soll die Fahrräder holen.",
       "Die Handwerker müssen auch in die Keller.",
-      "Die Mülltonnen müssen verschoben werden.",
-      "Der Nachbar soll Wasser bringen.",
-      "Die Hausverwaltung will Fotos machen."
+      "Die Mülltonnen müssen verschoben werden."
      ],
      "answer": "Die Handwerker müssen auch in die Keller.",
      "accept": [],
@@ -813,9 +747,7 @@
       "Im Treppenhaus.",
       "In der Garage.",
       "Im Keller.",
-      "Im Hof hinter dem Haus.",
-      "Vor der Haustür.",
-      "Neben den Mülltonnen."
+      "Im Hof hinter dem Haus."
      ],
      "answer": "Im Hof hinter dem Haus.",
      "accept": [],
@@ -832,9 +764,7 @@
       "Sie arbeitet für die Handwerker.",
       "Sie wohnt im obersten Stock.",
       "Sie ist nächste Woche verreist.",
-      "Sie verkauft Wasser im Haus.",
-      "Man kann bei ihr klingeln, sie ist fast immer zu Hause.",
-      "Sie hat die Fahrräder in den Hof gestellt."
+      "Man kann bei ihr klingeln, sie ist fast immer zu Hause."
      ],
      "answer": "Man kann bei ihr klingeln, sie ist fast immer zu Hause.",
      "accept": [],
@@ -873,8 +803,6 @@
       "An die Arbeit im Büro.",
       "An das frühe Aufstehen.",
       "An seine Nachbarn.",
-      "An das Essen im Norden.",
-      "An den Weg zum Hafen.",
       "An das Wetter in Hamburg."
      ],
      "answer": "An das Wetter in Hamburg.",
@@ -892,9 +820,7 @@
       "Erst sonnig, dann Regen, am Abend wieder etwas Sonne.",
       "Den ganzen Tag sonnig.",
       "Den ganzen Tag Regen.",
-      "Erst Regen, dann Schnee.",
-      "Erst windig, dann sehr heiß.",
-      "Neblig am Morgen, dann Sonne bis in die Nacht."
+      "Erst Regen, dann Schnee."
      ],
      "answer": "Erst sonnig, dann Regen, am Abend wieder etwas Sonne.",
      "accept": [],
@@ -911,9 +837,7 @@
       "Er kocht jeden Abend für Gäste.",
       "Der Kühlschrank ist meistens leer.",
       "Er hat keine Zeit am Wochenende.",
-      "Er mag Supermärkte.",
-      "Seine Familie kommt zu Besuch.",
-      "Er isst nie zu Hause."
+      "Er mag Supermärkte."
      ],
      "answer": "Der Kühlschrank ist meistens leer.",
      "accept": [],
@@ -930,9 +854,7 @@
       "Er fährt mit ihnen nach München.",
       "Er spielt mit ihnen Fußball.",
       "Er kocht mit ihnen oder geht am Hafen spazieren.",
-      "Er geht mit ihnen ins Kino.",
-      "Er arbeitet mit ihnen im Büro.",
-      "Er lernt mit ihnen Deutsch."
+      "Er geht mit ihnen ins Kino."
      ],
      "answer": "Er kocht mit ihnen oder geht am Hafen spazieren.",
      "accept": [],
@@ -949,9 +871,7 @@
       "Er hat dort einen neuen Job.",
       "Er will dort Ski fahren.",
       "Er hat Heimweh nach Hamburg.",
-      "Er feiert Weihnachten bei seiner Familie.",
-      "Er zieht dorthin zurück.",
-      "Er besucht dort einen Freund."
+      "Er feiert Weihnachten bei seiner Familie."
      ],
      "answer": "Er feiert Weihnachten bei seiner Familie.",
      "accept": [],
