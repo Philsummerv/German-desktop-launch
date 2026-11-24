@@ -49,6 +49,9 @@ DEFAULTS = {
     "max_tries": 2,  # tries per session before the gate lets you in anyway
     "passes_per_theme": 20,  # passed exams (accumulated, not in a row) before moving to the next theme
     "concept_streak": 4,  # correct answers in a row before a concept stops being repeated
+    # A concept that's still being repeated waits this long after it was asked before it comes back, and new
+    # concepts avoid anything asked within it, so exams don't keep asking the same things.
+    "concept_rest_hours": 20,
     "whisper_model": "small",
     # At most this many finished sessions in any 24 hours; sign-in/unlock/wake after that don't show the gate.
     "sessions_per_day": 2,

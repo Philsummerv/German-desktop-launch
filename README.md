@@ -85,7 +85,7 @@ sessions have finished (passed, or both tries used), sign-in, unlock and wake do
 Every setting, with defaults and examples: see **[SETTINGS.md](SETTINGS.md)**.
 
 - `model`: Claude model. Default `claude-sonnet-5-5` ($2/$10 per million input/output tokens). `claude-opus-5-5` is stronger at twice the price; `claude-haiku-5-5` is ~20× cheaper with weaker questions and grading. Each try is 7 calls; token counts are logged to `data/gate.log`, and `tests\claude_test.py` prints the cost per try.
-- `themes` (in order), `pass_percent` (90), `max_tries` (2), `passes_per_theme` (20), `concept_streak` (4).
+- `themes` (in order), `pass_percent` (90), `max_tries` (2), `passes_per_theme` (20), `concept_streak` (4), `concept_rest_hours` (20).
 - `sessions_per_day` (2), `word_quizzes_per_day` (2), `level_ladder` + `themes_per_level`, `offline_wait_seconds`, `whisper_model` (`small`; `medium` is more accurate but slower), `voices`.
 
 ## Files

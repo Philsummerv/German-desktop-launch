@@ -93,9 +93,11 @@ class ExamBuilder:
                 if prev_sec is not None:
                     sec = self.tutor.generate_section(cat, theme, [], [], prev_sec, missed.get(cat))
                 else:
-                    focus = progress.open_concepts(cat, streak, limit=max(1, ITEMS_PER_SECTION - 1))
+                    rest = self.cfg.get("concept_rest_hours", 20) * 3600
+                    focus = progress.open_concepts(cat, streak, limit=max(1, ITEMS_PER_SECTION - 1), rest_seconds=rest)
                     avoid = progress.mastered_concepts(cat, streak)
-                    sec = self.tutor.generate_section(cat, theme, focus, avoid)
+                    recent = [c for c in progress.recent_concepts(cat, rest) if c not in focus]
+                    sec = self.tutor.generate_section(cat, theme, focus, avoid, recent=recent)
                 sec.items = sec.items[:ITEMS_PER_SECTION]
                 src = "claude"
             except Exception:

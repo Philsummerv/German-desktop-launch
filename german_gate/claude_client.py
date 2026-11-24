@@ -29,8 +29,9 @@ COMMON = (
     "all the same word class and plausible, and the context must make exactly ONE of them correct (check this "
     "carefully, especially with particles like schon/noch/erst/doch where several often fit). 'answer' is copied "
     "character-for-character from the options. Every item gets a short reusable 'concept' tag naming the ONE "
-    "word, expression or grammar point it tests (e.g. 'schon', 'noch nicht', 'wieder', 'sich erholen', "
-    "'Verb am Ende nach weil', 'Adjektivendung Dativ'). Use the tags exactly as written when a concept is given to you. "
+    "word, expression or grammar point it tests (format examples only, not suggestions: 'trotzdem', 'warten auf', "
+    "'Verb am Ende nach dass', 'Adjektivendung Akkusativ'). Use the tags exactly as written when a concept is given to "
+    "you. Vary the concepts: pick different words and grammar points each time, not the first ones that come to mind. "
     "Every item except 'translate' gets a strong 'hint' (see the field description): 'Frage:' with an English "
     "translation of most of the question (gap kept as ___), 'Wörter:' glossing 2-4 words that appear IN THE "
     "QUESTION (never words that only appear in the model answer; for write/speak, words the learner could use "
@@ -46,8 +47,9 @@ COMMON = (
 GEN_INSTRUCTIONS = {
     "vocabulary": "Section VOCABULARY. Test HIGH-FREQUENCY words a learner meets every day: particles and adverbs "
     "(schon, noch, noch nicht, erst, wieder, doch, mal, eben, gerade, sogar, eigentlich, trotzdem, sonst, fast, "
-    "endlich, bald), common verbs incl. reflexive/prepositional ones (sich erholen, sich freuen auf, sich kümmern "
-    "um, sich gewöhnen an, warten auf), and everyday nouns/adjectives. NOT rare or specialist words. "
+    "endlich, bald, and many more), common verbs incl. reflexive/prepositional ones (sich erholen, sich freuen auf, "
+    "sich kümmern um, sich gewöhnen an, warten auf, and many more), and everyday nouns/adjectives. These lists are a "
+    "sample, not a menu. NOT rare or specialist words. "
     "FULL SENTENCES: 1 'choice' item (a German sentence with a gap ___ and 4 German options) and 1 'type' item (a "
     "sentence with a gap, the English meaning of the missing word in the instruction, answer = the word, accept = "
     "other correct words; the word must have no umlaut, otherwise make it a 2nd 'choice' item).",
@@ -155,7 +157,7 @@ class ClaudeTutor:
 
     def generate_section(
         self, category: Category, theme: str, focus: list[str], avoid: list[str], previous: Section | None = None,
-        missed: list[str] | None = None,
+        missed: list[str] | None = None, recent: list[str] | None = None,
     ) -> Section:
         """focus = concepts that must come up again; avoid = mastered concepts; previous = a section to vary."""
         parts = [GEN_INSTRUCTIONS[category], COMMON, f"Theme for the whole exam: {theme}."]
@@ -181,6 +183,9 @@ class ClaudeTutor:
                 parts.append(f"Fill the other {n_new} item(s) with concepts suited to the theme.")
             if avoid:
                 parts.append("The learner has mastered these; don't use them as concepts: " + "; ".join(avoid) + ".")
+            if recent:
+                parts.append("These were tested in the last day; don't use them as the new concepts: "
+                             + "; ".join(recent) + ".")
         prompt = "\n\n".join(parts)
         sec = self._parse(prompt, Section, effort="low")
         bad = umlaut_type_items(sec)

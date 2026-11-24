@@ -16,6 +16,9 @@
   (`criteria_en`) on write/speak items; hints now start with an English translation of the question and gloss only
   words from the question (the old hint glossed model-answer words like "duschen", which confused the user);
   click-to-mark unknown words plus a word quiz after the day's sessions; a visible "Notfall" button for the emergency unlock.
+- **2026-11-24:** concepts you keep missing no longer come back in every exam. They rest for `concept_rest_hours`
+  (20), take turns (longest-unseen first), and new concepts avoid anything asked in that window. The prompt's example
+  concept tags were exactly the ones that kept repeating, so they were replaced.
 - **What's next:** the user keeps testing real sessions. No known bugs.
 
 ## How it works now

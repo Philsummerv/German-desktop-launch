@@ -101,12 +101,26 @@ def current_level(cfg: dict) -> str:
     return ladder[i] + (upper if rest else "")
 
 
-def open_concepts(category: str, streak_needed: int, limit: int = 6) -> list[str]:
-    """Concepts seen but not yet answered correctly `streak_needed` times in a row; recent mistakes first."""
+def open_concepts(category: str, streak_needed: int, limit: int = 6, rest_seconds: float = 0) -> list[str]:
+    """Concepts seen but not yet answered correctly `streak_needed` times in a row.
+
+    A concept rests for `rest_seconds` after it was last asked, so the same one doesn't come back in every exam;
+    among the rested ones, the longest-unseen comes first so open concepts take turns."""
     with _conn() as c:
         rows = c.execute(
-            "SELECT concept FROM concepts WHERE category=? AND streak<? ORDER BY last_wrong_ts DESC, last_ts DESC LIMIT ?",
-            (category, streak_needed, limit),
+            "SELECT concept FROM concepts WHERE category=? AND streak<? AND COALESCE(last_ts, 0)<=? "
+            "ORDER BY last_ts ASC LIMIT ?",
+            (category, streak_needed, time.time() - rest_seconds, limit),
+        ).fetchall()
+    return [r[0] for r in rows]
+
+
+def recent_concepts(category: str, since_seconds: float, limit: int = 30) -> list[str]:
+    """Concepts asked in the last `since_seconds`, newest first."""
+    with _conn() as c:
+        rows = c.execute(
+            "SELECT concept FROM concepts WHERE category=? AND last_ts>? ORDER BY last_ts DESC LIMIT ?",
+            (category, time.time() - since_seconds, limit),
         ).fetchall()
     return [r[0] for r in rows]
 

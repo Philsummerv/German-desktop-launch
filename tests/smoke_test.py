@@ -108,6 +108,9 @@ item = ex.sections["vocabulary"].items[0]
 for ok in (True, True, False, True, True, True):
     progress.record_exam(ex, [models.ItemResult("vocabulary", item, "x", ok)], 0, 1, False, True)
 assert item.concept in progress.open_concepts("vocabulary", 4)
+# just asked, so it rests and isn't forced back yet, and new concepts are told to avoid it
+assert item.concept not in progress.open_concepts("vocabulary", 4, rest_seconds=3600)
+assert item.concept in progress.recent_concepts("vocabulary", 3600)
 progress.record_exam(ex, [models.ItemResult("vocabulary", item, "x", True)], 0, 1, False, True)
 assert item.concept not in progress.open_concepts("vocabulary", 4)
 assert item.concept in progress.mastered_concepts("vocabulary", 4)

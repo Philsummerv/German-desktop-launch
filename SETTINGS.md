@@ -30,6 +30,7 @@ applies the next time the gate starts. Nothing needs reinstalling.
 | `themes` | 10 themes, everyday life first | The order of topics. Each exam uses the current theme. |
 | `passes_per_theme` | `20` | Passed exams on a theme (added up, not in a row) before moving to the next theme. Offline-bank passes don't count. |
 | `concept_streak` | `4` | How many times in a row you must get a concept right (e.g. `schon`, `sich erholen`, *verb last after weil*) before it stops being repeated. One mistake resets it to 0; a half mark leaves it where it is. |
+| `concept_rest_hours` | `20` | A concept you haven't mastered yet waits this long after it was asked before it comes back, so the same question doesn't show up in every exam. Brand-new concepts also avoid anything asked in this window. |
 | `level_ladder` | `["B1-B2", "B2", "B2-C1", "C1"]` | The CEFR levels Claude writes at, easiest first. Difficulty goes up each time you finish a theme (20 passes): see below. For a fixed level, use one entry, e.g. `["B1"]`. |
 | `themes_per_level` | `2` | Finished themes per step on the ladder. With `2`: theme 1 is B1-B2, theme 2 upper B1-B2, theme 3 B2, theme 4 upper B2, theme 5 B2-C1, … theme 8 onward upper C1. With `1`, every theme is one full level up. |
 
