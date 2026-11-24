@@ -5,10 +5,10 @@ German exam (B1–B2).
 
 ## How the exam works
 
-- **6 sections × 4 questions = 24:** 🔤 Wortschatz, 🧩 Grammatik, 📖 Lesen, 🎧 Hören (translate what you hear into
+- **6 sections × 2 questions = 12:** 🔤 Wortschatz, 🧩 Grammatik, 📖 Lesen, 🎧 Hören (translate what you hear into
   English), ✍ Schreiben (short written replies), 🎤 Sprechen (hear someone, reply out loud).
 - Go through all sections in one run. **There's no grading until the end.** Then you get one overall score.
-  **90 % passes** (21.6 of 24 points).
+  **90 % passes** (10.8 of 12 points: one mistake, or one mistake plus one hint, still passes).
 - **Half marks:** typed, written and spoken answers can score ½ point: a small typo, one lost detail in a
   translation, or a grammar slip in an otherwise good reply. Spoken answers are read generously, because the speech
   recognition often mishears learners. Multiple choice is right or wrong.
@@ -72,7 +72,7 @@ Test it:
 | Questions + grading | Claude API (`claude-sonnet-5-5`, structured outputs, refusal fallback enabled). One call per section, in parallel, plus one grading call. |
 | Listening audio | Microsoft neural voices via `edge-tts`, cached in `data/cache`. A slower version is available. |
 | Speaking | Your mic → local `faster-whisper` transcript → Claude grades the transcript, with duration and Whisper confidence as hints. |
-| Offline | Retries for 60 s, then samples 4 per section from `german_gate/bank.json` (everyday theme). Multiple choice is graded normally. Translations are checked by word overlap; written and spoken replies only by length, required words and that the text is German. |
+| Offline | Retries for 60 s, then samples 2 per section from `german_gate/bank.json` (everyday theme). Multiple choice is graded normally. Translations are checked by word overlap; written and spoken replies only by length, required words and that the text is German. |
 | Lock | Fullscreen on all monitors, always on top. Blocks Win key, Alt+Tab, Alt+F4, Alt+Esc, Ctrl+Esc and Ctrl+Shift+Esc. Task Manager is disabled while it's open. |
 | Triggers | `GermanGate-Logon`: every sign-in. `GermanGate-Wake`: unlock, leaving Modern Standby (Kernel-Power 507), resume from hibernate. |
 

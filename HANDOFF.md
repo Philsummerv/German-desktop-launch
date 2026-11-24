@@ -20,7 +20,7 @@
 
 ## How it works now
 
-- **The exam:** 6 sections (Wortschatz, Grammatik, Lesen, Hören, Schreiben, Sprechen) × 4 questions = 24.
+- **The exam:** 6 sections (Wortschatz, Grammatik, Lesen, Hören, Schreiben, Sprechen) × 2 questions = 12 (cut from 4 on 2026-11-24: sessions took too long). Reading text is 70-110 words.
   Answered straight through and graded once at the end. 90% of points passes. Multiple choice has 4 options.
 - **Failed tries:** a failed try gets a *variation*: same concepts, new sentences and options. Max 2 tries, then the user is let in.
   The next session starts with a variation of the failed exam.
@@ -41,7 +41,7 @@
   than `word_quizzes_per_day` quizzes ran (`ClaudeTutor.word_quiz`, one call). Test by hand with `--word-quiz`.
 - **Grading:** multiple choice and exact type-ins are checked locally. Everything else goes to one Claude grading call,
   including a non-key multiple-choice pick, because particles like schon/erst can make two options right.
-- **Model:** `claude-sonnet-5-5`. Measured about **$0.08 per try**. Sections are generated in parallel, and the next exam is
+- **Model:** `claude-sonnet-5-5`. Measured about **$0.094 per try** (2026-11-24, 12 questions; ~3.3k input tokens per call are fixed instructions/schema, so halving questions only cut cost ~35%). Sections are generated in parallel, and the next exam is
   prefetched by a detached `--prefetch` process after a session. Token counts go to `data/gate.log`.
 
 ## Code map

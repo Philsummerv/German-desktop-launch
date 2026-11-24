@@ -1,6 +1,6 @@
 """Fullscreen tkinter gate.
 
-One exam = 6 sections x 4 items, answered straight through with no grading in between. At the end everything
+One exam = 6 sections x 2 items, answered straight through with no grading in between. At the end everything
 is graded at once (half marks possible on typed, written and spoken answers); 90% passes. A failed try is followed
 by a varied version, up to max_tries, then the gate lets you in and the next startup begins with a variation.
 

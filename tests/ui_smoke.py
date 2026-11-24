@@ -73,12 +73,12 @@ def run_attempt(exam, n_wrong, hints=None):
 
 
 exam = bank.sample_exam(cfg["themes"][0], 1)
-run_attempt(exam, n_wrong=5)
+run_attempt(exam, n_wrong=3)
 shot("7_result_fail_retry")
 assert "Versuch 2" in " ".join(w.cget("text") for w in app.body.winfo_children() if isinstance(w, ui.tk.Button))
 
 e4 = bank.sample_exam(cfg["themes"][0], cfg["max_tries"], exam)
-run_attempt(e4, n_wrong=5)
+run_attempt(e4, n_wrong=3)
 shot("8_result_fail_last")
 
 e_ok = bank.sample_exam(cfg["themes"][0], 2, exam)
@@ -92,7 +92,7 @@ pump(0.3)
 shot("1b_vocabulary_hint")
 assert app.hints_used == {0}
 used = set(app.hints_used)
-run_attempt(e_ok, n_wrong=2, hints=used)
+run_attempt(e_ok, n_wrong=1, hints=used)
 assert any("Hinweis" in w.cget("text") for w in app.body.winfo_children() if isinstance(w, ui.tk.Label)), "penalty line missing"
 shot("9_result_pass")
 

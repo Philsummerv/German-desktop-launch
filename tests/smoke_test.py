@@ -35,36 +35,36 @@ for cat in models.CATEGORIES:
 
 # --- sampling: 6 per section, a retry avoids the previous prompts
 e1 = bank.sample_exam("Alltag", 1)
-assert all(len(e1.sections[c].items) == 4 for c in models.CATEGORIES)
-assert len(list(e1.items())) == 24
+assert all(len(e1.sections[c].items) == models.ITEMS_PER_SECTION for c in models.CATEGORIES)
+assert len(list(e1.items())) == 12
 e2 = bank.sample_exam("Alltag", 2, e1)
 for c in ("vocabulary", "grammar", "listening"):
     assert not {i.prompt for i in e1.sections[c].items} & {i.prompt for i in e2.sections[c].items}, c
 assert models.Exam.from_json(e1.to_json()).to_json() == e1.to_json()
 print("sampling ok")
 
-# --- grading: perfect answers pass offline; 2 wrong of 24 = 91.7% passes, 3 wrong (87.5%) fails
+# --- grading: perfect answers pass offline; 1 wrong of 12 = 91.7% passes, 2 wrong (83.3%) fails
 perfect = {i: it.answer for i, _, it in e1.items()}
 res = grading.grade_exam(e1, perfect, tutor=None)
 s = grading.summarize(res, 90)
-assert s["correct"] == 24 and s["passed"], [(r.item.prompt, r.answer) for r in res if not r.correct]
+assert s["correct"] == 12 and s["passed"], [(r.item.prompt, r.answer) for r in res if not r.correct]
 choice_idx = [i for i, _, it in e1.items() if it.kind == "choice"]
-for n_wrong, should_pass in ((2, True), (3, False)):
+for n_wrong, should_pass in ((1, True), (2, False)):
     ans = dict(perfect)
     for i in choice_idx[:n_wrong]:
         ans[i] = "falsch"
     s = grading.summarize(grading.grade_exam(e1, ans, None), 90)
     assert s["passed"] == should_pass, (n_wrong, s["percent"])
-# hints: 2 wrong + 1 hint = 91.7 - 1.5 = 90.2% passes; 2 wrong + 2 hints = 88.7% fails
+# hints: 1 wrong + 1 hint = 91.7 - 1.5 = 90.2% passes; 1 wrong + 2 hints = 88.7% fails
 ans = dict(perfect)
-for i in choice_idx[:2]:
+for i in choice_idx[:1]:
     ans[i] = "falsch"
 r2 = grading.grade_exam(e1, ans, None)
 assert grading.summarize(r2, 90, 1, 1.5)["passed"] and not grading.summarize(r2, 90, 2, 1.5)["passed"]
 assert all(it.hint for _, _, it in e1.items() if it.kind != "translate"), "bank items need hints"
 # skipped speaking isn't counted
 ans = {i: (None if c == "speaking" else a) for (i, c, _), a in zip(e1.items(), perfect.values())}
-assert grading.summarize(grading.grade_exam(e1, ans, None), 90)["total"] == 20
+assert grading.summarize(grading.grade_exam(e1, ans, None), 90)["total"] == 10
 # rough offline checks
 w = models.ExamItem(kind="write", concept="sich kümmern um", instruction="", prompt="", answer="", accept=["kümmere", "um"], explanation_en="")
 assert grading.offline_check(w, "Ich werde mich morgen um den Hund kümmern.")
