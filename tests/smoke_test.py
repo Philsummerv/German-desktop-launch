@@ -23,7 +23,7 @@ data = bank.load_bank()
 for cat in models.CATEGORIES:
     secs = [models.Section.model_validate(s) for s in data["reading"]] if cat == "reading" else None
     items = [i for s in secs for i in s.items] if secs else [models.ExamItem.model_validate(i) for i in data[cat]]
-    assert len(items) >= models.ITEMS_PER_SECTION, cat
+    assert len(items) >= models.SECTION_ITEMS[cat], cat
     for it in items:
         assert it.kind in models.SECTION_KINDS[cat], (cat, it.kind)
         assert it.concept.strip(), it.prompt
@@ -35,36 +35,37 @@ for cat in models.CATEGORIES:
 
 # --- sampling: 6 per section, a retry avoids the previous prompts
 e1 = bank.sample_exam("Alltag", 1)
-assert all(len(e1.sections[c].items) == models.ITEMS_PER_SECTION for c in models.CATEGORIES)
-assert len(list(e1.items())) == 12
+assert all(len(e1.sections[c].items) == models.SECTION_ITEMS[c] for c in models.CATEGORIES)
+assert len(list(e1.items())) == models.EXAM_ITEMS == 7
 e2 = bank.sample_exam("Alltag", 2, e1)
 for c in ("vocabulary", "grammar", "listening"):
     assert not {i.prompt for i in e1.sections[c].items} & {i.prompt for i in e2.sections[c].items}, c
 assert models.Exam.from_json(e1.to_json()).to_json() == e1.to_json()
 print("sampling ok")
 
-# --- grading: perfect answers pass offline; 1 wrong of 12 = 91.7% passes, 2 wrong (83.3%) fails
+# --- grading: perfect answers pass offline; 2 wrong of 7 = 71.4% passes at 66.6, 3 wrong (57.1%) fails
 perfect = {i: it.answer for i, _, it in e1.items()}
 res = grading.grade_exam(e1, perfect, tutor=None)
-s = grading.summarize(res, 90)
-assert s["correct"] == 12 and s["passed"], [(r.item.prompt, r.answer) for r in res if not r.correct]
-choice_idx = [i for i, _, it in e1.items() if it.kind == "choice"]
-for n_wrong, should_pass in ((1, True), (2, False)):
+s = grading.summarize(res, 66.6)
+assert s["correct"] == 7 and s["passed"], [(r.item.prompt, r.answer) for r in res if not r.correct]
+choice_idx = [i for i, _, it in e1.items() if it.kind in ("choice", "type")]  # vocab, grammar, 2x reading
+assert len(choice_idx) == 4
+for n_wrong, should_pass in ((2, True), (3, False)):
     ans = dict(perfect)
     for i in choice_idx[:n_wrong]:
         ans[i] = "falsch"
-    s = grading.summarize(grading.grade_exam(e1, ans, None), 90)
+    s = grading.summarize(grading.grade_exam(e1, ans, None), 66.6)
     assert s["passed"] == should_pass, (n_wrong, s["percent"])
-# hints: 1 wrong + 1 hint = 91.7 - 1.5 = 90.2% passes; 1 wrong + 2 hints = 88.7% fails
+# hints: 2 wrong + 1 hint = 71.4 - 4 = 67.4% passes; 2 wrong + 2 hints = 63.4% fails
 ans = dict(perfect)
-for i in choice_idx[:1]:
+for i in choice_idx[:2]:
     ans[i] = "falsch"
 r2 = grading.grade_exam(e1, ans, None)
-assert grading.summarize(r2, 90, 1, 1.5)["passed"] and not grading.summarize(r2, 90, 2, 1.5)["passed"]
+assert grading.summarize(r2, 66.6, 1, 4)["passed"] and not grading.summarize(r2, 66.6, 2, 4)["passed"]
 assert all(it.hint for _, _, it in e1.items() if it.kind != "translate"), "bank items need hints"
 # skipped speaking isn't counted
 ans = {i: (None if c == "speaking" else a) for (i, c, _), a in zip(e1.items(), perfect.values())}
-assert grading.summarize(grading.grade_exam(e1, ans, None), 90)["total"] == 10
+assert grading.summarize(grading.grade_exam(e1, ans, None), 90)["total"] == 6
 # rough offline checks
 w = models.ExamItem(kind="write", concept="sich kümmern um", instruction="", prompt="", answer="", accept=["kümmere", "um"], explanation_en="")
 assert grading.offline_check(w, "Ich werde mich morgen um den Hund kümmern.")

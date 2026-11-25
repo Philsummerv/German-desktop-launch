@@ -59,7 +59,7 @@ def run_attempt(exam, n_wrong, hints=None):
             shot(f"{k + 1}_{cat}")
         app.sec_index += 1
         app.show_section()
-    wrong = [i for i, _, it in exam.items() if it.kind == "choice"][:n_wrong]
+    wrong = [i for i, _, it in exam.items() if it.kind in ("choice", "type")][:n_wrong]
     for i, cat, it in exam.items():
         ans = "falsch" if i in wrong else it.answer
         if cat == "speaking":
@@ -79,13 +79,13 @@ def screen_text():
 tries = cfg["max_tries"]
 cfg["max_tries"] = 2  # check the retry screen too, whatever the live setting is
 exam = bank.sample_exam(cfg["themes"][0], 1)
-run_attempt(exam, n_wrong=4, hints={0})  # 8/12 - one 4% hint = 62.7%: fails at 66.6
+run_attempt(exam, n_wrong=2, hints={0, 1})  # 5/7 - two 4% hints = 63.4%: fails at 66.6
 shot("7_result_fail_retry")
 assert "Versuch 2" in screen_text()
 
 cfg["max_tries"] = 1
 e4 = bank.sample_exam(cfg["themes"][0], 1, exam)
-run_attempt(e4, n_wrong=4, hints={0})
+run_attempt(e4, n_wrong=3)
 shot("8_result_fail_last")
 assert "Ein Versuch ist genug" in screen_text() and "Versuch 2" not in screen_text()
 cfg["max_tries"] = tries

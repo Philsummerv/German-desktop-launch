@@ -11,7 +11,7 @@ applies the next time the gate starts. Nothing needs reinstalling.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `pass_percent` | `66.6` | Final score needed to pass. With 12 questions, 66.6 means 8 points (66.7%): 4 mistakes with no hints pass, but 4 mistakes plus any hint fail. 75 would mean 9 points, 90 at most one mistake. |
+| `pass_percent` | `66.6` | Final score needed to pass. With 7 questions, 66.6 means 5 points (71.4%): 2 mistakes pass, 2 mistakes plus 1 hint (67.4%) pass, 2 mistakes plus 2 hints fail. 75 or 80 would mean 6 points (1 mistake), 90 no mistakes at all. |
 | `hint_penalty` | `4` | Percentage points taken off the final score for each 💡 hint you open. A hint translates most of the question into English, glosses 2-4 words from it and adds a *Tipp* pointing at the rule or meaning that decides the answer. On multiple choice with German word options it also translates 2 of the wrong options. One question is worth 8.3%, so a hint costs about half a question. Example: 3 mistakes (75%) + 2 hints = 67% → pass; + 3 hints = 63% → fail. Set to `0` for free hints. |
 | `max_tries` | `1` | Tries per session. After this many failed tries the gate lets you in, and the next session starts with a variation of the failed test. With `1`, a fail lets you in straight away. |
 
@@ -46,7 +46,7 @@ If you rename a theme, it starts again at 0 passes.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `model` | `"claude-sonnet-5-5"` | The model that writes and grades the exams. Measured cost: about **$0.09 per try** with Sonnet (12 questions: 6 generation calls + 1 grading call), so $0.09–0.19 per session and at most about $0.38 a day with 2 sessions. A word quiz is about $0.01. `"claude-opus-5-5"` gives stronger questions and grading at about twice the price. `"claude-haiku-5-5"` is about 20× cheaper, but its questions and grading are weaker. |
+| `model` | `"claude-sonnet-5-5"` | The model that writes and grades the exams. Measured cost: about **$0.09 per try** with Sonnet (measured with 12 questions: 6 generation calls + 1 grading call; with 7 questions it is a little less, since most input tokens are fixed instructions), so at most about $0.38 a day with 2 sessions. A word quiz is about $0.01. `"claude-opus-5-5"` gives stronger questions and grading at about twice the price. `"claude-haiku-5-5"` is about 20× cheaper, but its questions and grading are weaker. |
 | `offline_wait_seconds` | `60` | How long the gate waits for internet at startup before falling back to the offline question bank. |
 
 Token counts for every Claude call are logged to `data/gate.log`. `tests\claude_test.py` prints the cost of one try.
@@ -64,7 +64,7 @@ These change the exam's shape. Edit them in `german_gate/models.py`:
 
 | Constant | Value | What it does |
 |---|---|---|
-| `ITEMS_PER_SECTION` | `2` | Questions per section (6 sections, so 12 questions in total). The generation prompts in `claude_client.py` (`GEN_INSTRUCTIONS`) name the item mix per section, so change those too. Remember that `pass_percent` then means a different number of mistakes. The offline bank supports up to 6. |
+| `SECTION_ITEMS` | reading `2`, others `1` | Questions per section (7 in total; the 2 reading questions are about the same text). The generation prompts in `claude_client.py` (`GEN_INSTRUCTIONS`) name the item mix per section, so change those too. Remember that `pass_percent` then means a different number of mistakes. The offline bank supports up to 6. |
 | `N_OPTIONS` | `4` | Answer options per multiple-choice question. Changing it also means updating the offline bank (`german_gate/bank.json`), which has exactly 4 options per question. |
 
 ## Turning it off

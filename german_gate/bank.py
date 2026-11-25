@@ -1,11 +1,11 @@
-"""Offline fallback: pools of exam items; each offline exam samples 6 per section so retries differ."""
+"""Offline fallback: pools of exam items; each offline exam samples a few per section so retries differ."""
 from __future__ import annotations
 
 import json
 import random
 from pathlib import Path
 
-from .models import CATEGORIES, ITEMS_PER_SECTION, Exam, ExamItem, Section
+from .models import CATEGORIES, SECTION_ITEMS, Exam, ExamItem, Section
 
 BANK_PATH = Path(__file__).with_name("bank.json")
 TITLES = {
@@ -25,7 +25,7 @@ def sample_section(category: str, data: dict, avoid: set[str] | None = None, rng
         passages = [Section.model_validate(s) for s in data["reading"]]
         fresh = [s for s in passages if s.text not in avoid] or passages
         sec = rng.choice(fresh).model_copy(deep=True)
-        keep = sorted(rng.sample(range(len(sec.items)), min(ITEMS_PER_SECTION, len(sec.items))))
+        keep = sorted(rng.sample(range(len(sec.items)), min(SECTION_ITEMS[category], len(sec.items))))
         sec.items = [sec.items[k] for k in keep]
         return sec
     pool = [ExamItem.model_validate(i) for i in data[category]]
@@ -33,7 +33,7 @@ def sample_section(category: str, data: dict, avoid: set[str] | None = None, rng
     rng.shuffle(fresh)
     stale = [i for i in pool if i.prompt in avoid]
     rng.shuffle(stale)
-    return Section(title=TITLES[category], items=(fresh + stale)[:ITEMS_PER_SECTION])
+    return Section(title=TITLES[category], items=(fresh + stale)[:SECTION_ITEMS[category]])
 
 
 def sample_exam(theme: str, attempt: int, previous: Exam | None = None) -> Exam:

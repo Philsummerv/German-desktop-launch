@@ -7,7 +7,7 @@ import logging
 import anthropic
 
 from .config import get_api_key
-from .models import ITEMS_PER_SECTION, N_OPTIONS, Category, Section, Verdicts, WordQuiz
+from .models import N_OPTIONS, SECTION_ITEMS, Category, Section, Verdicts, WordQuiz
 
 log = logging.getLogger(__name__)
 
@@ -25,7 +25,7 @@ The learner's keyboard cannot type the umlauts ä, ö, ü (ß they can type as s
 UMLAUTS = set("äöüÄÖÜ")
 
 COMMON = (
-    f"Write exactly {ITEMS_PER_SECTION} items. Every 'choice' item has exactly {N_OPTIONS} options, all distinct, "
+    f"Every 'choice' item has exactly {N_OPTIONS} options, all distinct, "
     "all the same word class and plausible, and the context must make exactly ONE of them correct (check this "
     "carefully, especially with particles like schon/noch/erst/doch where several often fit). 'answer' is copied "
     "character-for-character from the options. Every item gets a short reusable 'concept' tag naming the ONE "
@@ -50,10 +50,10 @@ GEN_INSTRUCTIONS = {
     "endlich, bald, and many more), common verbs incl. reflexive/prepositional ones (sich erholen, sich freuen auf, "
     "sich kümmern um, sich gewöhnen an, warten auf, and many more), and everyday nouns/adjectives. These lists are a "
     "sample, not a menu. NOT rare or specialist words. "
-    "FULL SENTENCES: 1 'choice' item (a German sentence with a gap ___ and 4 German options) and 1 'type' item (a "
-    "sentence with a gap, the English meaning of the missing word in the instruction, answer = the word, accept = "
-    "other correct words; the word must have no umlaut, otherwise make it a 2nd 'choice' item).",
-    "grammar": "Section GRAMMAR. 1 'choice' item and 1 'type' item. Points: word order (V2 with inversion, "
+    "ONE item, in a FULL SENTENCE: either a 'choice' item (a German sentence with a gap ___ and 4 German options) or "
+    "a 'type' item (a sentence with a gap, the English meaning of the missing word in the instruction, answer = the "
+    "word, accept = other correct words; the word must have no umlaut, otherwise make it a 'choice' item).",
+    "grammar": "Section GRAMMAR. ONE item, either 'choice' or 'type'. Points: word order (V2 with inversion, "
     "verb-last after weil/dass/obwohl/wenn/als, modal and Perfekt brackets, separable verbs), adjective endings, "
     "Perfekt with haben vs sein, cases after prepositions, two-way prepositions, reflexive pronouns, comparatives. "
     "For word-order 'type' items the prompt is the words separated by ' / ' (normal capitalisation), the answer is "
@@ -63,17 +63,17 @@ GEN_INSTRUCTIONS = {
     "reading": "Section READING. Write one realistic text (message, notice, short blog or forum post), 70-110 "
     "words, in 'text', and 2 questions on it: 1 'choice' (a question and 4 options in German, needing real "
     "understanding: reasons, consequences, paraphrased details) and 1 'type' (short answer; answer holds the key "
-    "facts; German or English answers are both fine, so the instruction says 'Answer in English or German'). Use some of the section's target words in the text.",
-    "listening": "Section LISTENING. 2 'translate' items: 'prompt' is one natural spoken German sentence (8-16 "
+    "facts; German or English answers are both fine, so the instruction says 'Answer in English or German'). The 2 questions ask about different parts of the text. Use some of the section's target words in the text.",
+    "listening": "Section LISTENING. ONE 'translate' item: 'prompt' is one natural spoken German sentence (8-16 "
     "words) that is played aloud by text-to-speech, the learner writes it in English; 'answer' is a natural English "
-    "translation. Each sentence centres on its concept (a common word or structure where the meaning depends on it, "
+    "translation. The sentence centres on its concept (a common word or structure where the meaning depends on it, "
     "e.g. schon vs noch, a subordinate clause, a separable verb). instruction: 'Translate what you hear into English'.",
-    "writing": "Section WRITING. 2 'write' items: a tiny task in German the learner answers in 1-3 sentences, e.g. "
-    "'Deine Freundin schreibt: „Bist du schon zu Hause?“ Antworte in 1–2 Sätzen und benutze „noch nicht“.' Each "
+    "writing": "Section WRITING. ONE 'write' item: a tiny task in German the learner answers in 1-3 sentences, e.g. "
+    "'Deine Freundin schreibt: „Bist du schon zu Hause?“ Antworte in 1–2 Sätzen und benutze „noch nicht“.' It "
     "names the word or structure to use (its concept). The instruction is in English and says what to do, e.g. "
     "'Answer in 1-2 German sentences using noch nicht'. criteria_en spells out what full marks need. "
     "answer = a model answer; accept = 1-3 lowercase words the answer must contain.",
-    "speaking": "Section SPEAKING. 2 'speak' items: 'prompt' sets a short everyday scene in German, 'heard_de' is "
+    "speaking": "Section SPEAKING. ONE 'speak' item: 'prompt' sets a short everyday scene in German, 'heard_de' is "
     "what the other person says to the learner (1-2 sentences, ends with a question or request; played aloud), "
     "the learner replies out loud in 1-2 sentences. instruction says what to use in the reply (the concept, e.g. "
     "'Answer with “schon” or “noch nicht”' or 'Use the Perfekt'). criteria_en spells out what full marks need. "
@@ -160,7 +160,8 @@ class ClaudeTutor:
         missed: list[str] | None = None, recent: list[str] | None = None,
     ) -> Section:
         """focus = concepts that must come up again; avoid = mastered concepts; previous = a section to vary."""
-        parts = [GEN_INSTRUCTIONS[category], COMMON, f"Theme for the whole exam: {theme}."]
+        n = SECTION_ITEMS[category]
+        parts = [GEN_INSTRUCTIONS[category], f"Write exactly {n} item(s). " + COMMON, f"Theme for the whole exam: {theme}."]
         if previous is not None:
             parts.append(
                 "This is a VARIATION of the section below, which the learner already saw. Test the SAME concepts "
@@ -178,7 +179,7 @@ class ClaudeTutor:
                     "The learner has not yet got these concepts right several times in a row, so each of them MUST "
                     "be tested again (use these exact tags), in new sentences: " + "; ".join(focus) + "."
                 )
-            n_new = max(0, ITEMS_PER_SECTION - len(focus))
+            n_new = max(0, n - len(focus))
             if n_new:
                 parts.append(f"Fill the other {n_new} item(s) with concepts suited to the theme.")
             if avoid:

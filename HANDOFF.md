@@ -20,12 +20,14 @@
   (20), take turns (longest-unseen first), and new concepts avoid anything asked in that window. The prompt's example
   concept tags were exactly the ones that kept repeating, so they were replaced.
 - **2026-11-24 (later):** 1 try per session, 8/12 points passes, hints −4% each, 6 passes per theme (user's request). Also set in `data/config.json` on this PC.
+- **2026-11-25:** cut to 7 questions (user: still too long). 1 question per section; Lesen keeps 2 different questions on
+  one text. `ITEMS_PER_SECTION` became `models.SECTION_ITEMS`. `pass_percent` stays 66.6, which now means 5 of 7 points.
 - **What's next:** the user keeps testing real sessions. No known bugs.
 
 ## How it works now
 
-- **The exam:** 6 sections (Wortschatz, Grammatik, Lesen, Hören, Schreiben, Sprechen) × 2 questions = 12 (cut from 4 on 2026-11-24: sessions took too long). Reading text is 70-110 words.
-  Answered straight through and graded once at the end. 8 of 12 points passes (`pass_percent` 66.6; was 90%, then 75%, on 2026-11-24). Multiple choice has 4 options.
+- **The exam:** 6 sections (Wortschatz, Grammatik, Lesen, Hören, Schreiben, Sprechen) 1 question each, Lesen 2 on the same text = 7 (was 4 per section, then 2 on 2026-11-24, then this on 2026-11-25: sessions took too long). Reading text is 70-110 words.
+  Answered straight through and graded once at the end. 5 of 7 points passes (`pass_percent` 66.6; was 90%, then 75%, on 2026-11-24). Multiple choice has 4 options.
 - **Failed tries:** a failed try gets a *variation*: same concepts, new sentences and options. 1 try per session (cut from 2 on 2026-11-24): a fail lets the user in.
   The next session starts with a variation of the failed exam.
 - **Themes:** 10 themes, generic first. Each needs 6 *accumulated* passes (cut from 20 on 2026-11-24). Offline-bank passes don't count.
@@ -52,7 +54,7 @@
 
 | File | Role |
 |---|---|
-| `german_gate/models.py` | `ExamItem`/`Section` schemas (the field descriptions are Claude's instructions), `Exam`, `ITEMS_PER_SECTION`, `N_OPTIONS` |
+| `german_gate/models.py` | `ExamItem`/`Section` schemas (the field descriptions are Claude's instructions), `Exam`, `SECTION_ITEMS`, `N_OPTIONS` |
 | `german_gate/claude_client.py` | Generation prompts (per section, variation mode, umlaut rule) and the grading prompt |
 | `german_gate/exams.py` | Picks the next exam (theme / new vs variation), builds the sections in parallel, prefetches to `data/next_exam.json` |
 | `german_gate/grading.py` | Local checks, offline fallbacks, `summarize()` with the hint penalty |
@@ -65,7 +67,7 @@
 ## User preferences (don't re-ask)
 
 - Rules above were the user's explicit choices; also in Claude memory (`german-gate-exam-rules`, `german-gate-decisions`).
-- **Standards:** the user wanted 90% at first, then chose 8/12 points, 1 try and 4% hints. Vocabulary: common everyday words in full sentences,
+- **Standards:** the user wanted 90% at first, then chose 8/12 points (now 5/7), 1 try and 4% hints. Vocabulary: common everyday words in full sentences,
   not niche nouns.
 - **Emergency unlock:** the user didn't know how to open it. Now there's a "Notfall" button at the bottom right,
   plus Ctrl+Shift+F12 (a laptop may need Fn).

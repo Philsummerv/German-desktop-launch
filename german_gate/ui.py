@@ -1,7 +1,7 @@
 """Fullscreen tkinter gate.
 
-One exam = 6 sections x 2 items, answered straight through with no grading in between. At the end everything
-is graded at once (half marks possible on typed, written and spoken answers); 8 of 12 points passes. A failed try is followed
+One exam = 6 sections, 7 questions (2 on the reading text, 1 everywhere else), answered straight through with no grading in between. At the end everything
+is graded at once (half marks possible on typed, written and spoken answers); 5 of 7 points passes. A failed try is followed
 by a varied version, up to max_tries, then the gate lets you in and the next startup begins with a variation.
 
 Any German text can be clicked word by word to mark unknown words; once the day's sessions are used up, sign-in

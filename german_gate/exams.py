@@ -15,7 +15,7 @@ from concurrent.futures import Future, ThreadPoolExecutor
 
 from . import audio, bank, progress
 from .config import NEXT_EXAM_PATH
-from .models import CATEGORIES, ITEMS_PER_SECTION, Exam, Section
+from .models import CATEGORIES, SECTION_ITEMS, Exam, Section
 
 log = logging.getLogger(__name__)
 
@@ -94,11 +94,11 @@ class ExamBuilder:
                     sec = self.tutor.generate_section(cat, theme, [], [], prev_sec, missed.get(cat))
                 else:
                     rest = self.cfg.get("concept_rest_hours", 20) * 3600
-                    focus = progress.open_concepts(cat, streak, limit=max(1, ITEMS_PER_SECTION - 1), rest_seconds=rest)
+                    focus = progress.open_concepts(cat, streak, limit=max(1, SECTION_ITEMS[cat] - 1), rest_seconds=rest)
                     avoid = progress.mastered_concepts(cat, streak)
                     recent = [c for c in progress.recent_concepts(cat, rest) if c not in focus]
                     sec = self.tutor.generate_section(cat, theme, focus, avoid, recent=recent)
-                sec.items = sec.items[:ITEMS_PER_SECTION]
+                sec.items = sec.items[:SECTION_ITEMS[cat]]
                 src = "claude"
             except Exception:
                 log.exception("Generating %s failed; using the offline bank", cat)

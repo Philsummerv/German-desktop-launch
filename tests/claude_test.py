@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from german_gate import grading, progress  # noqa: E402
 from german_gate.claude_client import ClaudeTutor  # noqa: E402
 from german_gate.config import load_config  # noqa: E402
-from german_gate.models import CATEGORIES, ITEMS_PER_SECTION, N_OPTIONS, SECTION_KINDS  # noqa: E402
+from german_gate.models import CATEGORIES, N_OPTIONS, SECTION_ITEMS, SECTION_KINDS  # noqa: E402
 
 cfg = load_config()
 tutor = ClaudeTutor(cfg["model"], progress.current_level(cfg))
@@ -22,7 +22,7 @@ for cat in CATEGORIES:
     sec = tutor.generate_section(cat, theme, focus, [])
     secs[cat] = sec
     problems = []
-    if len(sec.items) != ITEMS_PER_SECTION:
+    if len(sec.items) != SECTION_ITEMS[cat]:
         problems.append(f"{len(sec.items)} items")
     for it in sec.items:
         if it.kind not in SECTION_KINDS[cat]:
