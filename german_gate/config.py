@@ -44,10 +44,10 @@ DEFAULTS = {
         "Gefühle, Meinungen und Diskussionen",
         "Nachrichten, Medien und Gesellschaft",
     ],
-    "pass_percent": 90,  # overall score needed to pass an exam
+    "pass_percent": 75,  # overall score needed to pass an exam (9 of 12 points)
     "hint_penalty": 1.5,  # percentage points taken off the final score per hint used
-    "max_tries": 2,  # tries per session before the gate lets you in anyway
-    "passes_per_theme": 20,  # passed exams (accumulated, not in a row) before moving to the next theme
+    "max_tries": 1,  # tries per session before the gate lets you in anyway
+    "passes_per_theme": 6,  # passed exams (accumulated, not in a row) before moving to the next theme
     "concept_streak": 4,  # correct answers in a row before a concept stops being repeated
     # A concept that's still being repeated waits this long after it was asked before it comes back, and new
     # concepts avoid anything asked within it, so exams don't keep asking the same things.

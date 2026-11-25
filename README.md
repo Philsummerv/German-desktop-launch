@@ -8,15 +8,15 @@ German exam (B1–B2).
 - **6 sections × 2 questions = 12:** 🔤 Wortschatz, 🧩 Grammatik, 📖 Lesen, 🎧 Hören (translate what you hear into
   English), ✍ Schreiben (short written replies), 🎤 Sprechen (hear someone, reply out loud).
 - Go through all sections in one run. **There's no grading until the end.** Then you get one overall score.
-  **90 % passes** (10.8 of 12 points: one mistake, or one mistake plus one hint, still passes).
+  **75 % passes** (9 of 12 points: three mistakes still pass, three mistakes plus a hint don't).
 - **Half marks:** typed, written and spoken answers can score ½ point: a small typo, one lost detail in a
   translation, or a grammar slip in an otherwise good reply. Spoken answers are read generously, because the speech
   recognition often mishears learners. Multiple choice is right or wrong.
 - Writing and speaking tasks show a green **✔ Full marks:** line that says exactly what is graded.
 - **Failed?** The next try is a **variation**: the same concepts and theme, but new sentences, new options and a
-  different correct answer, so memorizing doesn't help. You get **2 tries**. After that the gate lets you in, and
+  different correct answer, so memorizing doesn't help. You get **1 try** per session. A fail lets you in, and
   the next startup begins with a variation of the failed test.
-- **Themes** start generic (everyday life). The gate stays on a theme until you've **collected 20 passes** on it
+- **Themes** start generic (everyday life). The gate stays on a theme until you've **collected 6 passes** on it
   (they don't have to be in a row), then moves on: friends → shopping → getting around → work → travel →
   health → …
 - **Concepts:** every question is tagged with one word or structure (`schon`, `noch nicht`, `sich erholen`,
@@ -78,14 +78,14 @@ Test it:
 
 **Limits:** No normal app can block Ctrl+Alt+Del. From that screen you can lock, sign out or shut down, and every one of
 those brings you back to the gate. The gate shows at most `sessions_per_day` (2) times in any 24 hours: once two
-sessions have finished (passed, or both tries used), sign-in, unlock and wake don't show it until 24 hours after the older one. An emergency unlock doesn't count as a session.
+sessions have finished (passed or failed), sign-in, unlock and wake don't show it until 24 hours after the older one. An emergency unlock doesn't count as a session.
 
 ## Settings — `data/config.json`
 
 Every setting, with defaults and examples: see **[SETTINGS.md](SETTINGS.md)**.
 
 - `model`: Claude model. Default `claude-sonnet-5-5` ($2/$10 per million input/output tokens). `claude-opus-5-5` is stronger at twice the price; `claude-haiku-5-5` is ~20× cheaper with weaker questions and grading. Each try is 7 calls; token counts are logged to `data/gate.log`, and `tests\claude_test.py` prints the cost per try.
-- `themes` (in order), `pass_percent` (90), `max_tries` (2), `passes_per_theme` (20), `concept_streak` (4), `concept_rest_hours` (20).
+- `themes` (in order), `pass_percent` (75), `max_tries` (1), `passes_per_theme` (6), `concept_streak` (4), `concept_rest_hours` (20).
 - `sessions_per_day` (2), `word_quizzes_per_day` (2), `level_ladder` + `themes_per_level`, `offline_wait_seconds`, `whisper_model` (`small`; `medium` is more accurate but slower), `voices`.
 
 ## Files

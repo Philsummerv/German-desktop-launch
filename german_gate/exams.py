@@ -1,7 +1,7 @@
 """Deciding what the next exam is, building it (sections in parallel), and prefetching it to disk.
 
 - Theme: the first theme in config["themes"] with fewer than passes_per_theme passed exams.
-- If the last session ended failed (4 tries used up), the next startup starts with a variation of that exam.
+- If the last session ended failed (all tries used up), the next startup starts with a variation of that exam.
 - Otherwise a new exam: concepts not yet right `concept_streak` times in a row come back, the rest is new.
 - A retry inside a session is always a variation of the exam just failed.
 """

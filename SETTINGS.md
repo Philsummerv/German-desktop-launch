@@ -11,9 +11,9 @@ applies the next time the gate starts. Nothing needs reinstalling.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `pass_percent` | `90` | Final score needed to pass. With 12 questions, 90 means 11 points (at most 1 mistake; a mistake plus a half mark fails). 85 would allow a mistake plus a half mark; 80 two mistakes. |
-| `hint_penalty` | `1.5` | Percentage points taken off the final score for each 💡 hint you open. A hint translates most of the question into English, glosses 2-4 words from it and adds a *Tipp* pointing at the rule or meaning that decides the answer. On multiple choice with German word options it also translates 2 of the wrong options. Example: 1 mistake (91.7%) + 1 hint = 90.2% → pass; + 2 hints = 88.7% → fail. Set to `0` for free hints. |
-| `max_tries` | `2` | Tries per session. After this many failed tries the gate lets you in, and the next session starts with a variation of the failed test. |
+| `pass_percent` | `75` | Final score needed to pass. With 12 questions, 75 means 9 points: 3 mistakes with no hints pass, but 3 mistakes plus any hint fail. 80 would allow two mistakes; 90 at most one. |
+| `hint_penalty` | `1.5` | Percentage points taken off the final score for each 💡 hint you open. A hint translates most of the question into English, glosses 2-4 words from it and adds a *Tipp* pointing at the rule or meaning that decides the answer. On multiple choice with German word options it also translates 2 of the wrong options. Example at 75%: 2½ mistakes (79.2%) + 2 hints = 76.2% → pass; + 3 hints = 74.7% → fail. Set to `0` for free hints. |
+| `max_tries` | `1` | Tries per session. After this many failed tries the gate lets you in, and the next session starts with a variation of the failed test. With `1`, a fail lets you in straight away. |
 
 ## How often the gate appears
 
@@ -28,10 +28,10 @@ applies the next time the gate starts. Nothing needs reinstalling.
 | Setting | Default | What it does |
 |---|---|---|
 | `themes` | 10 themes, everyday life first | The order of topics. Each exam uses the current theme. |
-| `passes_per_theme` | `20` | Passed exams on a theme (added up, not in a row) before moving to the next theme. Offline-bank passes don't count. |
+| `passes_per_theme` | `6` | Passed exams on a theme (added up, not in a row) before moving to the next theme. Offline-bank passes don't count. |
 | `concept_streak` | `4` | How many times in a row you must get a concept right (e.g. `schon`, `sich erholen`, *verb last after weil*) before it stops being repeated. One mistake resets it to 0; a half mark leaves it where it is. |
 | `concept_rest_hours` | `20` | A concept you haven't mastered yet waits this long after it was asked before it comes back, so the same question doesn't show up in every exam. Brand-new concepts also avoid anything asked in this window. |
-| `level_ladder` | `["B1-B2", "B2", "B2-C1", "C1"]` | The CEFR levels Claude writes at, easiest first. Difficulty goes up each time you finish a theme (20 passes): see below. For a fixed level, use one entry, e.g. `["B1"]`. |
+| `level_ladder` | `["B1-B2", "B2", "B2-C1", "C1"]` | The CEFR levels Claude writes at, easiest first. Difficulty goes up each time you finish a theme (6 passes): see below. For a fixed level, use one entry, e.g. `["B1"]`. |
 | `themes_per_level` | `2` | Finished themes per step on the ladder. With `2`: theme 1 is B1-B2, theme 2 upper B1-B2, theme 3 B2, theme 4 upper B2, theme 5 B2-C1, … theme 8 onward upper C1. With `1`, every theme is one full level up. |
 
 **How difficulty rises:** when a theme reaches `passes_per_theme` passes, the next exam moves to the next theme

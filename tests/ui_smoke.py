@@ -72,14 +72,23 @@ def run_attempt(exam, n_wrong, hints=None):
     pump(2)
 
 
-exam = bank.sample_exam(cfg["themes"][0], 1)
-run_attempt(exam, n_wrong=3)
-shot("7_result_fail_retry")
-assert "Versuch 2" in " ".join(w.cget("text") for w in app.body.winfo_children() if isinstance(w, ui.tk.Button))
+def screen_text():
+    return " ".join(w.cget("text") for w in app.body.winfo_children() if isinstance(w, (ui.tk.Button, ui.tk.Label)))
 
-e4 = bank.sample_exam(cfg["themes"][0], cfg["max_tries"], exam)
-run_attempt(e4, n_wrong=3)
+
+tries = cfg["max_tries"]
+cfg["max_tries"] = 2  # check the retry screen too, whatever the live setting is
+exam = bank.sample_exam(cfg["themes"][0], 1)
+run_attempt(exam, n_wrong=4)  # 8/12 = 66.7%: fails at 75
+shot("7_result_fail_retry")
+assert "Versuch 2" in screen_text()
+
+cfg["max_tries"] = 1
+e4 = bank.sample_exam(cfg["themes"][0], 1, exam)
+run_attempt(e4, n_wrong=4)
 shot("8_result_fail_last")
+assert "Ein Versuch ist genug" in screen_text() and "Versuch 2" not in screen_text()
+cfg["max_tries"] = tries
 
 e_ok = bank.sample_exam(cfg["themes"][0], 2, exam)
 app.use_exam(e_ok)

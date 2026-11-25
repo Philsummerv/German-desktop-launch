@@ -1,7 +1,7 @@
 """Fullscreen tkinter gate.
 
 One exam = 6 sections x 2 items, answered straight through with no grading in between. At the end everything
-is graded at once (half marks possible on typed, written and spoken answers); 90% passes. A failed try is followed
+is graded at once (half marks possible on typed, written and spoken answers); 75% passes. A failed try is followed
 by a varied version, up to max_tries, then the gate lets you in and the next startup begins with a variation.
 
 Any German text can be clicked word by word to mark unknown words; once the day's sessions are used up, sign-in
@@ -430,8 +430,8 @@ class GateApp:
         lvl = progress.current_level(self.cfg)
         level = lvl.split(" (")[0] + ("+" if " (" in lvl else "")  # "B2+" = upper end of B2
         self.info_lbl.configure(
-            text=f"Thema {n}/{len(themes)}: {p.theme}  ·  Niveau {level}  ·  {passes}/{self.cfg['passes_per_theme']} bestanden  ·  "
-            f"Versuch {p.attempt} von {self.cfg['max_tries']}"
+            text=f"Thema {n}/{len(themes)}: {p.theme}  ·  Niveau {level}  ·  {passes}/{self.cfg['passes_per_theme']} bestanden"
+            + (f"  ·  Versuch {p.attempt} von {self.cfg['max_tries']}" if self.cfg["max_tries"] > 1 else "")
         )
 
     def offset(self, cat: str) -> int:
@@ -777,7 +777,8 @@ class GateApp:
             self.p(f"Nächster Versuch: dieselben Themen und Konzepte, aber neue Sätze und Antworten.", fg=MUTED, pady=(10, 6))
             self.button(f"Versuch {exam.attempt + 1} von {max_tries} →", lambda: self.begin_attempt(self.next_pending))
         else:
-            self.p(f"{max_tries} Versuche sind genug für diese Sitzung. Beim nächsten Start kommt eine Variation dieses Tests.",
+            tries = "Ein Versuch ist" if max_tries == 1 else f"{max_tries} Versuche sind"
+            self.p(f"{tries} genug für diese Sitzung. Beim nächsten Start kommt eine Variation dieses Tests.",
                    fg=ACCENT, pady=(10, 6))
             self.button("Zum Desktop", lambda: self.quit(completed=True))
 
