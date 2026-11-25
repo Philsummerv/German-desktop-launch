@@ -1,6 +1,6 @@
 """Data shapes shared by the Claude client, the offline bank and the UI.
 
-One session is an EXAM: 6 sections, 1 item each except reading (2 questions on one text), 7 in all, answered straight through and graded together at the end.
+One session is an EXAM: 6 sections x 1 item, answered straight through and graded together at the end.
 """
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from pydantic import BaseModel, Field
 
 Category = Literal["vocabulary", "grammar", "reading", "listening", "writing", "speaking"]
 CATEGORIES: list[Category] = ["vocabulary", "grammar", "reading", "listening", "writing", "speaking"]
-# Questions per section. Reading asks 2 different questions about the same text; every other section asks 1.
-SECTION_ITEMS = {"vocabulary": 1, "grammar": 1, "reading": 2, "listening": 1, "writing": 1, "speaking": 1}
+# Questions per section. The reading TEXT is shared by the day's sessions (each asks a new question on it).
+SECTION_ITEMS = {"vocabulary": 1, "grammar": 1, "reading": 1, "listening": 1, "writing": 1, "speaking": 1}
 EXAM_ITEMS = sum(SECTION_ITEMS.values())
 N_OPTIONS = 4
 

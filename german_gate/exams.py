@@ -84,38 +84,52 @@ class ExamBuilder:
         self.tutor = tutor
         self.pool = ThreadPoolExecutor(max_workers=len(CATEGORIES))
 
-    def _section(self, cat: str, theme: str, previous: Exam | None, missed: dict, bank_prev: Exam | None):
+    def _shared_reading(self, attempt: int, previous: Exam | None) -> dict | None:
+        """The day's sessions share one reading text: a retry keeps its text, a new session reuses the window's text."""
+        ps = previous.sections.get("reading") if previous is not None else None
+        if attempt > 1 and ps is not None and ps.text:
+            asked = [i.prompt for i in ps.items]
+            last = progress.last_reading()
+            if last.get("text") == ps.text:
+                asked = last.get("asked", []) + [a for a in asked if a not in last.get("asked", [])]
+            return {"title": ps.title, "text": ps.text, "asked": asked}
+        return progress.shared_reading(self.cfg.get("sessions_per_day", 2))
+
+    def _section(self, cat: str, theme: str, attempt: int, previous: Exam | None, missed: dict, bank_prev: Exam | None):
         streak = self.cfg["concept_streak"]
         sec, src = None, "bank"
+        shared = self._shared_reading(attempt, previous) if cat == "reading" else None
         if self.tutor is not None:
             try:
                 prev_sec = previous.sections.get(cat) if previous else None
-                if prev_sec is not None:
+                if prev_sec is not None and shared is None:
                     sec = self.tutor.generate_section(cat, theme, [], [], prev_sec, missed.get(cat))
                 else:
                     rest = self.cfg.get("concept_rest_hours", 20) * 3600
                     focus = progress.open_concepts(cat, streak, limit=max(1, SECTION_ITEMS[cat] - 1), rest_seconds=rest)
                     avoid = progress.mastered_concepts(cat, streak)
                     recent = [c for c in progress.recent_concepts(cat, rest) if c not in focus]
-                    sec = self.tutor.generate_section(cat, theme, focus, avoid, recent=recent)
+                    sec = self.tutor.generate_section(cat, theme, focus, avoid, recent=recent, shared=shared)
                 sec.items = sec.items[:SECTION_ITEMS[cat]]
+                if shared:  # keep the text exactly as read before
+                    sec.text, sec.title = shared["text"], shared.get("title") or sec.title
                 src = "claude"
             except Exception:
                 log.exception("Generating %s failed; using the offline bank", cat)
         if sec is None:
-            sec = bank.sample_exam(theme, 1, bank_prev).sections[cat]
+            sec = bank.sample_exam(theme, 1, bank_prev, shared).sections[cat]
         warm_audio(sec, self.cfg["voices"])
         return sec, src
 
     def start(self, theme: str, attempt: int, previous: Exam | None = None, missed: dict | None = None) -> PendingExam:
         if self.tutor is None:
-            return PendingExam.ready(self._bank_exam(theme, attempt, previous))
+            return PendingExam.ready(self._bank_exam(theme, attempt, previous, self._shared_reading(attempt, previous)))
         bank_prev = previous if previous is not None and previous.source == "bank" else None
-        futs = {c: self.pool.submit(self._section, c, theme, previous, missed or {}, bank_prev) for c in CATEGORIES}
+        futs = {c: self.pool.submit(self._section, c, theme, attempt, previous, missed or {}, bank_prev) for c in CATEGORIES}
         return PendingExam(theme, attempt, futs)
 
-    def _bank_exam(self, theme: str, attempt: int, previous: Exam | None) -> Exam:
-        exam = bank.sample_exam(theme, attempt, previous)
+    def _bank_exam(self, theme: str, attempt: int, previous: Exam | None, shared: dict | None = None) -> Exam:
+        exam = bank.sample_exam(theme, attempt, previous, shared)
         for sec in exam.sections.values():
             warm_audio(sec, self.cfg["voices"])
         return exam

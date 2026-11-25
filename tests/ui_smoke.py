@@ -16,6 +16,7 @@ from german_gate.models import CATEGORIES  # noqa: E402
 tmp = Path(tempfile.mkdtemp())
 progress.DB_PATH = tmp / "progress.db"  # keep test runs out of the real progress DB
 progress.LAST_EXAM_PATH = tmp / "last_exam.json"
+progress.READING_PATH = tmp / "reading.json"
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 errors = []
@@ -79,7 +80,7 @@ def screen_text():
 tries = cfg["max_tries"]
 cfg["max_tries"] = 2  # check the retry screen too, whatever the live setting is
 exam = bank.sample_exam(cfg["themes"][0], 1)
-run_attempt(exam, n_wrong=2, hints={0, 1})  # 5/7 - two 4% hints = 63.4%: fails at 66.6
+run_attempt(exam, n_wrong=2, hints={0})  # 4/6 - one 4% hint = 62.7%: fails at 66.6
 shot("7_result_fail_retry")
 assert "Versuch 2" in screen_text()
 

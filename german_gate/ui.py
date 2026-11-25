@@ -1,7 +1,7 @@
 """Fullscreen tkinter gate.
 
-One exam = 6 sections, 7 questions (2 on the reading text, 1 everywhere else), answered straight through with no grading in between. At the end everything
-is graded at once (half marks possible on typed, written and spoken answers); 5 of 7 points passes. A failed try is followed
+One exam = 6 sections x 1 question (the day's 2 sessions share one reading text), answered straight through with no grading in between. At the end everything
+is graded at once (half marks possible on typed, written and spoken answers); 4 of 6 points passes. A failed try is followed
 by a varied version, up to max_tries, then the gate lets you in and the next startup begins with a variation.
 
 Any German text can be clicked word by word to mark unknown words; once the day's sessions are used up, sign-in
@@ -715,6 +715,7 @@ class GateApp:
             progress.record_exam(exam, results, s["correct"], s["total"], s["passed"],
                                  update_concepts=exam.source == "claude", percent=s["percent"])
             progress.save_last_exam(exam, failed=not s["passed"], missed=s["missed"])
+            progress.note_reading(exam)
         except Exception:
             log.exception("Saving progress failed")
         max_tries = self.cfg["max_tries"]

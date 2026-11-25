@@ -5,7 +5,7 @@ import json
 import sqlite3
 import time
 
-from .config import DB_PATH, LAST_EXAM_PATH
+from .config import DB_PATH, LAST_EXAM_PATH, READING_PATH
 
 
 def _conn() -> sqlite3.Connection:
@@ -213,3 +213,35 @@ def record_word_quiz(correct: float, total: int) -> None:
 def word_quizzes_last_24h() -> int:
     with _conn() as c:
         return c.execute("SELECT COUNT(*) FROM word_quizzes WHERE ts > ?", (time.time() - DAY,)).fetchone()[0]
+
+
+def last_reading() -> dict:
+    """{"title", "text", "asked": [questions asked on it], "ts", "sessions"}, or {} if none yet."""
+    try:
+        return json.loads(READING_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def shared_reading(max_sessions: int, window: float = 86400) -> dict | None:
+    """The reading text to reuse: first used less than `window` ago and in fewer than max_sessions sessions,
+    or None (write a new text)."""
+    d = last_reading()
+    if not d.get("text") or time.time() - d.get("ts", 0) > window or d.get("sessions", 0) >= max_sessions:
+        return None
+    return d
+
+
+def note_reading(exam) -> None:
+    """After a try: remember its reading text and question. A first try counts as a new session on that text."""
+    sec = exam.sections.get("reading")
+    if sec is None or not sec.text:
+        return
+    d = last_reading()
+    asked = [i.prompt for i in sec.items]
+    if d.get("text") == sec.text:
+        d["sessions"] = d.get("sessions", 0) + (1 if exam.attempt == 1 else 0)
+        d["asked"] = d.get("asked", []) + [a for a in asked if a not in d.get("asked", [])]
+    else:
+        d = {"title": sec.title, "text": sec.text, "asked": asked, "ts": time.time(), "sessions": 1}
+    READING_PATH.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")

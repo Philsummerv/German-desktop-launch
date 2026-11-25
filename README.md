@@ -5,11 +5,11 @@ German exam (B1–B2).
 
 ## How the exam works
 
-- **6 sections, 7 questions:** one question per section, except 📖 Lesen, which asks 2 different questions about
-  the same text. 🔤 Wortschatz, 🧩 Grammatik, 📖 Lesen, 🎧 Hören (translate what you hear into
+- **6 sections × 1 question = 6.** 📖 Lesen: both sessions in a 24-hour window use the same text, each with a
+  different question. 🔤 Wortschatz, 🧩 Grammatik, 📖 Lesen, 🎧 Hören (translate what you hear into
   English), ✍ Schreiben (short written replies), 🎤 Sprechen (hear someone, reply out loud).
 - Go through all sections in one run. **There's no grading until the end.** Then you get one overall score.
-  **5 of 7 points passes** (71.4 %: two mistakes still pass, two mistakes plus one hint too, but not plus two hints).
+  **4 of 6 points passes** (66.7 %: two mistakes still pass, two mistakes plus any hint don't).
 - **Half marks:** typed, written and spoken answers can score ½ point: a small typo, one lost detail in a
   translation, or a grammar slip in an otherwise good reply. Spoken answers are read generously, because the speech
   recognition often mishears learners. Multiple choice is right or wrong.

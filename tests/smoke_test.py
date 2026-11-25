@@ -13,6 +13,7 @@ from german_gate.config import DEFAULTS  # noqa: E402
 tmp = Path(tempfile.mkdtemp())
 progress.DB_PATH = tmp / "progress.db"
 progress.LAST_EXAM_PATH = tmp / "last_exam.json"
+progress.READING_PATH = tmp / "reading.json"
 
 for m in (models.Section, models.Verdicts, models.WordQuiz):
     to_json_output_format(m)
@@ -36,36 +37,34 @@ for cat in models.CATEGORIES:
 # --- sampling: 6 per section, a retry avoids the previous prompts
 e1 = bank.sample_exam("Alltag", 1)
 assert all(len(e1.sections[c].items) == models.SECTION_ITEMS[c] for c in models.CATEGORIES)
-assert len(list(e1.items())) == models.EXAM_ITEMS == 7
+assert len(list(e1.items())) == models.EXAM_ITEMS == 6
 e2 = bank.sample_exam("Alltag", 2, e1)
 for c in ("vocabulary", "grammar", "listening"):
     assert not {i.prompt for i in e1.sections[c].items} & {i.prompt for i in e2.sections[c].items}, c
 assert models.Exam.from_json(e1.to_json()).to_json() == e1.to_json()
 print("sampling ok")
 
-# --- grading: perfect answers pass offline; 2 wrong of 7 = 71.4% passes at 66.6, 3 wrong (57.1%) fails
+# --- grading: perfect answers pass offline; 2 wrong of 6 = 66.7% passes at 66.6, 3 wrong (50%) fails
 perfect = {i: it.answer for i, _, it in e1.items()}
 res = grading.grade_exam(e1, perfect, tutor=None)
 s = grading.summarize(res, 66.6)
-assert s["correct"] == 7 and s["passed"], [(r.item.prompt, r.answer) for r in res if not r.correct]
-choice_idx = [i for i, _, it in e1.items() if it.kind in ("choice", "type")]  # vocab, grammar, 2x reading
-assert len(choice_idx) == 4
+assert s["correct"] == 6 and s["passed"], [(r.item.prompt, r.answer) for r in res if not r.correct]
+choice_idx = [i for i, _, it in e1.items() if it.kind in ("choice", "type")]  # vocabulary, grammar, reading
+assert len(choice_idx) == 3
 for n_wrong, should_pass in ((2, True), (3, False)):
     ans = dict(perfect)
     for i in choice_idx[:n_wrong]:
         ans[i] = "falsch"
     s = grading.summarize(grading.grade_exam(e1, ans, None), 66.6)
     assert s["passed"] == should_pass, (n_wrong, s["percent"])
-# hints: 2 wrong + 1 hint = 71.4 - 4 = 67.4% passes; 2 wrong + 2 hints = 63.4% fails
-ans = dict(perfect)
-for i in choice_idx[:2]:
-    ans[i] = "falsch"
-r2 = grading.grade_exam(e1, ans, None)
-assert grading.summarize(r2, 66.6, 1, 4)["passed"] and not grading.summarize(r2, 66.6, 2, 4)["passed"]
+# hints: 1 wrong + 1 hint = 83.3 - 4 = 79.3% passes; 2 wrong + 1 hint = 62.7% fails
+r1 = grading.grade_exam(e1, {**perfect, choice_idx[0]: "falsch"}, None)
+r2 = grading.grade_exam(e1, {**perfect, choice_idx[0]: "falsch", choice_idx[1]: "falsch"}, None)
+assert grading.summarize(r1, 66.6, 1, 4)["passed"] and not grading.summarize(r2, 66.6, 1, 4)["passed"]
 assert all(it.hint for _, _, it in e1.items() if it.kind != "translate"), "bank items need hints"
 # skipped speaking isn't counted
 ans = {i: (None if c == "speaking" else a) for (i, c, _), a in zip(e1.items(), perfect.values())}
-assert grading.summarize(grading.grade_exam(e1, ans, None), 90)["total"] == 6
+assert grading.summarize(grading.grade_exam(e1, ans, None), 90)["total"] == 5
 # rough offline checks
 w = models.ExamItem(kind="write", concept="sich kümmern um", instruction="", prompt="", answer="", accept=["kümmere", "um"], explanation_en="")
 assert grading.offline_check(w, "Ich werde mich morgen um den Hund kümmern.")
@@ -153,6 +152,23 @@ assert progress.word_quizzes_last_24h() == 0
 progress.record_word_quiz(3, 4)
 assert progress.word_quizzes_last_24h() == 1
 print("progress ok")
+
+# --- shared reading: the day's 2 sessions read the same text, each with a new question
+assert progress.shared_reading(2) is None
+s1 = bank.sample_exam("Alltag", 1)
+progress.note_reading(s1)
+pin = progress.shared_reading(2)
+assert pin and pin["text"] == s1.sections["reading"].text and pin["sessions"] == 1
+s2 = bank.sample_exam("Alltag", 1, None, pin)
+assert s2.sections["reading"].text == s1.sections["reading"].text
+assert s2.sections["reading"].items[0].prompt != s1.sections["reading"].items[0].prompt
+b = exams.ExamBuilder({**DEFAULTS, "sessions_per_day": 2}, None)
+assert b._shared_reading(1, None)["text"] == pin["text"]
+progress.note_reading(s2)
+assert progress.shared_reading(2) is None, "a 3rd session gets a new text"
+retry = b._shared_reading(2, s2)  # a retry inside a session keeps its text and knows both earlier questions
+assert retry["text"] == pin["text"] and len(retry["asked"]) == 2
+print("shared reading ok")
 
 xml = scheduler._xml("wake")
 assert "Kernel-Power" in xml and "SessionUnlock" in xml

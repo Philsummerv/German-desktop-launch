@@ -61,9 +61,10 @@ GEN_INSTRUCTIONS = {
     "the ending (e.g. 'en'). A 'type' item whose answer would contain ä/ö/ü becomes a 'choice' item instead (for "
     "word order: 4 orderings of the words). Use full, natural sentences.",
     "reading": "Section READING. Write one realistic text (message, notice, short blog or forum post), 70-110 "
-    "words, in 'text', and 2 questions on it: 1 'choice' (a question and 4 options in German, needing real "
-    "understanding: reasons, consequences, paraphrased details) and 1 'type' (short answer; answer holds the key "
-    "facts; German or English answers are both fine, so the instruction says 'Answer in English or German'). The 2 questions ask about different parts of the text. Use some of the section's target words in the text.",
+    "words, in 'text', and ONE question on it: either 'choice' (a question and 4 options in German, needing real "
+    "understanding: reasons, consequences, paraphrased details) or 'type' (short answer; answer holds the key "
+    "facts; German or English answers are both fine, so the instruction says 'Answer in English or German'). The "
+    "text is reused in the learner's next session with a different question, so give it several details. Use some of the section's target words in the text.",
     "listening": "Section LISTENING. ONE 'translate' item: 'prompt' is one natural spoken German sentence (8-16 "
     "words) that is played aloud by text-to-speech, the learner writes it in English; 'answer' is a natural English "
     "translation. The sentence centres on its concept (a common word or structure where the meaning depends on it, "
@@ -157,11 +158,20 @@ class ClaudeTutor:
 
     def generate_section(
         self, category: Category, theme: str, focus: list[str], avoid: list[str], previous: Section | None = None,
-        missed: list[str] | None = None, recent: list[str] | None = None,
+        missed: list[str] | None = None, recent: list[str] | None = None, shared: dict | None = None,
     ) -> Section:
-        """focus = concepts that must come up again; avoid = mastered concepts; previous = a section to vary."""
+        """focus = concepts that must come up again; avoid = mastered concepts; previous = a section to vary;
+        shared = reading only: {"title", "text", "asked"}, a text the learner already read, to ask a new question on."""
         n = SECTION_ITEMS[category]
         parts = [GEN_INSTRUCTIONS[category], f"Write exactly {n} item(s). " + COMMON, f"Theme for the whole exam: {theme}."]
+        if shared:
+            previous = None
+            parts.append(
+                "Do NOT write a new text. The learner already read the text below in an earlier session. Copy it "
+                f"UNCHANGED into 'text', use the title {shared.get('title', '')!r}, and ask a NEW question about a "
+                "different part or detail than these earlier questions: " + " | ".join(shared.get("asked", [])) +
+                "\n<text>\n" + shared["text"] + "\n</text>"
+            )
         if previous is not None:
             parts.append(
                 "This is a VARIATION of the section below, which the learner already saw. Test the SAME concepts "

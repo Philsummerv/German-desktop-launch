@@ -17,6 +17,7 @@ CONFIG_PATH = DATA_DIR / "config.json"
 DB_PATH = DATA_DIR / "progress.db"
 LOCK_PATH = DATA_DIR / "running.lock"
 LAST_EXAM_PATH = DATA_DIR / "last_exam.json"  # the most recent exam + whether the session ended failed
+READING_PATH = DATA_DIR / "reading.json"  # the reading text shared by the sessions of one 24h window
 NEXT_EXAM_PATH = DATA_DIR / "next_exam.json"  # generated after a session so the next startup is instant
 LOG_PATH = DATA_DIR / "gate.log"
 
@@ -44,7 +45,7 @@ DEFAULTS = {
         "Gefühle, Meinungen und Diskussionen",
         "Nachrichten, Medien und Gesellschaft",
     ],
-    "pass_percent": 66.6,  # overall score needed to pass an exam (5 of 7 points = 71.4%)
+    "pass_percent": 66.6,  # overall score needed to pass an exam (4 of 6 points = 66.7%)
     "hint_penalty": 4,  # percentage points taken off the final score per hint used
     "max_tries": 1,  # tries per session before the gate lets you in anyway
     "passes_per_theme": 6,  # passed exams (accumulated, not in a row) before moving to the next theme
