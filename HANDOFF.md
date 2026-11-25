@@ -19,14 +19,13 @@
 - **2026-11-24:** concepts you keep missing no longer come back in every exam. They rest for `concept_rest_hours`
   (20), take turns (longest-unseen first), and new concepts avoid anything asked in that window. The prompt's example
   concept tags were exactly the ones that kept repeating, so they were replaced.
-- **2026-11-24 (later):** 1 try per session, 75% passes, 6 passes per theme (user's request; 75 picked so hints
-  still decide close exams). Also set in `data/config.json` on this PC.
+- **2026-11-24 (later):** 1 try per session, 8/12 points passes, hints −4% each, 6 passes per theme (user's request). Also set in `data/config.json` on this PC.
 - **What's next:** the user keeps testing real sessions. No known bugs.
 
 ## How it works now
 
 - **The exam:** 6 sections (Wortschatz, Grammatik, Lesen, Hören, Schreiben, Sprechen) × 2 questions = 12 (cut from 4 on 2026-11-24: sessions took too long). Reading text is 70-110 words.
-  Answered straight through and graded once at the end. 75% of points passes (cut from 90% on 2026-11-24). Multiple choice has 4 options.
+  Answered straight through and graded once at the end. 8 of 12 points passes (`pass_percent` 66.6; was 90%, then 75%, on 2026-11-24). Multiple choice has 4 options.
 - **Failed tries:** a failed try gets a *variation*: same concepts, new sentences and options. 1 try per session (cut from 2 on 2026-11-24): a fail lets the user in.
   The next session starts with a variation of the failed exam.
 - **Themes:** 10 themes, generic first. Each needs 6 *accumulated* passes (cut from 20 on 2026-11-24). Offline-bank passes don't count.
@@ -34,7 +33,7 @@
   - Difficulty rises along `level_ladder` every 2 finished themes.
 - **How often:** at most 2 finished sessions in any 24 hours, across sign-in, unlock and wake. Emergency unlock doesn't count.
   The `manual` trigger (running it by hand) is never limited.
-- **Hints (💡):** −1.5 points each. A hint is 3–4 glossed words, a *Tipp* sentence, and, on German-word multiple choice,
+- **Hints (💡):** −4 percentage points each (was 1.5). A hint is 3–4 glossed words, a *Tipp* sentence, and, on German-word multiple choice,
   translations of 2 WRONG options. A hint never names or translates the answer.
 - **Umlauts:** the user's keyboard can't type ä/ö/ü.
   - Type-in answers never require them; generation retries once if they slip through.
@@ -66,7 +65,7 @@
 ## User preferences (don't re-ask)
 
 - Rules above were the user's explicit choices; also in Claude memory (`german-gate-exam-rules`, `german-gate-decisions`).
-- **Standards:** the user wanted 90% at first, then chose a 60-75% range and 1 try (75% picked). Vocabulary: common everyday words in full sentences,
+- **Standards:** the user wanted 90% at first, then chose 8/12 points, 1 try and 4% hints. Vocabulary: common everyday words in full sentences,
   not niche nouns.
 - **Emergency unlock:** the user didn't know how to open it. Now there's a "Notfall" button at the bottom right,
   plus Ctrl+Shift+F12 (a laptop may need Fn).

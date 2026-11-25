@@ -11,8 +11,8 @@ applies the next time the gate starts. Nothing needs reinstalling.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `pass_percent` | `75` | Final score needed to pass. With 12 questions, 75 means 9 points: 3 mistakes with no hints pass, but 3 mistakes plus any hint fail. 80 would allow two mistakes; 90 at most one. |
-| `hint_penalty` | `1.5` | Percentage points taken off the final score for each 💡 hint you open. A hint translates most of the question into English, glosses 2-4 words from it and adds a *Tipp* pointing at the rule or meaning that decides the answer. On multiple choice with German word options it also translates 2 of the wrong options. Example at 75%: 2½ mistakes (79.2%) + 2 hints = 76.2% → pass; + 3 hints = 74.7% → fail. Set to `0` for free hints. |
+| `pass_percent` | `66.6` | Final score needed to pass. With 12 questions, 66.6 means 8 points (66.7%): 4 mistakes with no hints pass, but 4 mistakes plus any hint fail. 75 would mean 9 points, 90 at most one mistake. |
+| `hint_penalty` | `4` | Percentage points taken off the final score for each 💡 hint you open. A hint translates most of the question into English, glosses 2-4 words from it and adds a *Tipp* pointing at the rule or meaning that decides the answer. On multiple choice with German word options it also translates 2 of the wrong options. One question is worth 8.3%, so a hint costs about half a question. Example: 3 mistakes (75%) + 2 hints = 67% → pass; + 3 hints = 63% → fail. Set to `0` for free hints. |
 | `max_tries` | `1` | Tries per session. After this many failed tries the gate lets you in, and the next session starts with a variation of the failed test. With `1`, a fail lets you in straight away. |
 
 ## How often the gate appears

@@ -44,8 +44,8 @@ DEFAULTS = {
         "Gefühle, Meinungen und Diskussionen",
         "Nachrichten, Medien und Gesellschaft",
     ],
-    "pass_percent": 75,  # overall score needed to pass an exam (9 of 12 points)
-    "hint_penalty": 1.5,  # percentage points taken off the final score per hint used
+    "pass_percent": 66.6,  # overall score needed to pass an exam (8 of 12 points = 66.7%)
+    "hint_penalty": 4,  # percentage points taken off the final score per hint used
     "max_tries": 1,  # tries per session before the gate lets you in anyway
     "passes_per_theme": 6,  # passed exams (accumulated, not in a row) before moving to the next theme
     "concept_streak": 4,  # correct answers in a row before a concept stops being repeated

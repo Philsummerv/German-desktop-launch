@@ -1,7 +1,7 @@
 """Fullscreen tkinter gate.
 
 One exam = 6 sections x 2 items, answered straight through with no grading in between. At the end everything
-is graded at once (half marks possible on typed, written and spoken answers); 75% passes. A failed try is followed
+is graded at once (half marks possible on typed, written and spoken answers); 8 of 12 points passes. A failed try is followed
 by a varied version, up to max_tries, then the gate lets you in and the next startup begins with a variation.
 
 Any German text can be clicked word by word to mark unknown words; once the day's sessions are used up, sign-in
@@ -728,7 +728,9 @@ class GateApp:
             self.h2("✓ Bestanden!  " + head, fg=GOOD)
         else:
             self.h2("✗ Nicht bestanden  " + head, fg=BAD)
-            self.p(f"Zum Bestehen brauchst du {self.cfg['pass_percent']}%.", fg=MUTED, size=11)
+            need = -(-s["total"] * self.cfg["pass_percent"] * 2 // 100) / 2  # points, rounded up to the next half
+            per_hint = f" (jeder Hinweis −{self.cfg['hint_penalty']:g} %)" if self.cfg["hint_penalty"] else ""
+            self.p(f"Zum Bestehen brauchst du {need:g} von {s['total']} Punkten{per_hint}.", fg=MUTED, size=11)
         if s["hints"]:
             self.p(f"💡 {s['hints']} Hinweis(e): −{s['penalty']:g} %  (ohne Hinweise {s['raw_percent']:.0f}%)", fg=ACCENT, size=11)
         if exam.source != "claude":

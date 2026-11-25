@@ -8,7 +8,7 @@ German exam (B1–B2).
 - **6 sections × 2 questions = 12:** 🔤 Wortschatz, 🧩 Grammatik, 📖 Lesen, 🎧 Hören (translate what you hear into
   English), ✍ Schreiben (short written replies), 🎤 Sprechen (hear someone, reply out loud).
 - Go through all sections in one run. **There's no grading until the end.** Then you get one overall score.
-  **75 % passes** (9 of 12 points: three mistakes still pass, three mistakes plus a hint don't).
+  **8 of 12 points passes** (66.7 %: four mistakes still pass, four mistakes plus a hint don't).
 - **Half marks:** typed, written and spoken answers can score ½ point: a small typo, one lost detail in a
   translation, or a grammar slip in an otherwise good reply. Spoken answers are read generously, because the speech
   recognition often mishears learners. Multiple choice is right or wrong.
@@ -27,7 +27,7 @@ German exam (B1–B2).
 - **Hints (💡)** translate most of the question into English (a gap stays a gap), gloss 2-4 words from the question,
   and add a *Tipp* that points at the rule or meaning behind the answer. Writing and speaking hints may suggest a
   few useful words under *Nützlich*. On multiple choice with German word options they also translate 2 of the wrong
-  options (−1.5 % each).
+  options (−4 % each, about half a question).
 - **Mark unknown words 🖍:** click any word in a German text (drag over a phrase) to mark it; click again to unmark.
   Once the day's 2 sessions are done, signing in or unlocking shows a short **word quiz** on the words marked in the
   last 24 hours (4-option multiple choice, no pass mark, at most 2 quizzes in 24 hours). No marked words, no quiz.
@@ -85,7 +85,7 @@ sessions have finished (passed or failed), sign-in, unlock and wake don't show i
 Every setting, with defaults and examples: see **[SETTINGS.md](SETTINGS.md)**.
 
 - `model`: Claude model. Default `claude-sonnet-5-5` ($2/$10 per million input/output tokens). `claude-opus-5-5` is stronger at twice the price; `claude-haiku-5-5` is ~20× cheaper with weaker questions and grading. Each try is 7 calls; token counts are logged to `data/gate.log`, and `tests\claude_test.py` prints the cost per try.
-- `themes` (in order), `pass_percent` (75), `max_tries` (1), `passes_per_theme` (6), `concept_streak` (4), `concept_rest_hours` (20).
+- `themes` (in order), `pass_percent` (66.6), `max_tries` (1), `passes_per_theme` (6), `concept_streak` (4), `concept_rest_hours` (20).
 - `sessions_per_day` (2), `word_quizzes_per_day` (2), `level_ladder` + `themes_per_level`, `offline_wait_seconds`, `whisper_model` (`small`; `medium` is more accurate but slower), `voices`.
 
 ## Files
