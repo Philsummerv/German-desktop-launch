@@ -22,7 +22,7 @@ import tkinter as tk
 import tkinter.font as tkfont
 from concurrent.futures import Future
 
-from . import audio, exams, grading, progress
+from . import audio, charts, exams, grading, progress
 from .config import ROOT, check_passphrase
 from .models import CATEGORIES, Category, Exam, ExamItem, Section
 
@@ -764,11 +764,9 @@ class GateApp:
                 self.german(right, fg=GOOD, parent=f, size=11, pady=(0, 2), prefix="Richtig: ", width=850)
             if res.note and res.note != "(offline check)":
                 self.p(f"What went wrong: {res.note}", fg=TEXT, parent=f, size=11, pady=(4, 2))
-            if it.explanation_en:
-                why = f"Why “{it.answer}” is right" if it.kind in ("choice", "type") else "Why"
-                self.p(f"{why}: {it.explanation_en}", fg=MUTED, parent=f, size=11, pady=(0, 0))
             for w in [f, *f.winfo_children()]:
                 w.configure(bg=FIELD)
+            self.explain(f, it)
         if not wrong:
             self.p("Keine Fehler. 🎉", fg=GOOD)
 
@@ -784,6 +782,54 @@ class GateApp:
             self.p(f"{tries} genug für diese Sitzung. Beim nächsten Start kommt eine Variation dieses Tests.",
                    fg=ACCENT, pady=(10, 6))
             self.button("Zum Desktop", lambda: self.quit(completed=True))
+
+    # ---------------------------------------------------------------- explanations (results screens)
+    def _sub(self, parent, text):
+        tk.Label(parent, text=text, font=(FONT, 10, "bold"), fg=ACCENT, bg=parent.cget("bg"), anchor="w").pack(fill="x", pady=(8, 2))
+
+    def _line(self, parent, text, fg=TEXT, size=11, bold=False):
+        tk.Label(parent, text=text, font=(FONT, size, "bold") if bold else (FONT, size), fg=fg, bg=parent.cget("bg"),
+                 wraplength=840, justify="left", anchor="w").pack(fill="x")
+
+    def explain(self, f, it: ExamItem):
+        """Why the answer is right, what the other options mean, the whole sentence in English, and a chart."""
+        if it.explanation_en:
+            self._sub(f, f"Why “{it.answer}” is right" if it.kind in ("choice", "type") else "Why")
+            self._line(f, it.explanation_en)
+        if it.options_en:
+            self._sub(f, "The other options")
+            for o in it.options_en:
+                self._line(f, "• " + o, fg=MUTED)
+        if it.breakdown or it.translation_en:
+            self._sub(f, "The whole sentence in English")
+            if it.breakdown:
+                g = tk.Frame(f, bg=f.cget("bg"))
+                g.pack(anchor="w", fill="x")
+                for r, chunk in enumerate(it.breakdown):
+                    de, _, en = chunk.partition(" = ")
+                    hot = "*" in de
+                    de = de.replace("*", "")
+                    tk.Label(g, text=de, font=(FONT, 11, "bold"), fg=ACCENT if hot else TEXT, bg=g.cget("bg"),
+                             anchor="w", wraplength=380, justify="left").grid(row=r, column=0, sticky="nw", padx=(8, 14))
+                    tk.Label(g, text=en.replace("*", ""), font=(FONT, 11), fg=ACCENT if hot else MUTED, bg=g.cget("bg"),
+                             anchor="w", wraplength=440, justify="left").grid(row=r, column=1, sticky="nw")
+            if it.translation_en:
+                self._line(f, "= " + it.translation_en, fg=GOOD)
+        ch = charts.chart_for(it)
+        if ch:
+            self._sub(f, ch["title"])
+            g = tk.Frame(f, bg=BG, padx=1, pady=1)
+            g.pack(anchor="w")
+            grid = [ch["cols"], *ch["rows"]]
+            for r, cells in enumerate(grid):
+                for c, cell in enumerate(cells):
+                    hot = (r, c) in ch["hl"]
+                    head = r == 0 or c == 0
+                    tk.Label(g, text=cell, font=(FONT, 11, "bold") if head or hot else (FONT, 11),
+                             fg=BG if hot else (MUTED if head else TEXT), bg=ACCENT if hot else (CARD if head else FIELD),
+                             padx=10, pady=3, anchor="w", wraplength=420, justify="left").grid(row=r, column=c, sticky="nsew", padx=1, pady=1)
+            if ch["note"]:
+                self._line(f, ch["note"], fg=MUTED, size=10)
 
     # ---------------------------------------------------------------- word quiz (after the day's sessions)
     def start_word_quiz(self, tutor_factory, words: list[tuple[str, str]], quiz_no: int, quiz_max: int):
@@ -866,8 +912,9 @@ class GateApp:
             self.german(it.prompt, parent=f, size=11, pady=(0, 2), width=850)
             self.p(f"Du: {a}", fg=BAD, parent=f, size=11, pady=(0, 2))
             self.p(f"Richtig: {it.answer}", fg=GOOD, parent=f, size=11, pady=(0, 2))
-            if it.explanation_en:
-                self.p(it.explanation_en, fg=MUTED, parent=f, size=11, pady=(0, 0))
+            for w in [f, *f.winfo_children()]:
+                w.configure(bg=FIELD)
+            self.explain(f, it)
         if n == len(items):
             self.p("Alles richtig. 🎉", fg=GOOD)
         self.button("Zum Desktop", lambda: self.quit(), parent=self.body)

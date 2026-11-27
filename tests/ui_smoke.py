@@ -80,9 +80,20 @@ def screen_text():
 tries = cfg["max_tries"]
 cfg["max_tries"] = 2  # check the retry screen too, whatever the live setting is
 exam = bank.sample_exam(cfg["themes"][0], 1)
+# the full explanation block (other options, sentence breakdown, chart) on the first wrong item
+v = exam.sections["vocabulary"].items[0]
+v.options_en = [f"{o}: test meaning, does not fit here." for o in v.options if o != v.answer]
+v.breakdown = ["Ich warte = I am waiting", "*auf* den Bus = for the bus"]
+v.translation_en = "I am waiting for the bus."
+v.chart, v.chart_case, v.chart_gender = "definite_article", "akk", "m"
 run_attempt(exam, n_wrong=2, hints={0})  # 4/6 - one 4% hint = 62.7%: fails at 66.6
 shot("7_result_fail_retry")
 assert "Versuch 2" in screen_text()
+labels = [w.cget("text") for w in app.body.winfo_children() for w in [w, *w.winfo_children()]
+          for w in [w, *w.winfo_children()] if isinstance(w, ui.tk.Label)]
+app.canvas.yview_moveto(0.45)
+shot("7b_explanation_chart")
+assert "The other options" in labels and "The whole sentence in English" in labels and "den" in labels, labels
 
 cfg["max_tries"] = 1
 e4 = bank.sample_exam(cfg["themes"][0], 1, exam)

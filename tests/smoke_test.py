@@ -190,4 +190,18 @@ if "--audio" in sys.argv:
     tr = Transcriber(cfg["whisper_model"])
     t0 = time.time()
     print(f"stt ok ({time.time() - t0:.1f}s): {tr.transcribe(a16)[0]}")
+from german_gate import charts  # noqa: E402
+
+c = models.ExamItem(kind="choice", concept="x", instruction="", prompt="", answer="", explanation_en="",
+                    chart="definite_article", chart_case="dat", chart_gender="f")
+ch = charts.chart_for(c)
+assert ch["hl"] == {(3, 2)} and ch["rows"][2][2] == "der", ch
+c.chart, c.chart_case = "personal_pronouns", "akk"
+assert charts.chart_for(c)["rows"][0][2] == "mich" and (1, 2) in charts.chart_for(c)["hl"]
+c.chart = "none"
+assert charts.chart_for(c) is None
+for name in charts.CHARTS:
+    c.chart, c.chart_case, c.chart_gender = name, "nom", "m"
+    charts.chart_for(c)
+print("charts ok")
 print("ALL OK")

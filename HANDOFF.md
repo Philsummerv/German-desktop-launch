@@ -25,6 +25,12 @@
   `progress.shared_reading` returns it while < `sessions_per_day` sessions used it and it's < 24h old, and
   `generate_section(shared=...)` asks a new question on it (earlier questions listed). A retry keeps its text.
   `pass_percent` stays 66.6 = 4 of 6 points.
+- **2026-11-27:** fuller explanations on the results screen (user: the "why" was thin, esp. for Wortschatz). New
+  `ExamItem` fields: `options_en` (every wrong option explained), `breakdown` + `translation_en` (the whole sentence
+  chunk by chunk in English), and `chart`/`chart_case`/`chart_gender` (Claude picks a table, `german_gate/charts.py`
+  holds the fixed German tables and highlights the cell). `explanation_en` must name case/gender and say honestly
+  when an answer is a fixed pairing (gewöhnen an) with a memory aid instead of a fake rule. Rendered by `GateApp.explain`.
+  Costs ~1.2k output tokens per 2 sections, a few cents more per try.
 - **What's next:** the user keeps testing real sessions. No known bugs.
 
 ## How it works now

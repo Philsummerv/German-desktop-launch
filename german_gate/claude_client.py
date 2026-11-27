@@ -39,6 +39,12 @@ COMMON = (
     "never stating the answer itself; 'choice' items with German single-word/short-phrase options also translate "
     "2 WRONG options in the hint. "
     "Every 'write' and 'speak' item gets 'criteria_en': exactly what a full-marks answer needs. "
+    "EXPLANATIONS teach a beginner who just got the item wrong (see the field descriptions): explanation_en names "
+    "the rule, case and gender that decide the answer and, when the answer is just a fixed pairing (a verb + "
+    "preposition, a set phrase, a noun's gender), says so honestly and gives a way to remember it instead of a fake "
+    "rule; 'choice' items explain EVERY wrong option in options_en; every item gets a chunk-by-chunk 'breakdown' "
+    "of the whole sentence plus 'translation_en'; and an item about an article, ending, pronoun or a preposition's "
+    "case gets a 'chart' with chart_case/chart_gender set to what this sentence uses. "
     "UMLAUT RULE: the learner cannot type ä/ö/ü, so a 'type' item's answer must never contain ä, ö or ü. If the "
     "natural answer for a 'type' item would contain one, pick a different sentence or concept for it, or make "
     "that item a 'choice' item instead."
@@ -243,8 +249,11 @@ class ClaudeTutor:
             "the marked word mean here?', options = 4 short English meanings. The rest: 'prompt' is an English "
             "meaning, instruction 'Pick the German word', options = 4 German words (distractors may be other words "
             "from the list). concept = the word as marked. answer copied exactly from the options. Distractors "
-            f"must be clearly wrong but plausible. Exactly {N_OPTIONS} options each. explanation_en: one sentence "
-            "with the meaning and a typical use. hint: empty. Use the sense the word had in the sentence it was "
+            f"must be clearly wrong but plausible. Exactly {N_OPTIONS} options each. explanation_en: 2-3 sentences "
+            "with the meaning, a typical use and, for a verb with a fixed preposition or case, the full pattern "
+            "(e.g. sich an etwas (Akk.) gewöhnen). options_en: what each wrong option means. When the prompt is "
+            "German: breakdown (chunk = English) and translation_en of that sentence. chart: 'none' unless the word "
+            "is an article, pronoun or preposition. hint: empty. Use the sense the word had in the sentence it was "
             "seen in.\n\n" + listing
         )
         return self._parse(prompt, WordQuiz, effort="low")

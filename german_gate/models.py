@@ -65,10 +65,55 @@ class ExamItem(BaseModel):
         "model answer or a ready-made sentence.",
     )
     explanation_en: str = Field(
-        description="2-3 sentences in English explaining WHY the correct answer is correct in this exact sentence: "
-        "the meaning or rule that decides it, pointing at the words in the sentence that make it so (e.g. 'weil "
-        "sends the verb to the end, so ist goes last'). For choice items, also say briefly why the most tempting "
-        "wrong option doesn't fit. Shown to the learner after a mistake, so it must teach, not just restate."
+        description="3-5 sentences in English that TEACH why the correct answer is correct in this exact sentence. "
+        "Say what the tested word or rule means, then point at the words in the sentence that decide it (e.g. "
+        "'weil sends the verb to the end, so ist goes last'). Name the case and gender whenever an article, ending "
+        "or preposition is involved, and say which word shows it (e.g. 'Morgenstunden is plural and an here takes "
+        "the accusative, so die'). BE HONEST ABOUT FIXED PAIRINGS: if the answer is right only because German "
+        "always combines these words (a verb + preposition like sich gewöhnen an, a set phrase, a gender), say so "
+        "plainly, e.g. 'There is no logic that picks an: German simply pairs gewöhnen with an, the way English "
+        "says get used TO and not get used AT. Learn it as one chunk: sich an etwas (Akk.) gewöhnen.' Then give "
+        "something to remember it by: the English parallel, a similar pair that takes the same preposition, or "
+        "the full pattern with a short second example. Never just restate the answer ('the verb is X + Y, so Y')."
+    )
+    options_en: List[str] = Field(
+        default_factory=list,
+        description="choice only (otherwise empty): one entry per WRONG option, in option order, saying what it "
+        "means and why it does not fit HERE, e.g. 'auf: on/for. It goes with warten auf (wait for) and sich "
+        "freuen auf (look forward to), never with gewöhnen.' or 'Option 3: Lena gets up at seven; she picks Frau "
+        "Weber up at nine.'",
+    )
+    breakdown: List[str] = Field(
+        default_factory=list,
+        description="A chunk-by-chunk English breakdown of the WHOLE German sentence with the answer filled in "
+        "(choice/type: the prompt with the gap filled; reading: the question and the correct option; translate: "
+        "the sentence heard; write/speak: the model answer). 3-8 entries, each 'German chunk = literal English', "
+        "in sentence order, covering every word, e.g. ['Mein Bruder = my brother', 'arbeitet jetzt = works now', "
+        "'im Schichtdienst = in shift work']. Mark the tested chunk with * around it, e.g. '*an* die frühen "
+        "Morgenstunden = to the early morning hours'.",
+    )
+    translation_en: str = Field(
+        default="",
+        description="A natural English translation of the same whole sentence(s) the breakdown covers.",
+    )
+    chart: Literal[
+        "none", "definite_article", "indefinite_article", "adjective_weak", "adjective_mixed", "adjective_strong",
+        "personal_pronouns", "preposition_cases",
+    ] = Field(
+        default="none",
+        description="A reference table shown with the explanation. Pick one whenever the item or its explanation "
+        "turns on an article, an adjective ending, a pronoun or a preposition's case (otherwise 'none'): "
+        "definite_article (der/die/das by case), indefinite_article (ein/kein/mein by case), adjective_weak "
+        "(endings after der/die/das), adjective_mixed (after ein/kein/mein), adjective_strong (no article), "
+        "personal_pronouns (ich/mich/mir...), preposition_cases (which prepositions take Akk/Dat/Gen). For a "
+        "verb + preposition item, pick the article chart for the noun after the preposition.",
+    )
+    chart_case: Literal["", "nom", "akk", "dat", "gen"] = Field(
+        default="", description="The case used in this sentence, highlighted in the chart. Empty if chart is 'none'."
+    )
+    chart_gender: Literal["", "m", "f", "n", "pl"] = Field(
+        default="", description="Gender (or plural) of the noun involved, highlighted in the chart. Empty if not "
+        "relevant (pronoun and preposition charts)."
     )
     hint: str = Field(
         default="",
