@@ -163,6 +163,16 @@ def primary_size() -> tuple[int, int]:
     return user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)
 
 
+user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+
+
+def window_rect(hwnd: int) -> tuple[int, int, int, int]:
+    """(x, y, w, h) of a window as Windows really has it (it may have moved it after a display change)."""
+    rc = wintypes.RECT()
+    user32.GetWindowRect(hwnd, ctypes.byref(rc))
+    return rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top
+
+
 HWND_TOPMOST = wintypes.HWND(-1)
 SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW = 0x2, 0x1, 0x40
 

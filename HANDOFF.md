@@ -31,7 +31,20 @@
   holds the fixed German tables and highlights the cell). `explanation_en` must name case/gender and say honestly
   when an answer is a fixed pairing (gewöhnen an) with a memory aid instead of a fake rule. Rendered by `GateApp.explain`.
   Costs ~1.2k output tokens per 2 sections, a few cents more per try.
-- **What's next:** the user keeps testing real sessions. No known bugs.
+- **2026-11-27 (later):** right-click any word in a German text opens a small menu (`GateApp.word_menu`, a placed
+  Frame, not a tk.Menu, so it shows over the topmost window): mark/unmark it for the word quiz, or "Was heißt das
+  hier?" = `ClaudeTutor.word_meaning` (`WordMeaning`: unit, base form, meaning in this sentence, note). Free (no
+  points), cached per (word, sentence), ~1k in / ~110 out tokens, ~3 s, ~0.5 cents. It is told never to give away a gap or an answer.
+  User's reason: Google gave "schlägt" = hits where it meant suggests (vorschlagen). Left-click marking still works.
+- **2026-12-08: FROZEN + display fix.** The user saw the gate screen shifted/misaligned at sign-in. Cause: this PC has a
+  1080p laptop at 125% (primary) plus a 4K monitor at 150% above-left; at logon/wake the monitors connect or sleep after
+  the gate opens, Windows moves/resizes the full-screen window, and the gate measured the screens only once.
+  Fix: `GateApp._fit_screens` re-measures every keep-on-top tick (700 ms) and re-fits the window and re-centres the
+  card/emergency panel when the screens or the real window rect (`lockdown.window_rect`) changed. Test:
+  `tests/display_refit_test.py` (no lock). **Scheduled tasks `GermanGate-Logon`/`-Wake` are DISABLED** at the user's
+  request; re-enable only when they ask (`Enable-ScheduledTask -TaskName GermanGate-Logon` / `GermanGate-Wake`).
+  `tests/smoke_test.py` fails now and then on the "no half marks on multiple choice" assert (random items; not investigated).
+- **What's next:** the user decides when to unfreeze, then checks the fix at a real sign-in.
 
 ## How it works now
 

@@ -5,7 +5,8 @@ is graded at once (half marks possible on typed, written and spoken answers); 4 
 by a varied version, up to max_tries, then the gate lets you in and the next startup begins with a variation.
 
 Any German text can be clicked word by word to mark unknown words; once the day's sessions are used up, sign-in
-shows a short quiz on them instead (start_word_quiz).
+shows a short quiz on them instead (start_word_quiz). Right-clicking a word opens a small menu: mark it, or ask
+Claude what it means in that sentence (free, no points lost).
 """
 from __future__ import annotations
 
@@ -47,6 +48,17 @@ LABELS = {
 ICONS = {"vocabulary": "🔤", "grammar": "🧩", "reading": "📖", "listening": "🎧", "writing": "✍", "speaking": "🎤"}
 
 
+def sentence_at(text: str, offset: int) -> str:
+    """The sentence of `text` that contains character `offset`."""
+    pos = 0
+    for part in re.split(r"(?<=[.!?])\s+", text):
+        start = text.find(part, pos)
+        if start <= offset < start + len(part) + 1:
+            return part.strip()
+        pos = start + len(part)
+    return text.strip()
+
+
 class GateApp:
     def __init__(self, cfg: dict, dev: bool = False):
         self.cfg = cfg
@@ -64,6 +76,8 @@ class GateApp:
         self.speaking_skipped = False
         self.quiz_mode = False
         self._gtexts: list[tk.Text] = []  # clickable German texts on screen, for re-highlighting
+        self._pop: tk.Frame | None = None  # the right-click word menu, if open
+        self._meanings: dict[tuple[str, str], object] = {}  # (word, sentence) -> WordMeaning, so repeats are free
         try:
             self.marked = {progress.word_key(w) for w, _ in progress.marked_words_24h()}
         except Exception:
@@ -79,6 +93,7 @@ class GateApp:
         self._setup_window()
         self._build_shell()
         self.root.bind_all("<Control-Shift-KeyPress-F12>", lambda e: self.show_emergency())
+        self.root.bind_all("<Button-1>", self._click_outside_pop, add="+")
         self.root.after(40, self._poll)
 
     # ---------------------------------------------------------------- window / lock
@@ -91,24 +106,53 @@ class GateApp:
             return
         from . import lockdown
 
-        vx, vy, vw, vh = lockdown.virtual_screen()
-        pw, ph = lockdown.primary_size()
-        self.screen_h = ph
+        self._screens = None
         self.root.overrideredirect(True)
-        self.root.geometry(f"{vw}x{vh}+{vx}+{vy}")
+        self._fit_screens()
         self.root.attributes("-topmost", True)
         self.root.protocol("WM_DELETE_WINDOW", lambda: None)
-        # Centre the content on the primary monitor (which sits at 0,0 in virtual-screen coordinates).
-        self.panel_place = dict(x=-vx + pw // 2, y=-vy + ph // 2, anchor="center")
         lockdown.disable_task_manager()
         self.blocker = lockdown.KeyboardBlocker()
         self.blocker.start()
         self.root.after(500, self._keep_on_top)
 
+    def _fit_screens(self):
+        """Cover every monitor and centre the content on the primary one, and keep it so.
+
+        The gate opens at sign-in and on wake, while monitors are still connecting or going to sleep (here a
+        1080p laptop at 125% plus a 4K screen at 150%). Each time the layout changes, Windows moves or resizes
+        this window, so the layout measured at startup goes stale and the content ends up shifted or cut off.
+        Called on every keep-on-top tick: it re-measures and re-fits whenever the screens or the window changed.
+        """
+        from . import lockdown
+
+        vx, vy, vw, vh = lockdown.virtual_screen()
+        pw, ph = lockdown.primary_size()
+        screens = (vx, vy, vw, vh, pw, ph)
+        try:
+            actual = lockdown.window_rect(int(self.root.wm_frame(), 16))
+        except Exception:
+            actual = None
+        if screens == self._screens and actual in (None, (vx, vy, vw, vh)):
+            return
+        if self._screens is not None and screens != self._screens:
+            log.info("Display changed: screens %s -> %s, window was at %s; re-fitting", self._screens, screens, actual)
+        self._screens = screens
+        self.screen_h = ph
+        self.root.geometry(f"{vw}x{vh}+{vx}+{vy}")
+        # Centre the content on the primary monitor (which sits at 0,0 in virtual-screen coordinates).
+        self.panel_place = dict(x=-vx + pw // 2, y=-vy + ph // 2, relx=0, rely=0, anchor="center")
+        for w in (getattr(self, "card", None), getattr(self, "_emerg", None)):
+            if w is not None and w.winfo_exists():
+                w.place(**self.panel_place)
+        if getattr(self, "card", None) is not None:
+            self._fit_body()
+
     def _keep_on_top(self):
         from . import lockdown
 
         try:
+            self._fit_screens()
             hwnd = int(self.root.wm_frame(), 16)
             lockdown.force_foreground(hwnd)
             if self.root.focus_get() is None:
@@ -211,6 +255,7 @@ class GateApp:
         self.canvas.configure(height=max(200, min(self.body.winfo_reqheight(), max_h)), scrollregion=self.canvas.bbox("all"))
 
     def _wheel(self, e):
+        self.close_pop()
         if not getattr(e.widget, "own_scroll", False):
             self.canvas.yview_scroll(int(-e.delta / 120) * 3, "units")
 
@@ -230,6 +275,7 @@ class GateApp:
 
     def clear(self):
         self.stage += 1
+        self.close_pop()
         audio.stop_playback()
         for w in self.body.winfo_children():
             w.destroy()
@@ -275,6 +321,10 @@ class GateApp:
             holder.configure(height=max(1, n) * line_px + 4)
 
         def release(e):
+            if self._pop is not None:  # a click while the word menu is open only closes it
+                self.close_pop()
+                t.tag_remove("sel", "1.0", "end")
+                return
             if t.tag_ranges("sel"):
                 phrase = t.get("sel.first", "sel.last")
                 t.tag_remove("sel", "1.0", "end")
@@ -288,7 +338,18 @@ class GateApp:
             if any(ch.isalpha() for ch in word):
                 self.toggle_mark(word, text)
 
+        def right_click(e):
+            idx = t.index(f"@{e.x},{e.y}")
+            if "prefix" in t.tag_names(idx):
+                return "break"
+            word = t.get(f"{idx} wordstart", f"{idx} wordend").strip()
+            if any(ch.isalpha() for ch in word):
+                offset = len(t.get("1.0", idx)) - len(prefix)
+                self.word_menu(e, word, sentence_at(text, offset), text)
+            return "break"
+
         t.bind("<ButtonRelease-1>", release)
+        t.bind("<Button-3>", right_click)
         t.bind("<Double-Button-1>", lambda e: "break")
         t.bind("<Configure>", fit)
         self.root.after_idle(fit)
@@ -315,6 +376,104 @@ class GateApp:
             self._highlight(t)
         self._update_mark_lbl()
 
+    # ---------------------------------------------------------------- right-click word menu
+    def close_pop(self):
+        if self._pop is not None:
+            try:
+                self._pop.destroy()
+            except tk.TclError:
+                pass
+            self._pop = None
+
+    def _click_outside_pop(self, e):
+        pop = self._pop
+        if pop is None or not pop.winfo_exists():
+            return
+        w = e.widget
+        while w is not None:
+            if w is pop:
+                return
+            w = getattr(w, "master", None)
+        if not hasattr(e.widget, "german_text"):  # German texts close it themselves (without marking a word)
+            self.close_pop()
+
+    def word_menu(self, e, word: str, sentence: str, context: str):
+        """Small floating menu at the cursor: mark the word for the quiz, or see what it means in this sentence."""
+        self.close_pop()
+        pop = tk.Frame(self.root, bg=FIELD, padx=14, pady=10, highlightthickness=1, highlightbackground="#3a4556")
+        self._pop = pop
+        top = tk.Frame(pop, bg=FIELD)
+        top.pack(fill="x")
+        tk.Label(top, text=word, font=(FONT, 13, "bold"), fg=ACCENT, bg=FIELD).pack(side="left")
+        tk.Button(top, text="✕", command=self.close_pop, font=(FONT, 10), bg=FIELD, fg=MUTED, relief="flat", bd=0,
+                  activebackground=CARD, activeforeground=TEXT, cursor="hand2").pack(side="right")
+        key = progress.word_key(word)
+
+        def menu_btn(label, cmd):
+            b = tk.Button(pop, text=label, command=cmd, font=(FONT, 11), bg=FIELD, fg=TEXT, anchor="w", relief="flat",
+                          bd=0, padx=4, pady=3, activebackground="#2c3542", activeforeground=TEXT, cursor="hand2")
+            b.pack(fill="x", pady=(4, 0))
+            return b
+
+        def mark():
+            self.toggle_mark(word, sentence)
+            self.close_pop()
+
+        out = tk.Frame(pop, bg=FIELD)
+
+        def meaning():
+            look.configure(state="disabled", text="🔎 Bedeutung wird gesucht …")
+            cached = self._meanings.get((key, sentence))
+            if cached is not None:
+                show(cached)
+                return
+            if self.tutor is None:
+                look.configure(text="🔎 Offline – keine Übersetzung möglich")
+                return
+
+            def done(m):
+                self._meanings[(key, sentence)] = m
+                if self._pop is pop and pop.winfo_exists():
+                    show(m)
+
+            def failed(err):
+                if self._pop is pop and pop.winfo_exists():
+                    look.configure(text=f"🔎 Ging nicht ({type(err).__name__})", state="normal")
+
+            self.bg(lambda: self.tutor.word_meaning(word, sentence, context), done, failed)
+
+        def show(m):
+            look.pack_forget()
+            out.pack(fill="x", pady=(8, 0))
+            unit = m.unit_de if m.unit_de.strip().casefold() != word.casefold() else ""
+            head = f"{unit}  →  {m.base_form}" if unit else m.base_form
+            tk.Label(out, text=head, font=(FONT, 11), fg=MUTED, bg=FIELD, wraplength=360, justify="left",
+                     anchor="w").pack(fill="x")
+            tk.Label(out, text=f"hier: {m.meaning_en}", font=(FONT, 12, "bold"), fg=TEXT, bg=FIELD, wraplength=360,
+                     justify="left", anchor="w").pack(fill="x", pady=(2, 2))
+            if m.note_en:
+                tk.Label(out, text=m.note_en, font=(FONT, 10), fg=TEXT, bg=FIELD, wraplength=360, justify="left",
+                         anchor="w").pack(fill="x")
+            self.root.after_idle(place)
+
+        menu_btn("🖍 Markierung entfernen" if key in self.marked else "🖍 Für das Wörter-Quiz markieren", mark)
+        look = menu_btn("🔎 Was heißt das hier? (kostenlos)", meaning)
+
+        def place():
+            if not pop.winfo_exists():
+                return
+            pop.update_idletasks()
+            rw, rh = self.root.winfo_width(), self.root.winfo_height()
+            pw, ph = max(pop.winfo_reqwidth(), 260), pop.winfo_reqheight()
+            x = min(e.x_root - self.root.winfo_rootx() + 6, rw - pw - 8)
+            y = e.y_root - self.root.winfo_rooty() + 18
+            if y + ph > rh - 8:
+                y = max(8, e.y_root - self.root.winfo_rooty() - ph - 10)
+            pop.place(x=max(8, x), y=y)
+            pop.lift()
+
+        place()
+
     def _highlight(self, t: tk.Text):
         t.tag_remove("marked", "1.0", "end")
         for key in self.marked:
@@ -333,7 +492,7 @@ class GateApp:
     def _update_mark_lbl(self):
         n = len(self.marked)
         self.mark_lbl.configure(
-            text="🖍 Unbekanntes Wort anklicken = markieren" + (f"  ·  {n} markiert" if n else ""))
+            text="🖍 Wort anklicken = markieren  ·  Rechtsklick = Bedeutung im Satz" + (f"  ·  {n} markiert" if n else ""))
 
     def textbox(self, height, readonly_text=None, parent=None):
         t = tk.Text(
@@ -848,6 +1007,7 @@ class GateApp:
                 try:
                     tutor = tutor_factory()
                     tutor.ping()
+                    self.tutor = tutor  # also lets right-click meanings work on the quiz screen
                     break
                 except Exception:
                     if time.time() > deadline:

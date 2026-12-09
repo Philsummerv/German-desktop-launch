@@ -7,7 +7,7 @@ import logging
 import anthropic
 
 from .config import get_api_key
-from .models import N_OPTIONS, SECTION_ITEMS, Category, Section, Verdicts, WordQuiz
+from .models import N_OPTIONS, SECTION_ITEMS, Category, Section, Verdicts, WordMeaning, WordQuiz
 
 log = logging.getLogger(__name__)
 
@@ -257,3 +257,17 @@ class ClaudeTutor:
             "seen in.\n\n" + listing
         )
         return self._parse(prompt, WordQuiz, effort="low")
+
+    def word_meaning(self, word: str, sentence: str, text: str) -> WordMeaning:
+        """What a word the learner right-clicked means in the sentence it stands in."""
+        prompt = (
+            f"The learner right-clicked the German word «{word}» in the sentence below and wants to know what it "
+            "means IN THIS SENTENCE, not its most common dictionary meaning. Look at the whole sentence first: if "
+            "the word is part of a separable verb (e.g. 'schlägt … vor' = vorschlagen = to suggest, not schlagen = "
+            "to hit), a reflexive verb, a verb with a fixed preposition, a set phrase or an idiom, explain the whole "
+            "unit. Keep it short and plain. This text may be an exam question: explain only this word; never say "
+            "what fills a gap (___) or what the answer to a question is.\n\n"
+            f"<sentence>{sentence}</sentence>"
+            + (f"\n<whole_text>{text}</whole_text>" if text.strip() != sentence.strip() else "")
+        )
+        return self._parse(prompt, WordMeaning, effort="low")

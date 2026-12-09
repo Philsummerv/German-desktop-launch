@@ -129,6 +129,37 @@ assert progress.word_key(first) in app.marked, (first, app.marked)
 assert gt.tag_ranges("marked"), "marked word not highlighted"
 shot("1c_marked_word")
 
+# right-click a word: menu with mark / meaning-in-context (fake tutor, no API call)
+from german_gate.models import WordMeaning  # noqa: E402
+
+
+class FakeTutor:
+    calls = 0
+
+    def word_meaning(self, word, sentence, text):
+        FakeTutor.calls += 1
+        return WordMeaning(unit_de="schlägt … vor", base_form="vorschlagen", meaning_en="suggests",
+                           note_en="Separable verb: vor goes to the end. schlagen alone means to hit.")
+
+
+saved_tutor, app.tutor = app.tutor, FakeTutor()
+x, y, _, _ = gt.bbox("1.1")
+gt.event_generate("<Button-3>", x=x, y=y, rootx=gt.winfo_rootx() + x, rooty=gt.winfo_rooty() + y)
+pump(0.2)
+assert app._pop is not None and app._pop.winfo_exists(), "right-click menu missing"
+btns = [w for w in app._pop.winfo_children() if isinstance(w, ui.tk.Button)]
+assert any("Markierung entfernen" in b.cget("text") for b in btns), "already-marked word should offer unmarking"
+next(b for b in btns if "Was hei" in b.cget("text")).invoke()
+pump(0.5)
+labels = [w.cget("text") for f in app._pop.winfo_children() if isinstance(f, ui.tk.Frame) for w in f.winfo_children()
+          if isinstance(w, ui.tk.Label)]
+assert any("suggests" in t for t in labels), labels
+shot("1d_word_meaning")
+gt.event_generate("<ButtonRelease-1>", x=x, y=y)  # a click closes the menu without toggling the mark
+pump(0.1)
+assert app._pop is None and progress.word_key(first) in app.marked
+app.tutor = saved_tutor
+
 # word quiz screen (items from the bank, no Claude)
 quiz_items = [it for _, _, it in e_ok.items() if it.kind == "choice"][:4]
 app.quiz_mode = True

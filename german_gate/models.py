@@ -147,6 +147,17 @@ class WordQuiz(BaseModel):
     items: List[ExamItem] = Field(description="One 'choice' item per marked word, in the order given")
 
 
+class WordMeaning(BaseModel):
+    unit_de: str = Field(description="The whole unit the word belongs to IN THIS SENTENCE, as it appears there, e.g. "
+                         "'schlägt … vor', 'freut sich auf', 'in Ruhe', or just the word")
+    base_form: str = Field(description="Dictionary form of that unit, e.g. 'vorschlagen', 'sich freuen auf (+ Akk.)', "
+                           "'der Wecker (-)'")
+    meaning_en: str = Field(description="What it means in THIS sentence, 1-6 English words")
+    note_en: str = Field(description="1-2 short English sentences: why it means this here (separable verb, reflexive, "
+                         "fixed preposition, idiom, case) and, if a dictionary lookup of the bare word would mislead, "
+                         "what the bare word means instead")
+
+
 class ItemVerdict(BaseModel):
     index: int = Field(description="Item number as given")
     score: float = Field(description="1 = full marks, 0.5 = half marks (partial credit), 0 = wrong")
